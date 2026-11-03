@@ -1,37 +1,56 @@
 # General web crawlers
 User-agent: *
 Allow: /
+# Allow public API endpoints required for JavaScript rendering & SEO
+Allow: /api/discovery/
+Allow: /api/listings/
+Allow: /api/auth/me
+Allow: /api/profile/options
+Allow: /api/portfolio/
+# Disallow private user, transaction & administrative APIs
 Disallow: /api/
 Disallow: /admin
 
 # AI Search & LLM Engine Crawlers (Generative Engine Optimization)
 User-agent: GPTBot
 Allow: /
+Allow: /api/discovery/
+Allow: /api/listings/
 Disallow: /api/
 Disallow: /admin
 
 User-agent: OAI-SearchBot
 Allow: /
+Allow: /api/discovery/
+Allow: /api/listings/
 Disallow: /api/
 Disallow: /admin
 
 User-agent: PerplexityBot
 Allow: /
+Allow: /api/discovery/
+Allow: /api/listings/
 Disallow: /api/
 Disallow: /admin
 
 User-agent: ClaudeBot
 Allow: /
+Allow: /api/discovery/
+Allow: /api/listings/
 Disallow: /api/
 Disallow: /admin
 
 User-agent: Google-Extended
 Allow: /
+Allow: /api/discovery/
+Allow: /api/listings/
 Disallow: /api/
 Disallow: /admin
 
 User-agent: Applebot-Extended
 Allow: /
+Allow: /api/discovery/
+Allow: /api/listings/
 Disallow: /api/
 Disallow: /admin
 
