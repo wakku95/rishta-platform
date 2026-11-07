@@ -89,7 +89,7 @@ const HEIGHT_OPTIONS = [
 export default function EditPreferencesPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
