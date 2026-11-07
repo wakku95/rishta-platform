@@ -121,29 +121,30 @@ export default function EditPreferencesPage() {
 
         if (optRes.status === 'fulfilled' && optRes.value?.data) {
           setOptions((prev) => ({
-            ...prev,
+            ...FALLBACK_OPTIONS,
             ...optRes.value.data,
           }));
         }
 
         if (prefRes.status === 'fulfilled' && prefRes.value?.data) {
-          const d = prefRes.value.data;
+          const d = prefRes.value.data || {};
           const userGender = user?.profile?.gender;
           const fallbackGender = userGender === 'female' ? 'male' : 'female';
           setFormData({
             preferred_gender: d.preferred_gender || fallbackGender,
-            min_age: d.min_age || 20,
-            max_age: d.max_age || 30,
-            preferred_cities: d.preferred_cities || [],
+            min_age: d.min_age ?? 20,
+            max_age: d.max_age ?? 30,
+            preferred_cities: Array.isArray(d.preferred_cities) ? d.preferred_cities : [],
             preferred_religion: d.preferred_religion || 'Islam',
             preferred_sect: d.preferred_religion === 'Islam' ? (d.preferred_sect || '') : '',
-            min_height: d.min_height || '',
-            max_height: d.max_height || '',
+            min_height: d.min_height ?? '',
+            max_height: d.max_height ?? '',
             preferred_education: d.preferred_education || '',
-            preferred_marital_status: d.preferred_marital_status || ['never_married'],
+            preferred_marital_status: Array.isArray(d.preferred_marital_status) ? d.preferred_marital_status : ['never_married'],
           });
         }
       } catch (err) {
+        console.error('Preferences load error:', err);
         if (err.response?.status === 404) {
           setGeneralError('Please create your basic profile before configuring partner preferences.');
         } else {
