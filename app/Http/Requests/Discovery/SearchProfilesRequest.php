@@ -17,6 +17,19 @@ class SearchProfilesRequest extends FormRequest
     }
 
     /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('sect') && $this->sect !== null) {
+            $sect = trim($this->sect);
+            if (strcasecmp($sect, 'Ahle Hadith') === 0 || strcasecmp($sect, 'Ahle-Hadith') === 0) {
+                $this->merge(['sect' => 'Ahle-Hadith']);
+            }
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>

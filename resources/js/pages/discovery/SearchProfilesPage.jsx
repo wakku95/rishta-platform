@@ -183,11 +183,15 @@ export default function SearchProfilesPage() {
   };
 
   // Synchronize filters whenever URL search parameters change (e.g. from Home page or browser back/forward)
+  // NOTE: Use searchParams.toString() instead of searchParams object to prevent infinite re-render loop.
+  // React Router recreates the searchParams object reference on every render even if URL is unchanged,
+  // which would cause useEffect to fire repeatedly and trigger continuous API requests.
   useEffect(() => {
     const urlFilters = parseFiltersFromSearchParams(searchParams);
     setFilters(urlFilters);
     setActiveFilters(urlFilters);
-  }, [searchParams]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams.toString()]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

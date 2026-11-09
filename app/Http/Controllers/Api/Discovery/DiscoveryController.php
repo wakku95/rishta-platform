@@ -85,7 +85,12 @@ class DiscoveryController extends Controller
         }
 
         if ($request->filled('sect')) {
-            $query->where('sect', $request->sect);
+            $sect = $request->sect;
+            if (strcasecmp($sect, 'Ahle Hadith') === 0 || strcasecmp($sect, 'Ahle-Hadith') === 0) {
+                $query->whereIn('sect', ['Ahle-Hadith', 'Ahle Hadith']);
+            } else {
+                $query->where('sect', $sect);
+            }
         }
 
         // Location & Education & Profession & Status Filters

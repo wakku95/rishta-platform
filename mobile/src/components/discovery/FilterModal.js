@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -33,7 +33,7 @@ const CITIES = [
   'Overseas',
 ];
 
-const SECTS = ['All', 'Sunni', 'Shia', 'Ahle Hadith', 'Other'];
+const SECTS = ['All', 'Sunni', 'Shia', 'Ahle-Hadith'];
 
 const MARITAL_STATUSES = [
   { label: 'All', value: '' },
@@ -58,12 +58,28 @@ export default function FilterModal({
   const [minAge, setMinAge] = useState(initialFilters.min_age ? String(initialFilters.min_age) : '');
   const [maxAge, setMaxAge] = useState(initialFilters.max_age ? String(initialFilters.max_age) : '');
 
+  // Synchronize internal state whenever modal opens or initialFilters change
+  useEffect(() => {
+    if (visible) {
+      setProfileCode(initialFilters.profile_code || '');
+      setGender(initialFilters.gender || '');
+      setCity(initialFilters.city || 'All');
+      const s = initialFilters.sect || 'All';
+      setSect(s === 'Ahle Hadith' ? 'Ahle-Hadith' : s);
+      setMaritalStatus(initialFilters.marital_status || '');
+      setMinAge(initialFilters.min_age ? String(initialFilters.min_age) : '');
+      setMaxAge(initialFilters.max_age ? String(initialFilters.max_age) : '');
+    }
+  }, [visible, initialFilters]);
+
   const handleApply = () => {
     const filters = {};
     if (profileCode.trim()) filters.profile_code = profileCode.trim();
     if (gender) filters.gender = gender;
     if (city && city !== 'All') filters.city = city;
-    if (sect && sect !== 'All') filters.sect = sect;
+    if (sect && sect !== 'All') {
+      filters.sect = sect === 'Ahle Hadith' ? 'Ahle-Hadith' : sect;
+    }
     if (maritalStatus) filters.marital_status = maritalStatus;
     if (minAge.trim()) filters.min_age = minAge.trim();
     if (maxAge.trim()) filters.max_age = maxAge.trim();
@@ -219,7 +235,7 @@ export default function FilterModal({
             <Text style={styles.sectionLabel}>Sect / مسلک</Text>
             <View style={styles.pillWrap}>
               {SECTS.map((s) => {
-                const active = (sect === s) || (!sect && s === 'All');
+                const active = (sect === s) || (!sect && s === 'All') || (s === 'Ahle-Hadith' && sect === 'Ahle Hadith');
                 return (
                   <TouchableOpacity
                     key={s}
@@ -227,7 +243,7 @@ export default function FilterModal({
                     onPress={() => setSect(s)}
                   >
                     <Text style={[styles.smallChipText, active && styles.smallChipTextActive]}>
-                      {s}
+                      {s === 'Ahle-Hadith' ? 'Ahle-Hadith / اہل حدیث' : s}
                     </Text>
                   </TouchableOpacity>
                 );
