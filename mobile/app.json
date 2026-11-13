@@ -2,7 +2,7 @@
   "expo": {
     "name": "RaabtaNow",
     "slug": "raabtanow",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -26,6 +26,7 @@
     },
     "android": {
       "package": "com.raabtanow.app",
+      "versionCode": 2,
       "googleServicesFile": "./google-services.json",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
