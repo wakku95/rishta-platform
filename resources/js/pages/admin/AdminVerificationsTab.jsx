@@ -331,12 +331,12 @@ export default function AdminVerificationsTab() {
     try {
       if (modalType === 'magic_link') {
         const res = await adminApi.rejectVerificationLink(selectedItem.id, rejectReason);
-        setMessage({ type: 'success', text: res.message || 'Candidate verification rejected.' });
+        setMessage({ type: 'success', text: (res.message || 'Candidate verification rejected.') + ' (Status updated to Rejected)' });
         closeReviewModal();
         fetchMagicLinks(magicPagination.current_page);
       } else {
         const res = await adminApi.rejectVerification(selectedItem.id, rejectReason);
-        setMessage({ type: 'success', text: res.message });
+        setMessage({ type: 'success', text: (res.message || 'Verification marked as rejected.') + ' (Moved from Pending to Rejected status)' });
         closeReviewModal();
         fetchVerifications(pagination.current_page);
       }

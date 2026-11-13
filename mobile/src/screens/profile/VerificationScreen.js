@@ -134,8 +134,7 @@ export default function VerificationScreen({ navigation }) {
         mediaTypes: ['images'],
         cameraType: ImagePicker.CameraType?.front || 'front',
         quality: 0.8,
-        allowsEditing: true,
-        aspect: [1, 1],
+        allowsEditing: false,
       });
       if (!result.canceled && result.assets && result.assets.length > 0) {
         setSelfieImage(result.assets[0]);

@@ -1,11 +1,10 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Camera, RefreshCw, CheckCircle2, AlertCircle, ShieldCheck, Upload } from 'lucide-react';
+import { Camera, RefreshCw, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react';
 import Button from '../ui/Button';
 
 export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = null }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
-  const fileInputRef = useRef(null);
 
   const [streamActive, setStreamActive] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -178,43 +177,8 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
     }
     setCapturedBlob(null);
     setCapturedPreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
     if (onClear) onClear();
     startCamera();
-  };
-
-  // Upload photo from device/gallery fallback
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.match(/^image\/(jpeg|jpg|png|webp)$/i)) {
-      setCameraError('Please select a valid image file (JPG, PNG, WebP).');
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setCameraError('Selected photo exceeds 5 MB limit. Please select a smaller photo.');
-      return;
-    }
-
-    stopCamera();
-    setCameraError(null);
-    setCapturedBlob(file);
-    const previewUrl = URL.createObjectURL(file);
-    setCapturedPreview(previewUrl);
-
-    if (onCapture) {
-      onCapture(file, previewUrl);
-    }
-  };
-
-  const triggerFileSelect = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
   };
 
   return (
@@ -223,22 +187,12 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
       <div className="flex items-center justify-between text-xs">
         <span className="font-bold text-white flex items-center gap-1.5">
           <Camera className="w-4 h-4 text-emerald-400" />
-          <span>Live Selfie / Face Photo (تصویر لازمی ہے)</span>
+          <span>Live Selfie / لائیو سیلفی (Front Camera Only)</span>
         </span>
         <span className="text-[11px] text-emerald-300 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-          Required / لازمی
+          Live Camera Required / کیمرہ لازمی ہے
         </span>
       </div>
-
-      {/* Hidden File Input for Device / Gallery Fallback */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="user"
-        className="hidden"
-        onChange={handleFileUpload}
-      />
 
       <div className="relative overflow-hidden rounded-2xl bg-slate-950 border border-slate-750 flex items-center justify-center h-52 sm:h-60 w-full">
         {/* State 1: Captured photo preview */}
@@ -286,8 +240,8 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
             {(!streamActive || !videoReady) && !cameraError && (
               <div className="flex flex-col items-center justify-center p-4 space-y-2 text-slate-400">
                 <RefreshCw className="w-6 h-6 animate-spin text-cyan-400" />
-                <p className="text-xs font-medium">Connecting to camera...</p>
-                <p className="text-[11px] text-slate-500">Or use Upload Photo below</p>
+                <p className="text-xs font-medium">Connecting to live camera...</p>
+                <p className="text-[11px] text-slate-500">Please allow camera permissions if prompted</p>
               </div>
             )}
 
@@ -300,6 +254,9 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
                 <p className="text-xs text-rose-300 font-medium leading-relaxed">
                   {cameraError}
                 </p>
+                <p className="text-[11px] text-slate-400">
+                  Live front camera is strictly required for identity verification. Please enable camera permissions in your browser or complete verification via the mobile app.
+                </p>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                   <Button
                     type="button"
@@ -309,16 +266,7 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
                     onClick={startCamera}
                     loading={isStarting}
                   >
-                    Retry
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    icon={Upload}
-                    onClick={triggerFileSelect}
-                  >
-                    Upload Photo from Device
+                    Retry Camera / دوبارہ کوشش کریں
                   </Button>
                 </div>
               </div>
@@ -332,10 +280,10 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
         <div className="text-[11px] text-slate-300 space-y-0.5">
           <p className="font-semibold text-white flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Face Photo Verification:</span>
+            <span>Live Camera Selfie Only:</span>
           </p>
           <p className="text-slate-400 text-[10.5px]">
-            Take live camera selfie or upload clear face photo.
+            Direct front camera capture only to guarantee identity safety.
           </p>
         </div>
 
@@ -349,20 +297,10 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
               onClick={handleRetake}
               className="text-xs font-semibold"
             >
-              Change Photo / دوبارہ لیں
+              Retake Selfie / دوبارہ تصویر لیں
             </Button>
           ) : (
             <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                icon={Upload}
-                onClick={triggerFileSelect}
-                className="text-xs text-slate-300 hover:text-white"
-              >
-                Upload Photo
-              </Button>
               {streamActive && videoReady && (
                 <Button
                   type="button"
@@ -372,7 +310,7 @@ export default function LiveSelfieCamera({ onCapture, onClear, initialPreview = 
                   onClick={takeSnapshot}
                   className="text-xs font-bold bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-500/20"
                 >
-                  Take Photo
+                  Take Photo / تصویر لیں
                 </Button>
               )}
             </div>

@@ -55,7 +55,7 @@ export default function VerificationSection() {
     e.preventDefault();
     setFormError('');
     if (!selfieFile) {
-      setFormError('Live selfie or face photo is required. Please take a live photo or upload your photo above.');
+      setFormError('Live camera selfie is required. Please take a live photo using the camera above.');
       return;
     }
     if (!frontFile || !backFile) {
