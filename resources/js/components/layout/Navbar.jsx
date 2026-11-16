@@ -297,10 +297,11 @@ export default function Navbar() {
 
                   <div className="h-px bg-slate-750/60 my-1" />
 
-                  {/* 4. Android App Download */}
+                  {/* 4. Android App (Google Play) */}
                   <a
-                    href="/downloads/raabtanow.apk"
-                    download="raabtanow.apk"
+                    href="https://play.google.com/store/apps/details?id=com.raabtanow.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     onClick={() => setToolsDropdownOpen(false)}
                     className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-navy-750 transition-colors group cursor-pointer"
                   >
@@ -310,13 +311,13 @@ export default function Navbar() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-white group-hover:text-emerald-400 transition-colors">
-                          Download App
+                          RaabtaNow App
                         </div>
-                        <div className="text-[11px] text-slate-400">Android APK File</div>
+                        <div className="text-[11px] text-slate-400">Google Play Store</div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
-                      .APK
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                      Google Play
                     </span>
                   </a>
                 </div>
@@ -457,13 +458,14 @@ export default function Navbar() {
               </a>
             </div>
             <a
-              href="/downloads/raabtanow.apk"
-              download="raabtanow.apk"
+              href="https://play.google.com/store/apps/details?id=com.raabtanow.app"
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/35 text-emerald-300 font-bold text-xs hover:bg-emerald-500/30 transition-all shadow-xs"
             >
               <Smartphone className="w-4 h-4 text-emerald-400" />
-              <span>Download Android App (.APK)</span>
+              <span>Get RaabtaNow on Google Play</span>
             </a>
           </div>
 

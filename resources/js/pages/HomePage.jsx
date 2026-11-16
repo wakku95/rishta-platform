@@ -26,6 +26,7 @@ import Badge from '../components/ui/Badge';
 import Alert from '../components/ui/Alert';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import SEOHead from '../components/seo/SEOHead';
+import AppDownloadModal from '../components/ui/AppDownloadModal';
 import useAuth from '../hooks/useAuth';
 
 export default function HomePage() {
@@ -142,6 +143,9 @@ export default function HomePage() {
         canonicalPath="/"
         isIndexable={true}
       />
+
+      {/* Prominent Google Play Promotion Modal */}
+      <AppDownloadModal />
       
       {/* =========================================================================
           HERO SECTION (Matching Reference Visual Mood)

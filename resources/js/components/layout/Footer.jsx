@@ -98,13 +98,14 @@ export default function Footer() {
                 <span>Messenger Chat</span>
               </a>
               <a 
-                href="/downloads/raabtanow.apk" 
-                download="raabtanow.apk"
+                href="https://play.google.com/store/apps/details?id=com.raabtanow.app" 
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 hover:text-white hover:border-emerald-400 hover:bg-emerald-500/20 transition-colors font-medium shadow-xs"
-                title="Download RaabtaNow Android App (.APK)"
+                title="Download RaabtaNow on Google Play Store"
               >
                 <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Android App</span>
+                <span>Google Play App</span>
               </a>
             </div>
           </div>
@@ -121,12 +122,13 @@ export default function Footer() {
               <li><Link to="/register" className="hover:text-magenta-400 transition-colors">Register Profile</Link></li>
               <li>
                 <a 
-                  href="/downloads/raabtanow.apk" 
-                  download="raabtanow.apk" 
+                  href="https://play.google.com/store/apps/details?id=com.raabtanow.app" 
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors flex items-center gap-1.5"
                 >
                   <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Download Android App</span>
+                  <span>Google Play Android App</span>
                 </a>
               </li>
             </ul>
