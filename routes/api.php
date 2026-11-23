@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/health', HealthCheckController::class);
 
+// In-App Safety Reporting & Feedback (Google Play Child Safety Standards compliant)
+Route::post('/safety/report', [\App\Http\Controllers\Api\SafetyReportController::class, 'store'])
+    ->middleware('throttle:15,1');
+
 // Assisted Profile Confirmation (public, token-based)
 Route::get('/assisted/confirm/{token}', [\App\Http\Controllers\Api\AssistedConfirmationController::class, 'show']);
 Route::post('/assisted/confirm/{token}', [\App\Http\Controllers\Api\AssistedConfirmationController::class, 'confirm']);

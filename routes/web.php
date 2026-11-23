@@ -56,6 +56,13 @@ if (!function_exists('getSeoMetadata')) {
             'is_indexable' => true,
             'schema_type' => 'legal',
         ],
+        'child-safety' => [
+            'title' => 'Child Safety Standards & Zero-Tolerance Policy (CSAE / CSAM) | RaabtaNow',
+            'description' => 'Official Child Safety Standards for RaabtaNow. Absolute zero tolerance against Child Sexual Abuse and Exploitation (CSAE / CSAM), mandatory 18+ policy, human moderation, and in-app reporting.',
+            'canonical' => $baseUrl . '/child-safety',
+            'is_indexable' => true,
+            'schema_type' => 'legal',
+        ],
         'terms' => [
             'title' => 'Terms & Conditions | Halal Pakistani Matrimonial Service | RaabtaNow',
             'description' => 'Review user agreement and guidelines for RaabtaNow. Solely dedicated to serious matrimonial proposals (Nikah) for Pakistani individuals and families.',

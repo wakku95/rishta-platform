@@ -895,4 +895,90 @@ export function ContactUsPage() {
           </div>
         </Card>
       </div>
-    );}
+    );
+}
+
+export function ChildSafetyPage() {
+  return (
+    <div className="max-w-4xl mx-auto space-y-6 py-6 px-4">
+      <SEOHead
+        title="Child Safety Standards & Zero-Tolerance Policy (CSAE / CSAM) | RaabtaNow"
+        description="Official Child Safety Standards for RaabtaNow. Absolute zero tolerance against Child Sexual Abuse and Exploitation (CSAE / CSAM), strict 18+ adult policy, proactive human moderation, and in-app reporting."
+        canonicalPath="/child-safety"
+        isIndexable={true}
+      />
+      <div className="text-center space-y-2 pb-4 border-b border-slate-750">
+        <Badge variant="magenta" size="md">Child Safety & Compliance</Badge>
+        <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-white">Child Safety Standards Policy</h1>
+        <p className="text-xs text-slate-400">Zero-Tolerance Standards on Child Sexual Abuse & Exploitation (CSAE / CSAM) | RaabtaNow</p>
+      </div>
+
+      <Card className="space-y-6 text-sm text-slate-300 leading-relaxed p-6 sm:p-8 bg-navy-800 border border-slate-750">
+        <div>
+          <h3 className="font-bold text-base text-white mb-2">1. Absolute Zero-Tolerance Policy</h3>
+          <p>
+            <strong className="text-white">RaabtaNow</strong> enforces an absolute, uncompromising zero-tolerance policy against Child Sexual Abuse Material (CSAM), Child Sexual Abuse and Exploitation (CSAE), child grooming, and any form of child exploitation or endangerment.
+          </p>
+          <p className="mt-2 text-xs text-slate-400">
+            RaabtaNow is solely and exclusively an adult matrimonial matchmaking platform for serious Pakistani individuals and families seeking lawful marriage (Nikah). Minors under the age of 18 are strictly prohibited from using, registering, or having a profile on this platform.
+          </p>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-base text-white mb-2">2. Strict 18+ Age Eligibility & Verification</h3>
+          <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-400">
+            <li><strong className="text-slate-200">Legal Age Mandate:</strong> All account holders and candidates must be at least 18 years of age.</li>
+            <li><strong className="text-slate-200">Mandatory Government CNIC Verification:</strong> Candidate age is independently verified via official National Identity Card (CNIC) and live selfie facial audit conducted by human administrators before any proposal or private photo exchange is permitted.</li>
+            <li><strong className="text-slate-200">Immediate Minor Account Termination:</strong> Any account created by or referencing a minor under 18 years old is immediately and permanently terminated with all associated data preserved for legal accountability.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-base text-white mb-2">3. Proactive Human Moderation & Content Controls</h3>
+          <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-400">
+            <li><strong className="text-slate-200">No Public Photo Circulation:</strong> Unlike unmoderated platforms, RaabtaNow does not allow public photo browsing. All photos require explicit mutual consent and strict manual administrative approval.</li>
+            <li><strong className="text-slate-200">Dynamic Watermarking & Anti-Scraping:</strong> Private photos are dynamically watermarked with viewer credentials and protected by hold-to-view security to prevent unauthorized capture or redistribution.</li>
+            <li><strong className="text-slate-200">Text Content Auditing:</strong> Profile bios, introductions, and questions are proactively scanned and moderated to prevent predatory behavior, illicit language, or exploitation.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-base text-white mb-2">4. In-App Reporting & Rapid Escalation Mechanism</h3>
+          <p>
+            Users can immediately report any suspicious candidate, underage profile, or safety violation directly <strong className="text-white">without leaving the mobile app</strong> or website.
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-400 mt-2">
+            <li><strong className="text-slate-200">In-App Report Button:</strong> Located on every candidate profile and in the account safety menu.</li>
+            <li><strong className="text-slate-200">24-Hour Review Guarantee:</strong> All child safety reports are flagged as highest-priority alerts and investigated by senior compliance officers within 24 hours.</li>
+            <li><strong className="text-slate-200">User Protection:</strong> The reported account is temporarily frozen during investigation to prevent further contact.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-base text-white mb-2">5. Cooperation with Law Enforcement & Global Authorities</h3>
+          <p>
+            In compliance with Pakistani statutory laws, including the <strong className="text-white">Prevention of Electronic Crimes Act (PECA 2016)</strong>, the Pakistan Penal Code, and international child protection protocols, RaabtaNow cooperates fully with law enforcement. Any confirmed instance of CSAE/CSAM will result in immediate:
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-400 mt-2">
+            <li>Reporting to the <strong className="text-slate-200">Federal Investigation Agency (FIA) National Response Centre for Cyber Crime (NR3C)</strong>.</li>
+            <li>Reporting and referral to relevant international bodies and national child protection registries (such as NCMEC where applicable).</li>
+            <li>Permanent blacklisting of the perpetrator's CNIC, IP addresses, and phone numbers.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-bold text-base text-white mb-2">6. Designated Child Safety Contact Person & Team</h3>
+          <p>
+            For any child safety inquiries, reports, or legal notices, our dedicated Child Safety & Compliance Team is globally reachable 24/7:
+          </p>
+          <div className="mt-3 p-4 rounded-xl bg-navy-900 border border-slate-700 space-y-2 text-xs">
+            <div><span className="text-slate-400 block font-semibold">Designated Team:</span> <strong className="text-white">Child Safety & Moderation Compliance Team</strong></div>
+            <div><span className="text-slate-400 block font-semibold">Dedicated Safety Email:</span> <strong className="text-magenta-400 font-mono">support@raabtanow.com</strong> (Cc: <span className="font-mono text-cyan-400">safety@raabtanow.com</span>)</div>
+            <div><span className="text-slate-400 block font-semibold">Helpline & Urgent Hotline:</span> <strong className="text-white font-mono">+92 323 9225450</strong> (Mon–Sat, 10 AM – 7 PM PST)</div>
+            <div><span className="text-slate-400 block font-semibold">Physical Address:</span> <span className="text-slate-300">Sector 48-C, Korangi Industrial Area, Karachi, Sindh, Pakistan</span></div>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}

@@ -13,6 +13,7 @@ import {
   RefundPolicyPage,
   DeliveryPolicyPage,
   ContactUsPage,
+  ChildSafetyPage,
 } from './pages/StaticInfoPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="pricing" element={<PricingPage />} />
             <Route path="about" element={<AboutPage />} />
             <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="child-safety" element={<ChildSafetyPage />} />
             <Route path="terms" element={<TermsPage />} />
             <Route path="refund-policy" element={<RefundPolicyPage />} />
             <Route path="delivery-policy" element={<DeliveryPolicyPage />} />

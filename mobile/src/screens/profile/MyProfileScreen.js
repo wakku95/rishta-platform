@@ -23,6 +23,7 @@ import Button from '../../components/common/Button';
 import GenderAvatar from '../../components/common/GenderAvatar';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
 import SocialPublicationModal from './SocialPublicationModal';
+import SafetyReportModal from '../../components/common/SafetyReportModal';
 import { openGlobalLiveChat } from '../../components/common/FloatingSocialChat';
 import { useAuth } from '../../contexts/AuthContext';
 import { profilesApi } from '../../api/profiles';
@@ -48,6 +49,7 @@ export default function MyProfileScreen({ navigation }) {
   const [togglingVisibility, setTogglingVisibility] = useState(false);
   const [socialModalOpen, setSocialModalOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [safetyModalOpen, setSafetyModalOpen] = useState(false);
 
   const {
     data: profile,
@@ -415,6 +417,21 @@ export default function MyProfileScreen({ navigation }) {
             <Ionicons name="chevron-forward" size={15} color={Colors.slate[500]} />
           </TouchableOpacity>
 
+          {/* Child Safety & In-App Feedback */}
+          <TouchableOpacity
+            style={styles.menuRow}
+            onPress={() => setSafetyModalOpen(true)}
+          >
+            <View style={styles.menuLeft}>
+              <Ionicons name="shield-checkmark-outline" size={18} color={Colors.rose[400]} />
+              <View style={{ marginLeft: 6 }}>
+                <Text style={styles.menuLabel}>Child Safety & Feedback / شکایات</Text>
+                <Text style={{ fontSize: 10, color: Colors.slate[400] }}>Report safety concerns or feedback in-app</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={15} color={Colors.slate[500]} />
+          </TouchableOpacity>
+
           {/* Instagram DM */}
           <TouchableOpacity
             style={styles.menuRow}
@@ -488,6 +505,12 @@ export default function MyProfileScreen({ navigation }) {
       <SocialPublicationModal
         visible={socialModalOpen}
         onClose={() => setSocialModalOpen(false)}
+      />
+
+      {/* In-App Child Safety & Feedback Modal */}
+      <SafetyReportModal
+        visible={safetyModalOpen}
+        onClose={() => setSafetyModalOpen(false)}
       />
 
       {/* Public Profile Preview Modal */}

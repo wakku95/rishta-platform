@@ -28,6 +28,7 @@ import { requestsApi } from '../../api/requests';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import SafetyReportModal from '../../components/common/SafetyReportModal';
 
 export default function CandidateDetailScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
@@ -37,6 +38,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
   const [activeRequest, setActiveRequest] = useState(null);
   const [loading, setLoading] = useState(true);
   const [proposalModalOpen, setProposalModalOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
   const [senderIntro, setSenderIntro] = useState('');
   const [senderQuestions, setSenderQuestions] = useState('');
   const [sendingProposal, setSendingProposal] = useState(false);
@@ -411,6 +413,13 @@ export default function CandidateDetailScreen({ route, navigation }) {
           >
             <Ionicons name="eye-off-outline" size={20} color={Colors.slate[400]} />
           </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.actionIconButton}
+            onPress={() => setReportModalOpen(true)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="flag-outline" size={19} color={Colors.rose[400]} />
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -487,6 +496,29 @@ export default function CandidateDetailScreen({ route, navigation }) {
             </Card>
           </>
         )}
+
+        {/* Child Safety & Moderation Assurance Card */}
+        <Card style={styles.safetyCard}>
+          <View style={styles.safetyCardContent}>
+            <View style={styles.safetyCardIconWrap}>
+              <Ionicons name="shield-checkmark" size={18} color={Colors.cyan[400]} />
+            </View>
+            <View style={{ flex: 1, marginHorizontal: 10 }}>
+              <Text style={styles.safetyCardTitle}>Safe & Moderated Platform</Text>
+              <Text style={styles.safetyCardDesc}>
+                Zero tolerance for underage profiles, CSAE, or fake accounts.
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setReportModalOpen(true)}
+              style={styles.safetyReportButton}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            >
+              <Ionicons name="flag" size={13} color={Colors.rose[400]} style={{ marginRight: 4 }} />
+              <Text style={styles.safetyReportButtonText}>Report</Text>
+            </TouchableOpacity>
+          </View>
+        </Card>
       </ScrollView>
 
       {/* Fixed Bottom Action Bar */}
@@ -703,6 +735,13 @@ export default function CandidateDetailScreen({ route, navigation }) {
           </View>
         </SafeAreaView>
       </Modal>
+
+      {/* In-App Safety Reporting & Child Protection Modal */}
+      <SafetyReportModal
+        visible={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        reportedProfileCode={candidate?.profile_code}
+      />
     </SafeAreaView>
   );
 }
@@ -1055,5 +1094,51 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.navy[950],
     borderTopWidth: 1,
     borderTopColor: Colors.navy[800],
+  },
+  safetyCard: {
+    marginTop: 14,
+    marginBottom: 8,
+    padding: 12,
+    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  safetyCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  safetyCardIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: 'rgba(6, 182, 212, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  safetyCardTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.white,
+  },
+  safetyCardDesc: {
+    fontSize: 10,
+    color: Colors.slate[400],
+    marginTop: 1,
+  },
+  safetyReportButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: 'rgba(225, 29, 72, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(225, 29, 72, 0.3)',
+  },
+  safetyReportButtonText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.rose[300],
   },
 });

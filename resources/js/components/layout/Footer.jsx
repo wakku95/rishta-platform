@@ -138,6 +138,7 @@ export default function Footer() {
             <h5 className="text-xs font-semibold uppercase tracking-wider text-white mb-3">Policies & Compliance</h5>
             <ul className="space-y-2 text-xs text-slate-400">
               <li><Link to="/privacy-policy" className="hover:text-magenta-400 transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/child-safety" className="hover:text-magenta-400 transition-colors text-magenta-300 font-medium">Child Safety Standards</Link></li>
               <li><Link to="/terms" className="hover:text-magenta-400 transition-colors">Terms & Conditions</Link></li>
               <li><Link to="/refund-policy" className="hover:text-magenta-400 transition-colors">Return & Refund Policy</Link></li>
               <li><Link to="/delivery-policy" className="hover:text-magenta-400 transition-colors">Service Delivery Policy</Link></li>
