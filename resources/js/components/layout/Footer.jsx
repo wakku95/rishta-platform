@@ -114,6 +114,7 @@ export default function Footer() {
             <h5 className="text-xs font-semibold uppercase tracking-wider text-white mb-3">Platform</h5>
             <ul className="space-y-2 text-xs text-slate-400">
               <li><Link to="/search" className="hover:text-magenta-400 transition-colors">Find Matches & Search</Link></li>
+              <li><Link to="/guides" className="text-magenta-400 hover:text-magenta-300 font-semibold transition-colors flex items-center gap-1"><span>Marriage Guides & Advice (رہنمائی)</span></Link></li>
               <li><Link to="/how-it-works" className="hover:text-magenta-400 transition-colors">How It Works</Link></li>
               <li><Link to="/pricing" className="hover:text-magenta-400 transition-colors">Pricing & Unlocking (Rs. 2500)</Link></li>
               <li><Link to="/assisted-profile" className="text-amber-400 hover:text-amber-300 font-semibold transition-colors flex items-center gap-1"><span>Assisted Matchmaker (اسسٹڈ رشتے)</span></Link></li>

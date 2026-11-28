@@ -105,6 +105,34 @@ if (!function_exists('getSeoMetadata')) {
             'is_indexable' => true,
             'schema_type' => 'website',
         ],
+        'guides' => [
+            'title' => 'Marriage Guides & Rishta Advice in Pakistan | RaabtaNow',
+            'description' => 'Comprehensive guides on Pakistani rishta meetings, matrimonial biodata format, joint family questions, and Sunnah Nikah guidelines on RaabtaNow.',
+            'canonical' => $baseUrl . '/guides',
+            'is_indexable' => true,
+            'schema_type' => 'guide',
+        ],
+        'guides/first-rishta-meeting-questions-pakistan' => [
+            'title' => '25 Crucial Questions to Ask in First Rishta Meeting in Pakistan | RaabtaNow',
+            'description' => 'Complete Pakistani rishta meeting guide: 25 crucial questions to ask about joint family, careers, finances, and compatibility. Plus etiquette and red flags to watch out for.',
+            'canonical' => $baseUrl . '/guides/first-rishta-meeting-questions-pakistan',
+            'is_indexable' => true,
+            'schema_type' => 'article',
+        ],
+        'guides/how-to-write-rishta-biodata-pakistan' => [
+            'title' => 'How to Create a Dignified Rishta Biodata in Pakistan | RaabtaNow',
+            'description' => 'Step-by-step guide to creating a dignified Pakistani rishta biodata. Learn what details to include, how to format family details, and how to protect your privacy.',
+            'canonical' => $baseUrl . '/guides/how-to-write-rishta-biodata-pakistan',
+            'is_indexable' => true,
+            'schema_type' => 'article',
+        ],
+        'guides/sunnah-guidelines-nikah-rishta-islam' => [
+            'title' => 'Sunnah Guidelines for Rishta, Nikah & Haq Mehr in Islam | RaabtaNow',
+            'description' => 'Explore Sunnah guidelines for matrimonial matchmaking, simplicity in Nikah, mutual consent of bride and groom, and realistic Haq Mehr in Pakistan.',
+            'canonical' => $baseUrl . '/guides/sunnah-guidelines-nikah-rishta-islam',
+            'is_indexable' => true,
+            'schema_type' => 'article',
+        ],
     ];
 
     if (array_key_exists($normalizedPath, $publicRoutes)) {
@@ -208,6 +236,10 @@ Route::get('/sitemap.xml', function () {
         ['loc' => $baseUrl . '/pricing', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/about', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/contact', 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
+        ['loc' => $baseUrl . '/guides', 'priority' => '0.85', 'changefreq' => 'weekly', 'lastmod' => date('Y-m-d')],
+        ['loc' => $baseUrl . '/guides/first-rishta-meeting-questions-pakistan', 'priority' => '0.85', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
+        ['loc' => $baseUrl . '/guides/how-to-write-rishta-biodata-pakistan', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
+        ['loc' => $baseUrl . '/guides/sunnah-guidelines-nikah-rishta-islam', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/privacy-policy', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/terms', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/refund-policy', 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],

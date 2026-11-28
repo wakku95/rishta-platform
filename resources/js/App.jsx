@@ -16,6 +16,8 @@ import {
   ChildSafetyPage,
 } from './pages/StaticInfoPage';
 import NotFoundPage from './pages/NotFoundPage';
+import GuidesHubPage from './pages/guides/GuidesHubPage';
+import GuideDetailPage from './pages/guides/GuideDetailPage';
 
 // Auth Pages
 import LoginPage from './pages/auth/LoginPage';
@@ -76,6 +78,8 @@ export default function App() {
             <Route path="refund-policy" element={<RefundPolicyPage />} />
             <Route path="delivery-policy" element={<DeliveryPolicyPage />} />
             <Route path="contact" element={<ContactUsPage />} />
+            <Route path="guides" element={<GuidesHubPage />} />
+            <Route path="guides/:slug" element={<GuideDetailPage />} />
 
             {/* Guest-only routes */}
             <Route element={<GuestRoute />}>

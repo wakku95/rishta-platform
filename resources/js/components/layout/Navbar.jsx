@@ -77,10 +77,12 @@ export default function Navbar() {
         { name: 'Proposals', href: '/requests' },
         { name: 'Shortlist', href: '/shortlist' },
         { name: 'My Profile', href: '/profile' },
+        { name: 'Guides', href: '/guides' },
       ]
     : [
         { name: 'Find Matches', href: '/search' },
         { name: 'How It Works', href: '/how-it-works' },
+        { name: 'Guides', href: '/guides' },
         { name: 'Pricing', href: '/pricing' },
         { name: 'About', href: '/about' },
       ];
@@ -92,12 +94,14 @@ export default function Navbar() {
         { name: 'Shortlist', href: '/shortlist' },
         { name: 'My Profile', href: '/profile' },
         { name: 'Dashboard', href: '/dashboard' },
+        { name: 'Guides', href: '/guides' },
         { name: 'How It Works', href: '/how-it-works' },
         { name: 'Pricing', href: '/pricing' },
         { name: 'About', href: '/about' },
       ]
     : [
         { name: 'Find Matches', href: '/search' },
+        { name: 'Guides', href: '/guides' },
         { name: 'How It Works', href: '/how-it-works' },
         { name: 'Pricing', href: '/pricing' },
         { name: 'About', href: '/about' },

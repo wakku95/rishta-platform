@@ -163,6 +163,20 @@
                     ]
                 }
                 @endif
+                @if(isset($seo['schema_type']) && in_array($seo['schema_type'], ['article', 'guide']))
+                ,
+                {
+                    "&#64;type": "Article",
+                    "&#64;id": "{{ $seo['canonical'] }}#article",
+                    "headline": "{{ addslashes($seo['title']) }}",
+                    "description": "{{ addslashes($seo['description']) }}",
+                    "mainEntityOfPage": "{{ $seo['canonical'] }}",
+                    "publisher": {
+                        "&#64;id": "https://raabtanow.com/#organization"
+                    },
+                    "inLanguage": "en-PK"
+                }
+                @endif
                 @if(isset($seo['schema_type']) && in_array($seo['schema_type'], ['profile', 'listing']))
                 ,
                 {
