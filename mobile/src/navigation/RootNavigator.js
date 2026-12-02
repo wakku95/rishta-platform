@@ -54,7 +54,7 @@ export default function RootNavigator() {
       <NavigationContainer ref={navigationRef} key={navKey}>
         {authenticated ? <AppStack /> : <AuthStack />}
       </NavigationContainer>
-      <FloatingSocialChat />
+      <FloatingSocialChat navigationRef={navigationRef} />
     </View>
   );
 }

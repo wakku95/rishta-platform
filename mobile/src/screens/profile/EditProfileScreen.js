@@ -12,6 +12,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  BackHandler,
 } from 'react-native';
 import { Colors } from '../../constants/colors';
 import Card from '../../components/common/Card';
@@ -66,6 +67,41 @@ const HEIGHT_OPTIONS = Array.from({ length: 101 }, (_, i) => {
   return { value: cm, label: `${feet}'${inches}" (${cm} cm)` };
 });
 
+const DOB_MONTHS = [
+  { key: '01', label: 'January (01)', short: 'Jan' },
+  { key: '02', label: 'February (02)', short: 'Feb' },
+  { key: '03', label: 'March (03)', short: 'Mar' },
+  { key: '04', label: 'April (04)', short: 'Apr' },
+  { key: '05', label: 'May (05)', short: 'May' },
+  { key: '06', label: 'June (06)', short: 'Jun' },
+  { key: '07', label: 'July (07)', short: 'Jul' },
+  { key: '08', label: 'August (08)', short: 'Aug' },
+  { key: '09', label: 'September (09)', short: 'Sep' },
+  { key: '10', label: 'October (10)', short: 'Oct' },
+  { key: '11', label: 'November (11)', short: 'Nov' },
+  { key: '12', label: 'December (12)', short: 'Dec' },
+];
+
+const getDaysInMonth = (yearStr, monthStr) => {
+  const y = parseInt(yearStr, 10) || 2000; // Default leap year when year not chosen yet
+  const m = parseInt(monthStr, 10) || 1;
+  return new Date(y, m, 0).getDate();
+};
+
+const calculateAgeFromDob = (yearStr, monthStr, dayStr) => {
+  if (!yearStr || !monthStr || !dayStr) return null;
+  const y = parseInt(yearStr, 10);
+  const m = parseInt(monthStr, 10);
+  const d = parseInt(dayStr, 10);
+  const today = new Date();
+  let age = today.getFullYear() - y;
+  const monthDiff = today.getMonth() + 1 - m;
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) {
+    age -= 1;
+  }
+  return age;
+};
+
 export default function EditProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { user, refreshUser } = useAuth();
@@ -78,7 +114,9 @@ export default function EditProfileScreen({ navigation }) {
 
   // Form State
   const [gender, setGender] = useState('male');
-  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [dobDay, setDobDay] = useState('');
+  const [dobMonth, setDobMonth] = useState('');
+  const [dobYear, setDobYear] = useState('');
   const [city, setCity] = useState('Lahore');
   const [height, setHeight] = useState(175);
   const [education, setEducation] = useState("Bachelor's");
@@ -110,7 +148,16 @@ export default function EditProfileScreen({ navigation }) {
           setIsEducationVerified(Boolean(d.verifications?.education_verified || d.education_verified));
 
           setGender(d.gender || 'male');
-          setDateOfBirth(d.date_of_birth || '');
+          const dobMatch = String(d.date_of_birth || '').slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (dobMatch) {
+            setDobYear(dobMatch[1]);
+            setDobMonth(dobMatch[2]);
+            setDobDay(dobMatch[3]);
+          } else {
+            setDobYear('');
+            setDobMonth('');
+            setDobDay('');
+          }
           setCity(d.city || 'Lahore');
           setHeight(d.height || 175);
           setEducation(d.education || "Bachelor's");
@@ -146,9 +193,55 @@ export default function EditProfileScreen({ navigation }) {
     });
   };
 
+  // Close dropdown modal on Android hardware Back button
+  useEffect(() => {
+    if (!pickerModal.visible) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setPickerModal((prev) => ({ ...prev, visible: false }));
+      return true;
+    });
+    return () => sub.remove();
+  }, [pickerModal.visible]);
+
+  const dateOfBirth = dobYear && dobMonth && dobDay ? `${dobYear}-${dobMonth}-${dobDay}` : '';
+  const calculatedAge = calculateAgeFromDob(dobYear, dobMonth, dobDay);
+
+  const handleSelectDobMonth = (mKey) => {
+    setDobMonth(mKey);
+    if (dobDay) {
+      const maxD = getDaysInMonth(dobYear, mKey);
+      if (parseInt(dobDay, 10) > maxD) {
+        setDobDay(String(maxD).padStart(2, '0'));
+      }
+    }
+  };
+
+  const handleSelectDobYear = (yKey) => {
+    setDobYear(yKey);
+    if (dobDay && dobMonth) {
+      const maxD = getDaysInMonth(yKey, dobMonth);
+      if (parseInt(dobDay, 10) > maxD) {
+        setDobDay(String(maxD).padStart(2, '0'));
+      }
+    }
+  };
+
   const handleSubmit = async () => {
-    if (!dateOfBirth) {
-      Alert.alert('Required Field', 'Please enter your Date of Birth (YYYY-MM-DD).');
+    if (!dobDay || !dobMonth || !dobYear || !dateOfBirth) {
+      Alert.alert(
+        'Required Field',
+        'Please select your complete Date of Birth (Day, Month, and Year).'
+      );
+      return;
+    }
+
+    if (calculatedAge !== null && (calculatedAge < 18 || calculatedAge > 80)) {
+      Alert.alert(
+        'Invalid Age',
+        calculatedAge < 18
+          ? 'You must be at least 18 years of age to create a matrimonial profile.'
+          : 'Please select a valid Date of Birth (maximum age is 80 years).'
+      );
       return;
     }
 
@@ -197,6 +290,18 @@ export default function EditProfileScreen({ navigation }) {
   const heightLabel = HEIGHT_OPTIONS.find((h) => h.value === height)?.label || `${height} cm`;
   const maritalLabel = MARITAL_STATUSES.find((m) => m.value === maritalStatus)?.label || maritalStatus;
   const managedLabel = MANAGED_BY.find((m) => m.value === managedBy)?.label || managedBy;
+
+  const currentYear = new Date().getFullYear();
+  const dobYearOptions = Array.from({ length: 63 }, (_, i) => {
+    const y = String(currentYear - 18 - i);
+    return { key: y, label: y };
+  });
+  const maxDaysInSelection = getDaysInMonth(dobYear, dobMonth);
+  const dobDayOptions = Array.from({ length: maxDaysInSelection }, (_, i) => {
+    const d = String(i + 1).padStart(2, '0');
+    return { key: d, label: d };
+  });
+  const selectedMonthObj = DOB_MONTHS.find((m) => m.key === dobMonth);
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
@@ -277,17 +382,117 @@ export default function EditProfileScreen({ navigation }) {
           {/* Date of Birth (Locked if Identity is verified) */}
           <View style={styles.fieldRow}>
             <View style={styles.labelRow}>
-              <Text style={styles.fieldLabel}>Date of Birth (YYYY-MM-DD)</Text>
+              <Text style={styles.fieldLabel}>Date of Birth / تاریخِ پیدائش</Text>
               {isIdentityVerified && <Text style={styles.lockedBadge}>🔒 CNIC Verified</Text>}
             </View>
-            <TextInput
-              style={[styles.input, isIdentityVerified && styles.disabledInput]}
-              value={dateOfBirth}
-              onChangeText={setDateOfBirth}
-              placeholder="e.g. 1996-05-15"
-              placeholderTextColor={Colors.slate[500]}
-              editable={!isIdentityVerified}
-            />
+            <View style={styles.dobRow}>
+              {/* Day */}
+              <TouchableOpacity
+                disabled={isIdentityVerified}
+                style={[styles.dobTrigger, isIdentityVerified && styles.disabledInput]}
+                onPress={() =>
+                  openPicker(
+                    'Select Day / تاریخ منتخب کریں',
+                    dobDayOptions,
+                    dobDay,
+                    (val) => setDobDay(val)
+                  )
+                }
+                accessibilityLabel="Select birth day"
+              >
+                <Text
+                  style={[
+                    styles.dobTriggerText,
+                    !dobDay && styles.dobPlaceholderText,
+                    isIdentityVerified && styles.disabledText,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {dobDay || 'Day'}
+                </Text>
+                <Ionicons name="chevron-down" size={14} color={Colors.slate[400]} />
+              </TouchableOpacity>
+
+              {/* Month */}
+              <TouchableOpacity
+                disabled={isIdentityVerified}
+                style={[styles.dobTrigger, styles.dobMonthTrigger, isIdentityVerified && styles.disabledInput]}
+                onPress={() =>
+                  openPicker(
+                    'Select Month / مہینہ منتخب کریں',
+                    DOB_MONTHS.map((m) => ({ key: m.key, label: m.label })),
+                    dobMonth,
+                    handleSelectDobMonth
+                  )
+                }
+                accessibilityLabel="Select birth month"
+              >
+                <Text
+                  style={[
+                    styles.dobTriggerText,
+                    !selectedMonthObj && styles.dobPlaceholderText,
+                    isIdentityVerified && styles.disabledText,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {selectedMonthObj ? selectedMonthObj.short : 'Month'}
+                </Text>
+                <Ionicons name="chevron-down" size={14} color={Colors.slate[400]} />
+              </TouchableOpacity>
+
+              {/* Year */}
+              <TouchableOpacity
+                disabled={isIdentityVerified}
+                style={[styles.dobTrigger, isIdentityVerified && styles.disabledInput]}
+                onPress={() =>
+                  openPicker(
+                    'Select Year / سال منتخب کریں',
+                    dobYearOptions,
+                    dobYear,
+                    handleSelectDobYear
+                  )
+                }
+                accessibilityLabel="Select birth year"
+              >
+                <Text
+                  style={[
+                    styles.dobTriggerText,
+                    !dobYear && styles.dobPlaceholderText,
+                    isIdentityVerified && styles.disabledText,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {dobYear || 'Year'}
+                </Text>
+                <Ionicons name="chevron-down" size={14} color={Colors.slate[400]} />
+              </TouchableOpacity>
+            </View>
+
+            {calculatedAge !== null && (
+              <View
+                style={[
+                  styles.dobPreviewPill,
+                  (calculatedAge < 18 || calculatedAge > 80) && styles.dobPreviewPillWarning,
+                ]}
+              >
+                <Ionicons
+                  name={calculatedAge >= 18 && calculatedAge <= 80 ? 'checkmark-circle' : 'alert-circle'}
+                  size={13}
+                  color={calculatedAge >= 18 && calculatedAge <= 80 ? Colors.emerald[400] : Colors.amber[400]}
+                />
+                <Text
+                  style={[
+                    styles.dobPreviewText,
+                    (calculatedAge < 18 || calculatedAge > 80) && styles.dobPreviewTextWarning,
+                  ]}
+                >
+                  {calculatedAge >= 18 && calculatedAge <= 80
+                    ? `${dobDay} ${selectedMonthObj?.short || dobMonth} ${dobYear} • Calculated Age: ${calculatedAge} yrs`
+                    : `Calculated Age: ${calculatedAge} yrs (Must be 18 to 80 years)`}
+                </Text>
+              </View>
+            )}
+
             <Text style={styles.helperText}>
               {isIdentityVerified
                 ? 'Date of birth is verified and locked via CNIC identity document.'
@@ -539,7 +744,7 @@ export default function EditProfileScreen({ navigation }) {
       {/* Simple Options Modal */}
       {pickerModal.visible && (
         <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
+          <View style={[styles.modalContent, { paddingBottom: Math.max(insets.bottom + 16, 32) }]}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{pickerModal.title}</Text>
               <TouchableOpacity onPress={() => setPickerModal((p) => ({ ...p, visible: false }))}>
@@ -740,6 +945,64 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontSize: 13,
     fontWeight: '600',
+  },
+  dobRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  dobTrigger: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.navy[950],
+    borderWidth: 1,
+    borderColor: Colors.slate[700],
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 11,
+    minWidth: 0,
+  },
+  dobMonthTrigger: {
+    flex: 1.15,
+  },
+  dobTriggerText: {
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+  dobPlaceholderText: {
+    color: Colors.slate[500],
+    fontWeight: '500',
+  },
+  disabledText: {
+    color: Colors.slate[400],
+  },
+  dobPreviewPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginTop: 2,
+  },
+  dobPreviewPillWarning: {
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    borderColor: 'rgba(245, 158, 11, 0.35)',
+  },
+  dobPreviewText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.emerald[300],
+    flex: 1,
+  },
+  dobPreviewTextWarning: {
+    color: Colors.amber[300],
   },
   helperText: {
     fontSize: 10,

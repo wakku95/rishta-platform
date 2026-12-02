@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Config } from '../../constants/config';
 import { Colors } from '../../constants/colors';
 import LiveChatModal from './LiveChatModal';
+import SmartMatchAssistantModal from './SmartMatchAssistantModal';
 
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
@@ -22,9 +23,10 @@ export function openGlobalLiveChat() {
  * Renders compact Instagram DM, Facebook Messenger, & Live Chat floating icons at bottom-right.
  * Displays an unread numeric badge ("1", "2", etc.) on the Live Chat button when a support reply arrives.
  */
-export default function FloatingSocialChat() {
+export default function FloatingSocialChat({ navigationRef }) {
   const insets = useSafeAreaInsets();
   const [liveChatOpen, setLiveChatOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
   const flipAnim1 = useRef(new Animated.Value(0)).current;
@@ -34,6 +36,7 @@ export default function FloatingSocialChat() {
   useEffect(() => {
     globalOpenLiveChatRef = () => {
       setUnreadCount(0);
+      setAssistantOpen(false);
       setLiveChatOpen(true);
     };
     return () => {
@@ -137,7 +140,18 @@ export default function FloatingSocialChat() {
   };
 
   const handleOpenLiveChat = () => {
+    if (unreadCount > 0) {
+      setUnreadCount(0);
+      setAssistantOpen(false);
+      setLiveChatOpen(true);
+    } else {
+      setAssistantOpen(true);
+    }
+  };
+
+  const handleSwitchToHumanChat = () => {
     setUnreadCount(0);
+    setAssistantOpen(false);
     setLiveChatOpen(true);
   };
 
@@ -145,7 +159,8 @@ export default function FloatingSocialChat() {
 
   return (
     <>
-      <View pointerEvents="box-none" style={[styles.floatingContainer, { bottom: bottomPosition }]}>
+      {!assistantOpen && !liveChatOpen && (
+        <View pointerEvents="box-none" style={[styles.floatingContainer, { bottom: bottomPosition }]}>
         {/* 1. Instagram DM floating button */}
         <AnimatedTouchable
           activeOpacity={0.82}
@@ -222,7 +237,16 @@ export default function FloatingSocialChat() {
             </TouchableOpacity>
           )}
         </View>
-      </View>
+        </View>
+      )}
+
+      {/* Interactive Free Match & Guidance Assistant Overlay */}
+      <SmartMatchAssistantModal
+        visible={assistantOpen}
+        onClose={() => setAssistantOpen(false)}
+        onOpenHumanChat={handleSwitchToHumanChat}
+        navigationRef={navigationRef}
+      />
 
       {/* Persistent In-App Tawk.to Live Chat Overlay */}
       <LiveChatModal
