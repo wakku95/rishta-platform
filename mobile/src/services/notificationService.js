@@ -1,4 +1,4 @@
-import { Platform, Alert } from 'react-native';
+import { Platform, Alert, Linking } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { notificationsApi } from '../api/notifications';
@@ -144,11 +144,21 @@ export function handleNotificationNavigation(navigationRef, response) {
         navigationRef.navigate('Verification');
         break;
 
+      case 'open_url':
+        if (data.url && /^https?:\/\//i.test(String(data.url))) {
+          Linking.openURL(String(data.url)).catch(() => {
+            navigationRef.navigate('MainTabs', { screen: 'Alerts' });
+          });
+        } else {
+          navigationRef.navigate('MainTabs', { screen: 'Alerts' });
+        }
+        break;
+
       default:
         if (data.screen) {
           navigationRef.navigate(data.screen, data.params || {});
         } else {
-          navigationRef.navigate('MainTabs', { screen: 'Notifications' });
+          navigationRef.navigate('MainTabs', { screen: 'Alerts' });
         }
         break;
     }

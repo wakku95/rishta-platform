@@ -147,4 +147,97 @@ class PushNotificationService
             ];
         }
     }
+
+    /**
+     * Send the same push notification to many Expo tokens in batches of 100.
+     *
+     * @param  array<int, string>  $tokens
+     * @return array{total_tokens: int, sent: int, failed: int}
+     */
+    public static function sendToTokensBatch(
+        array $tokens,
+        string $title,
+        string $body,
+        array $data = []
+    ): array {
+        $validTokens = [];
+        foreach ($tokens as $rawToken) {
+            $token = trim((string) $rawToken, " \t\n\r\0\x0B\"'");
+            if (
+                $token !== '' &&
+                (str_starts_with($token, 'ExponentPushToken') || str_starts_with($token, 'ExpoPushToken'))
+            ) {
+                $validTokens[$token] = true;
+            }
+        }
+
+        $uniqueTokens = array_keys($validTokens);
+        $total = count($uniqueTokens);
+        $sent = 0;
+        $failed = 0;
+
+        if ($total === 0) {
+            return [
+                'total_tokens' => 0,
+                'sent' => 0,
+                'failed' => 0,
+            ];
+        }
+
+        $chunks = array_chunk($uniqueTokens, 100);
+        foreach ($chunks as $chunk) {
+            $messages = [];
+            foreach ($chunk as $token) {
+                $messages[] = [
+                    'to' => $token,
+                    'title' => $title,
+                    'body' => $body,
+                    'data' => (object) $data,
+                    'sound' => 'default',
+                    'priority' => 'high',
+                    'channelId' => 'default',
+                    'badge' => 1,
+                ];
+            }
+
+            try {
+                $response = Http::timeout(15)
+                    ->withHeaders([
+                        'Accept' => 'application/json',
+                        'Accept-Encoding' => 'gzip, deflate',
+                        'Content-Type' => 'application/json',
+                    ])
+                    ->post(self::EXPO_PUSH_URL, $messages);
+
+                if (!$response->successful()) {
+                    $failed += count($chunk);
+                    Log::warning("Expo batch push failed with HTTP {$response->status()}: " . $response->body());
+                    continue;
+                }
+
+                $tickets = $response->json('data');
+                if (!is_array($tickets)) {
+                    $sent += count($chunk);
+                    continue;
+                }
+
+                foreach ($tickets as $ticket) {
+                    if (($ticket['status'] ?? 'ok') === 'error') {
+                        $failed++;
+                    } else {
+                        $sent++;
+                    }
+                }
+            } catch (\Throwable $e) {
+                $failed += count($chunk);
+                Log::warning("Expo batch push exception: {$e->getMessage()}");
+            }
+        }
+
+        return [
+            'total_tokens' => $total,
+            'sent' => $sent,
+            'failed' => $failed,
+        ];
+    }
 }

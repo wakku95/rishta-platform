@@ -361,6 +361,8 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::prefix('push-notifications')->group(function () {
         Route::post('/search-candidate', [\App\Http\Controllers\Api\Admin\AdminPushNotificationController::class, 'searchCandidate']);
         Route::post('/send', [\App\Http\Controllers\Api\Admin\AdminPushNotificationController::class, 'sendPush']);
+        Route::get('/broadcast-stats', [\App\Http\Controllers\Api\Admin\AdminPushNotificationController::class, 'broadcastStats']);
+        Route::post('/broadcast', [\App\Http\Controllers\Api\Admin\AdminPushNotificationController::class, 'broadcastPush']);
         Route::get('/logs', [\App\Http\Controllers\Api\Admin\AdminPushNotificationController::class, 'logs']);
     });
 });

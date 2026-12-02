@@ -114,5 +114,7 @@ export const adminApi = {
   // Direct Mobile Push Notifications
   searchPushCandidates: (query) => api.post('/admin/push-notifications/search-candidate', { query }).then(r => r.data),
   sendPushNotification: (data) => api.post('/admin/push-notifications/send', data).then(r => r.data),
+  getPushBroadcastStats: () => api.get('/admin/push-notifications/broadcast-stats').then(r => r.data),
+  broadcastPushNotification: (data) => api.post('/admin/push-notifications/broadcast', data).then(r => r.data),
   getPushNotificationLogs: (params) => api.get('/admin/push-notifications/logs', { params }).then(r => r.data),
 };

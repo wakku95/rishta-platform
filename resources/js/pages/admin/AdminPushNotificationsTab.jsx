@@ -1,14 +1,51 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Smartphone, Send, Search, CheckCircle2, AlertTriangle, 
-  Clock, ShieldCheck, Heart, User, Sparkles, RefreshCw,
-  Bell, FileText, ChevronRight, CheckCheck, Eye
+import {
+  Smartphone, Send, Search, Clock, Sparkles, RefreshCw,
+  ChevronRight, CheckCheck, Eye, Megaphone, Users, Link as LinkIcon
 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import Input from '../../components/ui/Input';
 import Alert from '../../components/ui/Alert';
+
+const BROADCAST_TEMPLATES = [
+  {
+    id: 'app_update',
+    label: '📲 App Update Available',
+    title: 'New RaabtaNow Update Available! 📲',
+    screen: 'PlayStore',
+    actionUrl: 'https://play.google.com/store/apps/details?id=com.raabtanow.app',
+    actionLabel: 'Update on Play Store',
+    message: 'Assalam-o-Alaikum! Update RaabtaNow on Google Play for our new Free Match Assistant, easy Date of Birth selector, and smoother performance.',
+  },
+  {
+    id: 'new_matches',
+    label: '✨ New Verified Profiles',
+    title: 'New Verified Rishtas Added ✨',
+    screen: 'Matches',
+    actionUrl: '',
+    actionLabel: '',
+    message: 'Assalam-o-Alaikum! New verified matrimonial profiles are active on RaabtaNow. Open the app to discover compatible matches for your family.',
+  },
+  {
+    id: 'verify_cnic_all',
+    label: '🛡️ CNIC Verification Drive',
+    title: 'Verify Your Profile for Free 🛡️',
+    screen: 'Verification',
+    actionUrl: '',
+    actionLabel: '',
+    message: 'Assalam-o-Alaikum! Verified profiles build immediate family trust and get 3x more proposal responses. Complete CNIC verification today.',
+  },
+  {
+    id: 'complete_bio_all',
+    label: '📝 Complete Biodata Reminder',
+    title: 'Keep Your Profile Active 📝',
+    screen: 'MyProfile',
+    actionUrl: '',
+    actionLabel: '',
+    message: 'Assalam-o-Alaikum! Make sure your partner preferences and biodata details are up to date so compatible families can connect with you.',
+  },
+];
 
 const TEMPLATES = [
   {
@@ -46,16 +83,28 @@ const TEMPLATES = [
 ];
 
 export default function AdminPushNotificationsTab() {
+  const [mode, setMode] = useState('broadcast'); // 'broadcast' | 'single'
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
 
-  // Form State
+  // Single Candidate Form State
   const [title, setTitle] = useState('');
   const [messageText, setMessageText] = useState('');
   const [targetScreen, setTargetScreen] = useState('Proposals');
   const [targetTab, setTargetTab] = useState('received');
+
+  // Broadcast Form State
+  const [broadcastStats, setBroadcastStats] = useState({ active_users_count: 0, active_push_devices_count: 0 });
+  const [broadcastAudience, setBroadcastAudience] = useState('all');
+  const [broadcastTitle, setBroadcastTitle] = useState(BROADCAST_TEMPLATES[0].title);
+  const [broadcastMessage, setBroadcastMessage] = useState(BROADCAST_TEMPLATES[0].message);
+  const [broadcastScreen, setBroadcastScreen] = useState(BROADCAST_TEMPLATES[0].screen);
+  const [broadcastActionUrl, setBroadcastActionUrl] = useState(BROADCAST_TEMPLATES[0].actionUrl);
+  const [broadcastActionLabel, setBroadcastActionLabel] = useState(BROADCAST_TEMPLATES[0].actionLabel);
+  const [saveAnnouncement, setSaveAnnouncement] = useState(true);
 
   // Submitting state
   const [sending, setSending] = useState(false);
@@ -152,8 +201,16 @@ export default function AdminPushNotificationsTab() {
   const fetchLogs = async () => {
     setLoadingLogs(true);
     try {
-      const res = await adminApi.getPushNotificationLogs();
-      setLogs(res.data?.data || []);
+      const [logsRes, statsRes] = await Promise.allSettled([
+        adminApi.getPushNotificationLogs(),
+        adminApi.getPushBroadcastStats(),
+      ]);
+      if (logsRes.status === 'fulfilled') {
+        setLogs(logsRes.value.data?.data || []);
+      }
+      if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
+        setBroadcastStats(statsRes.value.data);
+      }
     } catch (err) {
       // quiet fail
     } finally {
@@ -164,6 +221,57 @@ export default function AdminPushNotificationsTab() {
   useEffect(() => {
     fetchLogs();
   }, []);
+
+  const applyBroadcastTemplate = (tpl) => {
+    setBroadcastTitle(tpl.title);
+    setBroadcastMessage(tpl.message);
+    setBroadcastScreen(tpl.screen);
+    setBroadcastActionUrl(tpl.actionUrl || '');
+    setBroadcastActionLabel(tpl.actionLabel || '');
+  };
+
+  const handleSendBroadcast = async (e) => {
+    e.preventDefault();
+    if (!broadcastTitle.trim() || !broadcastMessage.trim()) {
+      setError('Please enter both notification title and message.');
+      return;
+    }
+
+    const deviceCount = broadcastStats.active_push_devices_count || 0;
+    const confirmed = window.confirm(
+      `Send this push notification to ${deviceCount > 0 ? `${deviceCount} registered mobile devices` : 'all active mobile users'}?\n\nTitle: ${broadcastTitle.trim()}`
+    );
+    if (!confirmed) return;
+
+    setSending(true);
+    setFeedback(null);
+    setError(null);
+
+    try {
+      const res = await adminApi.broadcastPushNotification({
+        title: broadcastTitle.trim(),
+        message: broadcastMessage.trim(),
+        target_audience: broadcastAudience,
+        target_screen: broadcastScreen,
+        action_url: broadcastActionUrl.trim() || null,
+        action_label: broadcastActionLabel.trim() || null,
+        save_announcement: saveAnnouncement,
+      });
+
+      if (res.success) {
+        const { sent = 0, total_tokens = 0, failed = 0 } = res.data || {};
+        setFeedback({
+          type: sent > 0 || res.data?.announcement_saved ? 'success' : 'warning',
+          message: `Broadcast complete! Push sent to ${sent} of ${total_tokens} active mobile devices${failed > 0 ? ` (${failed} failed)` : ''}${res.data?.announcement_saved ? ', and saved to In-App Alerts tab.' : '.'}`,
+        });
+        fetchLogs();
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to broadcast push notification.');
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -209,9 +317,226 @@ export default function AdminPushNotificationsTab() {
         </Alert>
       )}
 
+      {/* Mode Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-navy-900/90 border border-white/10 rounded-2xl p-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('broadcast');
+              setFeedback(null);
+              setError(null);
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              mode === 'broadcast'
+                ? 'bg-gradient-to-r from-magenta-500 to-purple-600 text-white shadow-md shadow-magenta-500/25'
+                : 'bg-navy-950 text-slate-400 hover:text-white border border-white/5'
+            }`}
+          >
+            <Megaphone className="w-4 h-4" />
+            <span>Broadcast to All Active Users (1-Click)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMode('single');
+              setFeedback(null);
+              setError(null);
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+              mode === 'single'
+                ? 'bg-gradient-to-r from-magenta-500 to-purple-600 text-white shadow-md shadow-magenta-500/25'
+                : 'bg-navy-950 text-slate-400 hover:text-white border border-white/5'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Single Candidate Push</span>
+          </button>
+        </div>
+
+        <div className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+          <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
+          <span>{broadcastStats.active_push_devices_count || 0} Registered Mobile Devices</span>
+          <span className="text-slate-500">({broadcastStats.active_users_count || 0} active users)</span>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Form & Search */}
+        {/* Left Column: Broadcast OR Single Candidate Form */}
         <div className="lg:col-span-7 space-y-6">
+          {mode === 'broadcast' ? (
+            <Card className="p-6 bg-navy-900/90 border border-white/10 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-magenta-500/20 text-magenta-300 border border-magenta-500/30 flex items-center justify-center text-xs font-bold">
+                    <Megaphone className="w-3.5 h-3.5" />
+                  </span>
+                  <h3 className="text-sm font-black text-white uppercase tracking-wider">
+                    1-Click Broadcast Push (All Active Mobile Users)
+                  </h3>
+                </div>
+              </div>
+
+              {/* Quick Broadcast Presets */}
+              <div>
+                <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                  Quick 1-Click Broadcast Templates
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {BROADCAST_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => applyBroadcastTemplate(tpl)}
+                      className="p-2.5 rounded-xl bg-navy-950 border border-white/5 hover:border-magenta-500/50 hover:bg-magenta-500/5 text-left transition group"
+                    >
+                      <span className="block text-xs font-bold text-slate-200 group-hover:text-white transition">
+                        {tpl.label}
+                      </span>
+                      <span className="block text-[10px] text-slate-500 line-clamp-1 mt-0.5">
+                        {tpl.message}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <form onSubmit={handleSendBroadcast} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      Target Audience
+                    </label>
+                    <select
+                      value={broadcastAudience}
+                      onChange={(e) => setBroadcastAudience(e.target.value)}
+                      className="w-full bg-navy-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-magenta-500 transition"
+                    >
+                      <option value="all">All Active Mobile Users ({broadcastStats.active_push_devices_count || 0} devices)</option>
+                      <option value="unverified_cnic">Unverified CNIC Users</option>
+                      <option value="missing_phone">Missing Phone Number Users</option>
+                      <option value="gender_male">Male Candidates Only</option>
+                      <option value="gender_female">Female Candidates Only</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      On Tap Destination
+                    </label>
+                    <select
+                      value={broadcastScreen}
+                      onChange={(e) => setBroadcastScreen(e.target.value)}
+                      className="w-full bg-navy-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-magenta-500 transition"
+                    >
+                      <option value="PlayStore">Open Play Store / Alerts Link</option>
+                      <option value="Alerts">In-App Alerts Tab</option>
+                      <option value="Matches">Discovery / Matches Screen</option>
+                      <option value="MyProfile">My Profile Screen</option>
+                      <option value="Verification">CNIC Verification Screen</option>
+                      <option value="Proposals">Proposals Screen</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                    Notification Title <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={broadcastTitle}
+                    onChange={(e) => setBroadcastTitle(e.target.value)}
+                    placeholder="e.g. New RaabtaNow Update Available! 📲"
+                    maxLength={100}
+                    className="w-full bg-navy-950 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-magenta-500 transition"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="block text-[11px] font-bold text-slate-300">
+                      Message Body <span className="text-rose-400">*</span>
+                    </label>
+                    <span className="text-[10px] text-slate-500 font-mono">
+                      {broadcastMessage.length}/500 chars
+                    </span>
+                  </div>
+                  <textarea
+                    value={broadcastMessage}
+                    onChange={(e) => setBroadcastMessage(e.target.value)}
+                    placeholder="Write custom announcement or app update details..."
+                    rows={3}
+                    maxLength={500}
+                    className="w-full bg-navy-950 border border-white/10 rounded-xl p-3.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-magenta-500 transition resize-none"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-300 mb-1 flex items-center gap-1">
+                      <LinkIcon className="w-3 h-3 text-slate-400" /> Action Link URL (Optional)
+                    </label>
+                    <input
+                      type="url"
+                      value={broadcastActionUrl}
+                      onChange={(e) => setBroadcastActionUrl(e.target.value)}
+                      placeholder="https://play.google.com/store/apps/details?id=com.raabtanow.app"
+                      className="w-full bg-navy-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-magenta-500 transition"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                      Button Label in Alerts Tab (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={broadcastActionLabel}
+                      onChange={(e) => setBroadcastActionLabel(e.target.value)}
+                      placeholder="e.g. Update on Play Store"
+                      maxLength={60}
+                      className="w-full bg-navy-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-magenta-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-navy-950 border border-white/10 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={saveAnnouncement}
+                    onChange={(e) => setSaveAnnouncement(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-600 text-magenta-500 focus:ring-magenta-500"
+                  />
+                  <span className="text-[11px] text-slate-300 leading-relaxed">
+                    <strong className="text-white block">Also show in In-App Alerts tab (Recommended)</strong>
+                    Ensures users on older app versions or with notifications disabled still see this notice and clickable Play Store button inside the app.
+                  </span>
+                </label>
+
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    disabled={sending}
+                    className="w-full py-3 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 bg-gradient-to-r from-magenta-500 to-purple-600 hover:from-magenta-600 hover:to-purple-700 shadow-lg shadow-magenta-500/25 border border-white/20"
+                  >
+                    {sending ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" /> Broadcasting to Devices...
+                      </>
+                    ) : (
+                      <>
+                        <Megaphone className="w-4 h-4" /> Send Push Notification to All Active Users
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          ) : (
+            <>
           {/* Step 1: Search & Target Candidate */}
           <Card className="p-6 bg-navy-900/90 border border-white/10 space-y-4">
             <div className="flex items-center justify-between">
@@ -464,6 +789,8 @@ export default function AdminPushNotificationsTab() {
               </div>
             </form>
           </Card>
+            </>
+          )}
         </div>
 
         {/* Right Column: Live Mobile Notification Preview */}
@@ -501,15 +828,19 @@ export default function AdminPushNotificationsTab() {
                 </div>
 
                 <h4 className="text-xs font-bold text-white pt-1">
-                  {title || 'Proposal Response Reminder 💍'}
+                  {mode === 'broadcast'
+                    ? (broadcastTitle || 'New RaabtaNow Update Available! 📲')
+                    : (title || 'Proposal Response Reminder 💍')}
                 </h4>
 
                 <p className="text-[11px] text-slate-300 leading-snug line-clamp-3">
-                  {messageText || 'Assalam-o-Alaikum, you have a rishta proposal waiting for your response on RaabtaNow.'}
+                  {mode === 'broadcast'
+                    ? (broadcastMessage || 'Update RaabtaNow on Google Play for our latest features.')
+                    : (messageText || 'Assalam-o-Alaikum, you have a rishta proposal waiting for your response on RaabtaNow.')}
                 </p>
 
                 <div className="pt-1 flex items-center gap-1.5 text-[10px] text-magenta-400 font-bold">
-                  <span>Tap to open {targetScreen}</span>
+                  <span>Tap to open {mode === 'broadcast' ? broadcastScreen : targetScreen}</span>
                   <span>→</span>
                 </div>
               </div>
