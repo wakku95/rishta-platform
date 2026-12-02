@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
+import SmartMatchAssistantModal from './SmartMatchAssistantModal';
 
 /**
  * Floating Social & Live Chat actions for the Website.
- * Features 3 matching small circular action buttons (Instagram DM, Facebook Messenger, Live Chat)
+ * Features 3 matching small circular action buttons (Instagram DM, Facebook Messenger, Match Assistant & Live Chat)
  * styled in RaabtaNow's theme color with a staggered 3D flip animation (every 5.5s, 1s stagger).
  */
 export default function FloatingSocialChat() {
-  const handleOpenLiveChat = (e) => {
-    e.preventDefault();
+  const [assistantOpen, setAssistantOpen] = useState(false);
+
+  const handleOpenHumanLiveChat = () => {
     if (window.Tawk_API) {
       if (typeof window.Tawk_API.showWidget === 'function') {
         window.Tawk_API.showWidget();
@@ -18,11 +20,18 @@ export default function FloatingSocialChat() {
     }
   };
 
+  const handleOpenAssistant = (e) => {
+    e.preventDefault();
+    setAssistantOpen(true);
+  };
+
   return (
-    <aside 
-      aria-label="Direct Support & Live Chat"
-      className="fixed right-5 sm:right-6 bottom-6 z-30 flex flex-col items-center gap-2.5 sm:gap-3 print:hidden"
-    >
+    <>
+      {!assistantOpen && (
+        <aside
+          aria-label="Direct Support & Live Chat"
+          className="fixed right-5 sm:right-6 bottom-6 z-30 flex flex-col items-center gap-2.5 sm:gap-3 print:hidden"
+        >
       {/* 1. Instagram DM Floating Action */}
       <div className="relative group flex items-center">
         <div 
@@ -67,19 +76,19 @@ export default function FloatingSocialChat() {
         </a>
       </div>
 
-      {/* 3. Live Chat Widget Launcher (Theme Color & Matching Size) */}
+      {/* 3. Smart Match Assistant & Live Chat Launcher (Theme Color & Matching Size) */}
       <div className="relative group flex items-center">
-        <div 
+        <div
           role="tooltip"
           className="hidden sm:block absolute right-full mr-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-navy-950/95 text-magenta-200 text-xs font-medium whitespace-nowrap border border-magenta-500/30 opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 shadow-xl backdrop-blur-md"
         >
-          Live Chat Support / رابطہ و رہنمائی
+          Free Match &amp; Guidance Chat / رشتہ رہنمائی
         </div>
 
         <button
           type="button"
-          onClick={handleOpenLiveChat}
-          aria-label="Open live matchmaker customer support chat"
+          onClick={handleOpenAssistant}
+          aria-label="Open free match assistant and live customer support chat"
           className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-magenta-600 via-pink-600 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-magenta-500/35 border border-white/20 hover:scale-110 active:scale-95 transition-transform duration-200 focus:outline-none focus:ring-2 focus:ring-magenta-400 focus:ring-offset-2 focus:ring-offset-navy-900 cursor-pointer animate-social-flip-3"
         >
           <svg className="w-5 h-5 sm:w-6 sm:h-6 fill-none stroke-current stroke-2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
@@ -88,6 +97,15 @@ export default function FloatingSocialChat() {
           </svg>
         </button>
       </div>
-    </aside>
+        </aside>
+      )}
+
+      {/* Interactive Free Match & Guidance Chat Drawer */}
+      <SmartMatchAssistantModal
+        isOpen={assistantOpen}
+        onClose={() => setAssistantOpen(false)}
+        onOpenHumanChat={handleOpenHumanLiveChat}
+      />
+    </>
   );
 }
