@@ -3,6 +3,7 @@
 namespace App\Services\Notification;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -95,6 +96,9 @@ class PushNotificationService
             if ($ticketStatus === 'error') {
                 $errDetails = $ticket['message'] ?? 'Ticket returned error';
                 $errCode = $ticket['details']['error'] ?? 'UNKNOWN_TICKET_ERROR';
+                if ($errCode === 'DeviceNotRegistered') {
+                    self::clearUnregisteredToken($token);
+                }
                 Log::warning("Expo push ticket error [{$errCode}] for token {$token}: {$errDetails}");
                 return [
                     'success' => false,
@@ -107,6 +111,12 @@ class PushNotificationService
             $ticketId = $ticket['id'] ?? null;
 
             if ($checkReceipt && $ticketId && !app()->runningUnitTests()) {
+                // Release the DB connection slot while waiting for Expo delivery receipt
+                try {
+                    DB::disconnect();
+                } catch (\Throwable) {
+                    // Continue receipt check even if disconnect notice occurs
+                }
                 sleep(3);
                 $receiptRes = Http::timeout(8)
                     ->acceptJson()
@@ -120,6 +130,9 @@ class PushNotificationService
                         $rMsg = $receipt['message'] ?? 'FCM delivery error';
                         $rCode = $receipt['details']['error'] ?? 'FCM_ERROR';
                         $fcmDetails = $receipt['details']['fcm']['error'] ?? '';
+                        if ($rCode === 'DeviceNotRegistered') {
+                            self::clearUnregisteredToken($token);
+                        }
                         Log::warning("Expo push receipt error [{$rCode}] for token {$token}: {$rMsg} {$fcmDetails}");
                         return [
                             'success' => false,
@@ -221,9 +234,12 @@ class PushNotificationService
                     continue;
                 }
 
-                foreach ($tickets as $ticket) {
+                foreach ($tickets as $idx => $ticket) {
                     if (($ticket['status'] ?? 'ok') === 'error') {
                         $failed++;
+                        if (($ticket['details']['error'] ?? null) === 'DeviceNotRegistered' && isset($chunk[$idx])) {
+                            self::clearUnregisteredToken($chunk[$idx]);
+                        }
                     } else {
                         $sent++;
                     }
@@ -239,5 +255,21 @@ class PushNotificationService
             'sent' => $sent,
             'failed' => $failed,
         ];
+    }
+
+    /**
+     * Clear stale push_token when Expo confirms the device is no longer registered.
+     */
+    private static function clearUnregisteredToken(string $token): void
+    {
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
+        try {
+            User::where('push_token', $token)->update(['push_token' => null]);
+        } catch (\Throwable) {
+            // Never let token cleanup break push dispatch
+        }
     }
 }

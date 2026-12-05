@@ -155,4 +155,72 @@ class ProfileOptions
         }
         return $result;
     }
+
+    /**
+     * Normalize user-entered Date of Birth strings into strict YYYY-MM-DD format.
+     * Supports common Pakistani formats (DD/MM/YYYY, DD-MM-YYYY, text months) and strips
+     * accidental placeholder prefixes ("e.g.") without rolling over invalid calendar dates.
+     */
+    public static function normalizeDateOfBirth(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $clean = trim($value);
+        if ($clean === '') {
+            return '';
+        }
+
+        // Strip accidental placeholder prefixes ("e.g.", "e. g.", "e.g") and trailing punctuation
+        $clean = (string) preg_replace('/^(?:e\.?\s*g\.?\s*[:\-]?\s*)+/i', '', $clean);
+        $clean = trim($clean, " \t\n\r\0\x0B,.");
+        $clean = (string) preg_replace('/\s+/', ' ', $clean);
+
+        $formats = [
+            '!Y-m-d',
+            '!Y-n-j',
+            '!Y.m.d',
+            '!Y.n.j',
+            '!Y/m/d',
+            '!Y/n/j',
+            '!d/m/Y',
+            '!j/n/Y',
+            '!d-m-Y',
+            '!j-n-Y',
+            '!d.m.Y',
+            '!j.n.Y',
+            '!m/d/Y',
+            '!n/j/Y',
+            '!d M Y',
+            '!j M Y',
+            '!d F Y',
+            '!j F Y',
+            '!d-M-Y',
+            '!j-M-Y',
+            '!dMY',
+            '!jMY',
+            '!F Y.m.d',
+            '!F Y.n.j',
+            '!M Y.m.d',
+            '!M Y.n.j',
+        ];
+
+        foreach ($formats as $format) {
+            try {
+                $dt = \Carbon\Carbon::createFromFormat($format, $clean);
+                $errors = \Carbon\Carbon::getLastErrors();
+                if (
+                    $dt !== false &&
+                    ($errors === false || (($errors['warning_count'] ?? 0) === 0 && ($errors['error_count'] ?? 0) === 0))
+                ) {
+                    return $dt->format('Y-m-d');
+                }
+            } catch (\Throwable) {
+                // Try next format
+            }
+        }
+
+        return $clean;
+    }
 }

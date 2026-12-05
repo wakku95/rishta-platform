@@ -17,6 +17,15 @@ class StoreProfileRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('date_of_birth') && is_string($this->input('date_of_birth'))) {
+            $this->merge([
+                'date_of_birth' => ProfileOptions::normalizeDateOfBirth($this->input('date_of_birth')),
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -30,7 +39,7 @@ class StoreProfileRequest extends FormRequest
 
         return [
             'gender' => ['required', 'string', Rule::in(array_keys(ProfileOptions::GENDERS))],
-            'date_of_birth' => ['required', 'date', 'before_or_equal:' . $maxDate, 'after_or_equal:' . $minDate],
+            'date_of_birth' => ['required', 'date', 'date_format:Y-m-d', 'before_or_equal:' . $maxDate, 'after_or_equal:' . $minDate],
             'religion' => ['required', 'string', Rule::in(array_keys(ProfileOptions::RELIGIONS))],
             'sect' => [
                 Rule::requiredIf(fn () => $this->input('religion') === 'Islam'),
@@ -64,6 +73,7 @@ class StoreProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'date_of_birth.date_format' => 'Please enter a valid Date of Birth (e.g. 1996-05-15).',
             'date_of_birth.before_or_equal' => 'You must be at least 18 years of age to create a matrimonial profile.',
             'date_of_birth.after_or_equal' => 'Please enter a realistic date of birth.',
             'height.min' => 'Height must be at least 120 cm (approx 3\'11").',

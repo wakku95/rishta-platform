@@ -87,6 +87,7 @@ class AdminCommunicationController extends Controller
 
             return $this->errorResponse(
                 'Could not send email: ' . $e->getMessage(),
+                [],
                 500
             );
         } finally {
