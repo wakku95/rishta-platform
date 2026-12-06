@@ -7,6 +7,87 @@ import Button from '../../components/ui/Button';
 import SEOHead from '../../components/seo/SEOHead';
 import { guidesData } from '../../data/guidesData';
 
+function renderRichText(text) {
+  if (!text) return null;
+  const tokenRegex = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s)]+)/g;
+  const parts = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      parts.push(
+        <strong key={match.index} className="text-white font-semibold">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      parts.push(
+        <em key={match.index} className="italic text-slate-200">
+          {token.slice(1, -1)}
+        </em>
+      );
+    } else if (token.startsWith('http://') || token.startsWith('https://')) {
+      const cleanUrl = token.replace(/[.,;!?]+$/, '');
+      const trailing = token.slice(cleanUrl.length);
+      const isInternal = cleanUrl.startsWith('https://raabtanow.com');
+      parts.push(
+        <a
+          key={match.index}
+          href={cleanUrl}
+          target={isInternal ? undefined : '_blank'}
+          rel={isInternal ? undefined : 'noopener noreferrer'}
+          className="text-magenta-400 hover:text-magenta-300 underline underline-offset-2 transition-colors break-all"
+        >
+          {cleanUrl}
+        </a>
+      );
+      if (trailing) parts.push(trailing);
+    }
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts;
+}
+
+function SectionLists({ bullets, numbered }) {
+  return (
+    <>
+      {bullets && (
+        <ul className="space-y-2.5 my-4 bg-navy-900/70 p-4 sm:p-6 rounded-2xl border border-slate-750/70">
+          {bullets.map((bullet, bIdx) => (
+            <li key={bIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <span className="text-magenta-400 mt-0.5 shrink-0 text-sm">✦</span>
+              <span>{renderRichText(bullet)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {numbered && (
+        <ol className="space-y-2.5 my-4 bg-navy-900/70 p-4 sm:p-6 rounded-2xl border border-slate-750/70">
+          {numbered.map((item, nIdx) => (
+            <li key={nIdx} className="flex items-start gap-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <span className="w-5 h-5 rounded-full bg-magenta-500/20 border border-magenta-500/40 text-magenta-300 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                {nIdx + 1}
+              </span>
+              <span>{renderRichText(item)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
 export default function GuideDetailPage() {
   const { slug } = useParams();
   const [copied, setCopied] = useState(false);
@@ -141,25 +222,92 @@ export default function GuideDetailPage() {
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-white font-serif border-l-4 border-magenta-500 pl-3 sm:pl-4 py-0.5">
                 {section.heading}
               </h2>
-              
-              <div className="text-slate-300 whitespace-pre-line leading-relaxed text-sm sm:text-base">
-                {section.content}
-              </div>
 
-              {section.bullets && (
-                <ul className="space-y-2.5 my-4 bg-navy-900/70 p-4 sm:p-6 rounded-2xl border border-slate-750/70">
-                  {section.bullets.map((bullet, bIdx) => (
-                    <li key={bIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                      <span className="text-magenta-400 mt-1 shrink-0 text-sm">✦</span>
-                      <span dangerouslySetInnerHTML={{ __html: bullet.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>') }} />
-                    </li>
+              {section.content && (
+                <div className="text-slate-300 whitespace-pre-line leading-relaxed text-sm sm:text-base">
+                  {renderRichText(section.content)}
+                </div>
+              )}
+
+              <SectionLists bullets={section.bullets} numbered={section.numbered} />
+
+              {section.afterContent && (
+                <div className="text-slate-300 whitespace-pre-line leading-relaxed text-sm sm:text-base">
+                  {renderRichText(section.afterContent)}
+                </div>
+              )}
+
+              {section.table && (
+                <div className="my-4 space-y-2.5">
+                  <div className="overflow-x-auto rounded-2xl border border-slate-750 bg-navy-900/70">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-750 bg-navy-900">
+                          {section.table.headers.map((header, hIdx) => (
+                            <th
+                              key={hIdx}
+                              className={`px-3.5 py-3 font-semibold whitespace-nowrap ${
+                                hIdx === section.table.headers.length - 1
+                                  ? 'text-magenta-300'
+                                  : 'text-white'
+                              }`}
+                            >
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/80">
+                        {section.table.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-navy-800/40 transition-colors">
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`px-3.5 py-3 leading-relaxed ${
+                                  cIdx === 0
+                                    ? 'font-medium text-white'
+                                    : cIdx === row.length - 1
+                                      ? 'text-emerald-300 font-medium'
+                                      : 'text-slate-300'
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {section.tableNote && (
+                    <p className="text-xs text-slate-400 italic leading-relaxed">
+                      {section.tableNote}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {section.subsections && (
+                <div className="space-y-5 pt-2">
+                  {section.subsections.map((sub, sIdx) => (
+                    <div key={sIdx} className="space-y-2.5 bg-navy-900/50 p-4 sm:p-5 rounded-2xl border border-slate-750/70">
+                      <h3 className="text-base sm:text-lg font-bold text-white font-serif">
+                        {sub.heading}
+                      </h3>
+                      {sub.content && (
+                        <div className="text-slate-300 whitespace-pre-line leading-relaxed text-xs sm:text-sm">
+                          {renderRichText(sub.content)}
+                        </div>
+                      )}
+                      <SectionLists bullets={sub.bullets} numbered={sub.numbered} />
+                    </div>
                   ))}
-                </ul>
+                </div>
               )}
 
               {section.tip && (
                 <div className="bg-amber-500/10 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs sm:text-sm text-amber-200 leading-relaxed">
-                  {section.tip}
+                  {renderRichText(section.tip)}
                 </div>
               )}
             </section>

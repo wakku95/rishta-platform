@@ -133,6 +133,13 @@ if (!function_exists('getSeoMetadata')) {
             'is_indexable' => true,
             'schema_type' => 'article',
         ],
+        'guides/best-free-rishta-websites-pakistan' => [
+            'title' => 'Best Free Rishta Websites in Pakistan (2026): Compare Online Matrimonial Platforms | RaabtaNow',
+            'description' => 'Compare the best free rishta websites in Pakistan (2026), including Shadi.com, Dil Ka Rishta, Muzz, and RaabtaNow. Understand free features, fees, privacy, and FAQs.',
+            'canonical' => $baseUrl . '/guides/best-free-rishta-websites-pakistan',
+            'is_indexable' => true,
+            'schema_type' => 'article',
+        ],
     ];
 
     if (array_key_exists($normalizedPath, $publicRoutes)) {
@@ -240,6 +247,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => $baseUrl . '/guides/first-rishta-meeting-questions-pakistan', 'priority' => '0.85', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/guides/how-to-write-rishta-biodata-pakistan', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/guides/sunnah-guidelines-nikah-rishta-islam', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
+        ['loc' => $baseUrl . '/guides/best-free-rishta-websites-pakistan', 'priority' => '0.85', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/privacy-policy', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/terms', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
         ['loc' => $baseUrl . '/refund-policy', 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
