@@ -1,23 +1,32 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Alert from '../../components/ui/Alert';
-import { User, Mail, Phone, Clock, CheckCircle2, AlertTriangle, Sparkles, LogOut, ArrowRight, ShieldCheck } from 'lucide-react';
+import { User, Mail, Phone, Clock, CheckCircle2, AlertTriangle, Sparkles, LogOut, ArrowRight, ShieldCheck, Trash2 } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
 import VerificationSection from '../../components/profile/VerificationSection';
 
 export default function DashboardPage() {
-  const { user, emailVerified, logout, updateUserPhone } = useAuth();
+  const { user, emailVerified, logout, updateUserPhone, deleteAccount } = useAuth();
+  const navigate = useNavigate();
 
   const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
   const [phoneInput, setPhoneInput] = useState('');
   const [phoneSaving, setPhoneSaving] = useState(false);
   const [phoneError, setPhoneError] = useState('');
   const [phoneSuccess, setPhoneSuccess] = useState('');
+
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const isCustomerAccount = user && user.role !== 'admin' && user.role !== 'staff';
 
   const handleSavePhone = async (e) => {
     e.preventDefault();
@@ -35,6 +44,31 @@ export default function DashboardPage() {
       setPhoneError(err.response?.data?.errors?.phone?.[0] || err.response?.data?.message || 'Failed to update phone number.');
     } finally {
       setPhoneSaving(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    setDeleteError('');
+
+    if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') {
+      setDeleteError('Please type DELETE to confirm permanent account deletion.');
+      return;
+    }
+
+    setDeleteLoading(true);
+    try {
+      await deleteAccount(deletePassword);
+      setIsDeleteModalOpen(false);
+      navigate('/', { replace: true });
+    } catch (err) {
+      setDeleteError(
+        err.response?.data?.errors?.password?.[0] ||
+          err.response?.data?.message ||
+          'Could not delete account. Please try again.'
+      );
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -250,6 +284,117 @@ export default function DashboardPage() {
 
       {/* Trust & Verification Badges Section */}
       <VerificationSection />
+
+      {/* Danger Zone: Permanent Account Deletion (Customers Only) */}
+      {isCustomerAccount && (
+        <Card className="p-6 sm:p-8 bg-navy-800/80 border border-rose-500/30 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-rose-400 font-bold text-sm">
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span>Delete Account Permanently</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
+                Permanently remove your RaabtaNow account, matrimonial biodata, proposals, shortlists, verification documents, and all active web &amp; mobile sessions. If you only want to pause visibility temporarily, use <strong>Hide Profile</strong> on <Link to="/profile" className="text-magenta-400 hover:text-magenta-300 underline">My Profile</Link> instead.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="danger"
+              size="md"
+              icon={Trash2}
+              onClick={() => {
+                setDeletePassword('');
+                setDeleteConfirmText('');
+                setDeleteError('');
+                setIsDeleteModalOpen(true);
+              }}
+              className="shrink-0 font-bold"
+            >
+              Delete Account
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* Delete Account Confirmation Modal */}
+      {isDeleteModalOpen && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-navy-900 border border-rose-500/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2 text-rose-400 font-bold text-base">
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+                <span>Confirm Permanent Account Deletion</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => !deleteLoading && setIsDeleteModalOpen(false)}
+                className="text-slate-400 hover:text-white text-sm px-2 py-1 rounded-lg bg-navy-800"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-3.5 bg-rose-950/40 border border-rose-500/30 rounded-xl text-xs text-rose-200 leading-relaxed space-y-1">
+              <p className="font-bold text-white">This action cannot be undone.</p>
+              <p>
+                Your account, matrimonial profile, shortlists, rishta requests, verification documents, and active mobile app sessions will be permanently deleted.
+              </p>
+            </div>
+
+            {deleteError && (
+              <Alert variant="danger" className="text-xs">
+                {deleteError}
+              </Alert>
+            )}
+
+            <form onSubmit={handleDeleteAccount} className="space-y-4">
+              <Input
+                label='Type "DELETE" to confirm'
+                name="confirm_delete"
+                type="text"
+                placeholder="DELETE"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                required
+                autoFocus
+              />
+
+              <Input
+                label="Current Password"
+                name="password"
+                type="password"
+                placeholder="Enter your account password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                required
+              />
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsDeleteModalOpen(false)}
+                  disabled={deleteLoading}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="danger"
+                  size="sm"
+                  isLoading={deleteLoading}
+                  icon={Trash2}
+                  className="font-bold"
+                >
+                  Permanently Delete
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Update Phone Modal */}
       {isPhoneModalOpen && (

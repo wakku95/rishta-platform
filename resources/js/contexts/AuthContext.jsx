@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import api, { getCsrfCookie } from '../api/client';
+import { queryClient } from '../config/queryClient';
 
 export const AuthContext = createContext(null);
 
@@ -88,6 +89,16 @@ export function AuthProvider({ children }) {
     return response.data;
   };
 
+  // Permanently delete the authenticated customer's account
+  const deleteAccount = async (password) => {
+    const response = await api.delete('/auth/account', {
+      data: { password },
+    });
+    queryClient.clear();
+    setUser(null);
+    return response.data;
+  };
+
   const value = {
     user,
     loading,
@@ -102,6 +113,7 @@ export function AuthProvider({ children }) {
     logout,
     refreshUser,
     updateUserPhone,
+    deleteAccount,
     resendVerification,
   };
 

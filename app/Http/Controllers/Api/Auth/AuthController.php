@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\Auth\UserDeletionService;
 use App\Traits\ApiResponse;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
@@ -160,6 +161,56 @@ class AuthController extends Controller
         return $this->successResponse(
             new UserResource($user->fresh()),
             'Contact phone number updated successfully.'
+        );
+    }
+
+    /**
+     * Permanently delete the authenticated customer's account and dependent data.
+     */
+    public function deleteAccount(Request $request, UserDeletionService $deletionService): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user->hasAdminAccess()) {
+            return $this->errorResponse(
+                'Admin and staff accounts cannot be self-deleted.',
+                [],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                'SELF_ACTION_FORBIDDEN'
+            );
+        }
+
+        $validated = $request->validate([
+            'password' => ['required', 'string'],
+        ], [
+            'password.required' => 'Please enter your current password to confirm account deletion.',
+        ]);
+
+        if (!Hash::check($validated['password'], $user->password)) {
+            return $this->errorResponse(
+                'The password you entered is incorrect.',
+                ['password' => ['The password you entered is incorrect.']],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                'INVALID_PASSWORD'
+            );
+        }
+
+        $deletionService->deleteUser($user);
+
+        Auth::guard('web')->logout();
+
+        if (Auth::guard('sanctum')->check()) {
+            Auth::guard('sanctum')->forgetUser();
+        }
+
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return $this->successResponse(
+            null,
+            'Your account and associated personal data have been permanently deleted.'
         );
     }
 }

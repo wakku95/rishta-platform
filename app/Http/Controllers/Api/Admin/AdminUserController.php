@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\UserDeletionService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminUserController extends Controller
@@ -153,7 +153,7 @@ class AdminUserController extends Controller
     /**
      * Delete user and cascade data.
      */
-    public function destroy(Request $request, int $id): JsonResponse
+    public function destroy(Request $request, int $id, UserDeletionService $deletionService): JsonResponse
     {
         if (!$request->user()->isAdmin()) {
             return $this->errorResponse('Only Super Admin can delete users.', [], Response::HTTP_FORBIDDEN, 'UNAUTHORIZED');
@@ -169,31 +169,9 @@ class AdminUserController extends Controller
             return $this->errorResponse('You cannot delete your own account.', [], Response::HTTP_UNPROCESSABLE_ENTITY, 'SELF_ACTION_FORBIDDEN');
         }
 
-        DB::transaction(function () use ($user) {
-            // Delete profile if exists
-            if ($user->profile) {
-                $user->profile->delete();
-            }
+        $name = $user->name;
+        $deletionService->deleteUser($user);
 
-            // Remove user shortlists
-            $user->shortlists()->delete();
-
-            // Delete requests sent and received
-            $user->sentRequests()->delete();
-            $user->receivedRequests()->delete();
-
-            // Revoke tokens
-            $user->tokens()->delete();
-
-            // Safely delete stored private verification documents to avoid storage leakage
-            foreach ($user->verifications as $verification) {
-                $verification->deleteStoredDocuments();
-            }
-
-            // Finally delete user record (verifications foreign key will set null or cascade according to DB)
-            $user->delete();
-        });
-
-        return $this->successResponse(null, "User [{$user->name}] has been permanently deleted.");
+        return $this->successResponse(null, "User [{$name}] has been permanently deleted.");
     }
 }
