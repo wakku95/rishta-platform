@@ -16,7 +16,7 @@ RaabtaNow modernizes traditional Pakistani matchmaking while upholding Islamic a
 - **Self-Service Mutual Rishta Proposals:**
   1. Candidate sends formal rishta expression of interest.
   2. Recipient reviews public compatibility biodata and explicitly accepts or declines.
-  3. Sender pays a transparent, one-time micro-fee of Rs. 300 PKR (no recurring monthly subscriptions).
+  3. Sender pays a transparent, one-time contact unlock fee of Rs. 2,500 PKR (no recurring monthly subscriptions). Optional private photo viewing fee is Rs. 300 PKR after admin approval.
   4. Both parties complete mobile SMS OTP verification.
   5. Verified contact numbers (WhatsApp/call) and full names are unlocked securely.
 - **Matchmaker Assisted Inquiry ("Inquire via Agent" / ایجنٹ رابطہ):**
@@ -36,6 +36,7 @@ RaabtaNow modernizes traditional Pakistani matchmaking while upholding Islamic a
 ## Core Website Links
 - Main Platform: https://raabtanow.com/
 - Search Rishta Profiles: https://raabtanow.com/search
+- Marriage Guides & Rishta Advice: https://raabtanow.com/guides
 - How It Works: https://raabtanow.com/how-it-works
 - Pricing Policy: https://raabtanow.com/pricing
 - About Us: https://raabtanow.com/about

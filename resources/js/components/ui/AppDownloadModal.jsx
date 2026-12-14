@@ -1,39 +1,56 @@
-import React, { useState, useEffect } from 'react';
-import { X, Sparkles, ShieldCheck, Bell, Zap, QrCode } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Sparkles, ShieldCheck, Bell, Zap, QrCode, Smartphone } from 'lucide-react';
 
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.raabtanow.app';
 
 /**
- * High-Converting Google Play Store Promotion Modal.
- * Optimized for both Mobile Devices and Desktop/PC browsers.
+ * Non-intrusive Google Play Store Promotion Banner + On-Demand Modal.
+ * Never auto-opens over page content on initial load (avoids mobile interstitial penalties).
  */
 export default function AppDownloadModal() {
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    // Check if user previously dismissed modal within the last 48 hours
-    const dismissedAt = localStorage.getItem('raabtanow_app_modal_dismissed_at');
-    if (dismissedAt) {
-      const hoursSinceDismiss = (Date.now() - parseInt(dismissedAt, 10)) / (1000 * 60 * 60);
-      if (hoursSinceDismiss < 48) {
-        return; // Suppress popup if dismissed recently
-      }
-    }
-
-    // Trigger smoothly after 1.8 seconds of browsing on Homepage
-    const timer = setTimeout(() => {
-      setIsOpen(true);
-    }, 1800);
-
-    return () => clearTimeout(timer);
-  }, []);
-
   const handleClose = () => {
-    localStorage.setItem('raabtanow_app_modal_dismissed_at', Date.now().toString());
     setIsOpen(false);
   };
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return (
+      <div className="rounded-2xl bg-navy-850/90 border border-magenta-500/25 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-md">
+        <div className="flex items-center gap-3 text-center sm:text-left">
+          <div className="w-9 h-9 rounded-xl bg-magenta-500/15 border border-magenta-500/30 flex items-center justify-center text-magenta-400 shrink-0">
+            <Smartphone className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs sm:text-sm font-bold text-white">
+              RaabtaNow Official Android App
+            </p>
+            <p className="text-[11px] text-slate-400">
+              Get instant proposal notifications and faster rishta browsing on Google Play.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-magenta-600 hover:bg-magenta-500 text-white text-xs font-bold transition-colors"
+          >
+            Download App
+          </a>
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-750 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            <span>QR Code</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -114,8 +131,8 @@ export default function AppDownloadModal() {
                 <ShieldCheck className="w-3.5 h-3.5" />
               </div>
               <div className="text-left text-xs">
-                <span className="font-bold text-white block">100% CNIC & Identity Verified</span>
-                <span className="text-slate-400 text-[10.5px]">Strict privacy & verified profiles only</span>
+                <span className="font-bold text-white block">Optional CNIC &amp; Identity Checks</span>
+                <span className="text-slate-400 text-[10.5px]">Strict privacy &amp; email-screened profiles</span>
               </div>
             </div>
 

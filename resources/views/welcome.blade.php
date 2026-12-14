@@ -90,7 +90,7 @@
                     },
                     "inLanguage": "en-PK"
                 }
-                @if(isset($seo['schema_type']) && $seo['schema_type'] === 'website')
+                @if(!empty($seo['is_homepage']))
                 ,
                 {
                     "&#64;type": "FAQPage",
@@ -258,63 +258,77 @@
         height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- End Google Tag Manager (noscript) -->
         <div id="app">
-            <div id="rn-preloader" style="position:fixed;inset:0;background:#161B26;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;font-family:system-ui,-apple-system,sans-serif;">
-                <style>
-                    html.light #rn-preloader {
-                        background: #EAEFF5 !important;
-                    }
-                    html.light .rn-preloader-title {
-                        color: #0F172A !important;
-                    }
-                    html.light .rn-progress-track {
-                        background: rgba(0, 0, 0, 0.08) !important;
-                    }
-                    @keyframes rn-pulse {
-                        0%, 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 16px rgba(225,29,116,0.45)); }
-                        50% { transform: scale(1.08); opacity: 0.85; filter: drop-shadow(0 0 26px rgba(139,92,246,0.65)); }
-                    }
-                    @keyframes rn-shimmer {
-                        0% { transform: translateX(-100%); }
-                        100% { transform: translateX(100%); }
-                    }
-                    .rn-logo-glow {
-                        animation: rn-pulse 1.8s ease-in-out infinite;
-                    }
-                    .rn-progress-track {
-                        width: 140px;
-                        height: 3px;
-                        background: rgba(255,255,255,0.1);
-                        border-radius: 9999px;
-                        overflow: hidden;
-                        margin-top: 20px;
-                        position: relative;
-                    }
-                    .rn-progress-bar {
-                        position: absolute;
-                        top: 0;
-                        left: 0;
-                        right: 0;
-                        bottom: 0;
-                        background: linear-gradient(90deg, #E11D74, #8B5CF6);
-                        border-radius: 9999px;
-                        animation: rn-shimmer 1.5s ease-in-out infinite;
-                    }
-                </style>
-                <div class="rn-logo-glow" style="width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg, #E11D74, #8B5CF6);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(225,29,116,0.3);border:1px solid rgba(255,255,255,0.25);">
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/>
-                    </svg>
-                </div>
-                <h1 class="rn-preloader-title" style="margin-top:16px;margin-bottom:0;color:#ffffff;font-size:17px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;text-align:center;">
-                    {{ $seo['title'] ?? 'RaabtaNow — Privacy-First Pakistani Matrimonial & Online Rishta' }}
-                </h1>
-                <p style="margin-top:4px;margin-bottom:0;color:#94A3B8;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;text-align:center;">
-                    Privacy-First Halal Matchmaking
-                </p>
-                <div class="rn-progress-track">
-                    <div class="rn-progress-bar"></div>
-                </div>
+            @if(isset($seo['is_indexable']) && $seo['is_indexable'])
+            <div style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.6;">
+                <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(148,163,184,0.2);">
+                    <a href="/" style="font-size:20px;font-weight:800;color:#E11D74;text-decoration:none;">RaabtaNow</a>
+                    <nav aria-label="Primary" style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;">
+                        <a href="/search" style="color:inherit;text-decoration:none;">Browse Profiles</a>
+                        <a href="/how-it-works" style="color:inherit;text-decoration:none;">How It Works</a>
+                        <a href="/pricing" style="color:inherit;text-decoration:none;">Pricing</a>
+                        <a href="/guides" style="color:inherit;text-decoration:none;">Marriage Guides</a>
+                        <a href="/about" style="color:inherit;text-decoration:none;">About</a>
+                        <a href="/contact" style="color:inherit;text-decoration:none;">Contact</a>
+                        <a href="/register" style="color:#E11D74;font-weight:600;text-decoration:none;">Register Free</a>
+                    </nav>
+                </header>
+                <main style="padding:32px 0;">
+                    <h1 style="font-size:32px;font-weight:800;line-height:1.2;margin:0 0 12px;">
+                        @if(!empty($seo['is_homepage']))
+                            Online Rishta in Pakistan — Privacy-First Pakistani Matrimonial Platform
+                        @else
+                            {{ $seo['title'] ?? 'RaabtaNow — Privacy-First Pakistani Matrimonial' }}
+                        @endif
+                    </h1>
+                    <p style="font-size:16px;opacity:0.88;max-width:720px;margin:0 0 24px;">
+                        {{ $seo['description'] ?? 'Find compatible Pakistani rishtas online with complete privacy. Free registration, screened candidate biodata, and halal matrimonial matchmaking.' }}
+                    </p>
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px;">
+                        <a href="/search" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#E11D74;color:#ffffff;font-weight:700;text-decoration:none;">Search Rishta Profiles</a>
+                        <a href="/register" style="display:inline-block;padding:10px 18px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);color:inherit;font-weight:600;text-decoration:none;">Create Free Profile</a>
+                    </div>
+                    @if(!empty($seo['is_homepage']))
+                    <section style="margin-bottom:28px;">
+                        <h2 style="font-size:22px;font-weight:700;margin:0 0 10px;">How RaabtaNow Works</h2>
+                        <ul style="padding-left:20px;margin:0;display:grid;gap:8px;">
+                            <li><strong>1. Dignified Private Profile (Free):</strong> Register free and build your matrimonial biodata with zero public photos or public phone numbers.</li>
+                            <li><strong>2. Filter &amp; Shortlist (Free):</strong> Search Pakistani and Overseas Pakistani rishta profiles by city, age, sect, education, and profession.</li>
+                            <li><strong>3. Two-Way Mutual Consent (Free):</strong> Send and receive formal rishta proposals with family involvement.</li>
+                            <li><strong>4. Verified SMS Unlock (Rs. 2,500 Fee):</strong> Only after mutual acceptance, the sender pays Rs. 2,500 PKR and both families complete SMS OTP verification to unlock contacts.</li>
+                        </ul>
+                    </section>
+                    <section style="margin-bottom:28px;">
+                        <h2 style="font-size:22px;font-weight:700;margin:0 0 10px;">Frequently Asked Questions</h2>
+                        <div style="display:grid;gap:12px;">
+                            <div>
+                                <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">What is RaabtaNow and how does online rishta work in Pakistan?</h3>
+                                <p style="margin:0;opacity:0.85;">RaabtaNow is a privacy-first Pakistani matrimonial platform for individuals and families seeking compatible marriage proposals (Nikah) across Karachi, Lahore, Islamabad, and overseas communities.</p>
+                            </div>
+                            <div>
+                                <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">Is it free to register, search, and send rishta requests?</h3>
+                                <p style="margin:0;opacity:0.85;">Yes. Registration, biodata creation, profile browsing, shortlisting, and sending or receiving rishta proposals are completely free with no monthly subscription.</p>
+                            </div>
+                            <div>
+                                <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">When and how are contact details shared between families?</h3>
+                                <p style="margin:0;opacity:0.85;">Contact details are never shared publicly. Only after both sides accept a proposal, the sender pays a one-time Rs. 2,500 PKR fee and both parties complete SMS OTP verification.</p>
+                            </div>
+                        </div>
+                    </section>
+                    @endif
+                </main>
+                <footer style="padding-top:16px;border-top:1px solid rgba(148,163,184,0.2);font-size:13px;opacity:0.8;display:flex;flex-wrap:wrap;gap:14px;">
+                    <a href="/privacy-policy" style="color:inherit;">Privacy Policy</a>
+                    <a href="/terms" style="color:inherit;">Terms &amp; Conditions</a>
+                    <a href="/refund-policy" style="color:inherit;">Refund Policy</a>
+                    <a href="/child-safety" style="color:inherit;">Child Safety</a>
+                    <a href="/guides" style="color:inherit;">Rishta Guides</a>
+                </footer>
             </div>
+            @else
+            <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;font-size:14px;color:#94A3B8;">
+                Loading RaabtaNow...
+            </div>
+            @endif
         </div>
 
         <!--Start of Tawk.to Script-->

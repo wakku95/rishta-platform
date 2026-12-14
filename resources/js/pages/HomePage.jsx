@@ -83,7 +83,7 @@ export default function HomePage() {
     {
       num: '1',
       title: 'Dignified Private Profile',
-      desc: 'Register free and create your verified matrimonial biodata without exposing private contacts.',
+      desc: 'Register free and create your matrimonial biodata without exposing private contacts.',
       badge: 'Free',
       image: '/images/raabtanow/step-profile-creation.jpg',
       alt: 'Pakistani woman thoughtfully creating a dignified matrimonial biodata on a tablet',
@@ -107,31 +107,31 @@ export default function HomePage() {
     {
       num: '4',
       title: 'Verified SMS Unlock',
-      desc: 'Once mutually accepted, initiator pays Rs. 2,500 to unlock verified mobile contacts via SMS OTP.',
+      desc: 'Once mutually accepted, initiator pays Rs. 2,500 to unlock mobile contacts via SMS OTP.',
       badge: 'Rs. 2,500 Fee',
       image: '/images/raabtanow/step-contact-unlock.jpg',
       alt: 'Smartphone showing verified SMS code and unlocked direct WhatsApp connection',
     },
   ];
 
-  const stories = [
+  const trustPillars = [
     {
-      couple: 'Ayesha & Imran',
-      location: 'Lahore',
-      tagline: 'Married 1 year ago',
-      quote: 'We found each other on RaabtaNow with complete dignity and family involvement. Truly transparent and trustworthy.',
+      title: 'Zero Public Photos',
+      subtitle: 'Modesty & Security First',
+      desc: 'Candidate photos are never exposed publicly or indexed online. Photos are only shared privately after mutual consent and watermark protection.',
+      badge: 'Protected Media',
     },
     {
-      couple: 'Sana & Ali',
-      location: 'Karachi',
-      tagline: 'Married 2 years ago',
-      quote: 'The platform made our search comfortable for both families. The mutual consent and SMS verification gave total peace of mind.',
+      title: 'Mutual Consent Only',
+      subtitle: 'No Unsolicited Calls',
+      desc: 'Phone numbers remain strictly hidden until both families review compatibility biodatas, accept the proposal, and verify via SMS OTP.',
+      badge: '2-Way Verification',
     },
     {
-      couple: 'Hira & Usman',
-      location: 'Islamabad',
-      tagline: 'Married 10 months ago',
-      quote: 'A breath of fresh air compared to traditional agents. Clean, focused on marriage, and genuine profiles.',
+      title: 'Built for Pakistani Families',
+      subtitle: 'Parents & Guardians Welcome',
+      desc: 'Profiles can be managed by candidates, parents, or elder siblings—making serious halal matchmaking respectful and transparent.',
+      badge: 'Family-Led Search',
     },
   ];
 
@@ -139,14 +139,11 @@ export default function HomePage() {
     <div className="space-y-16 sm:space-y-24 py-4 sm:py-6">
       <SEOHead
         title="Online Rishta in Pakistan | Pakistani Matrimonial Website | RaabtaNow"
-        description="Find compatible Pakistani rishtas online with complete privacy. Free registration, verified candidate biodata, and halal matrimonial matchmaking."
+        description="Find compatible Pakistani rishtas online with complete privacy. Free registration, screened candidate biodata, and halal matrimonial matchmaking."
         canonicalPath="/"
         isIndexable={true}
       />
 
-      {/* Prominent Google Play Promotion Modal */}
-      <AppDownloadModal />
-      
       {/* =========================================================================
           HERO SECTION (Matching Reference Visual Mood)
           ========================================================================= */}
@@ -175,9 +172,9 @@ export default function HomePage() {
 
             <div className="space-y-2">
               <h1 className="font-serif text-3xl sm:text-5xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
-                Real People. <br />
-                <span className="gradient-text">Meaningful Rishtas.</span> <br />
-                Trusted Platform.
+                Online Rishta in Pakistan. <br />
+                <span className="gradient-text">Meaningful Connections.</span> <br />
+                Privacy-First Platform.
               </h1>
               <p className="hero-couplet text-xs sm:text-sm font-serif text-peach-400/90 italic pt-1">
                 "رشتہ صرف دو دلوں کے نہیں، دو خاندانوں کے ہوتے ہیں"
@@ -263,8 +260,8 @@ export default function HomePage() {
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-xs font-bold text-white truncate">Verified Profiles</span>
-                  <span className="block text-[10px] text-slate-400 truncate">Email & SMS checks</span>
+                  <span className="block text-xs font-bold text-white truncate">Screened Profiles</span>
+                  <span className="block text-[10px] text-slate-400 truncate">Email &amp; optional ID checks</span>
                 </div>
               </div>
 
@@ -322,8 +319,8 @@ export default function HomePage() {
             <div className="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-navy-750 to-navy-850 border border-slate-700/80 p-6 shadow-2xl space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-slate-700/60">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-bold text-slate-300">Live Matrimonial Discovery</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                  <span className="text-xs font-bold text-slate-300">Sample Private Biodata</span>
                 </div>
                 <Badge variant="magenta" size="sm">Halal & Private</Badge>
               </div>
@@ -365,7 +362,7 @@ export default function HomePage() {
               <div className="pt-2 text-center space-y-2">
                 <Link to={authenticated ? "/search" : "/register"} className="block w-full">
                   <Button variant="primary" size="md" className="w-full justify-center">
-                    {authenticated ? "Browse Verified Candidates" : "Register to Explore Matches"}
+                    {authenticated ? "Browse Candidate Profiles" : "Register to Explore Matches"}
                   </Button>
                 </Link>
                 <p className="text-[11px] text-slate-400">
@@ -378,16 +375,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Non-intrusive Google Play Store Banner */}
+      <AppDownloadModal />
+
       {/* =========================================================================
-          SUCCESS STORIES (Matching Reference Middle Carousel/Grid)
+          WHY FAMILIES TRUST RAABTANOW (Authentic Privacy & Process Pillars)
           ========================================================================= */}
       <section className="space-y-6">
-        {/* Success stories hero image banner */}
+        {/* Trust hero image banner */}
         <ScrollReveal animation="fade-up" duration={600}>
           <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden min-h-[200px] sm:min-h-[220px] md:h-56 shadow-xl flex items-center">
             <img
               src="/images/raabtanow/success-connection.jpg"
-              alt="Families finding happiness through meaningful connections"
+              alt="Families finding happiness through respectful online rishta introductions"
               loading="lazy"
               decoding="async"
               className="absolute inset-0 w-full h-full object-cover object-[center_30%] sm:object-center"
@@ -399,13 +399,13 @@ export default function HomePage() {
             <div className="relative z-10 p-5 sm:p-8 md:p-10 max-w-lg" data-keep-white>
               <div className="space-y-2">
                 <span className="text-xs font-bold text-magenta-400 uppercase tracking-wider block drop-shadow-sm">
-                  Heartfelt Journeys
+                  Dignified Matrimonial Standards
                 </span>
                 <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                  Success Stories
+                  Why Families Choose RaabtaNow
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                  Real families who connected with mutual respect and solemn marriage intentions.
+                  Built for Pakistani individuals and families seeking serious marriage proposals with strict privacy controls.
                 </p>
               </div>
             </div>
@@ -413,31 +413,23 @@ export default function HomePage() {
         </ScrollReveal>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {stories.map((story, i) => (
+          {trustPillars.map((pillar, i) => (
             <ScrollReveal key={i} animation="fade-up" delay={i * 90} duration={550}>
               <Card
                 className="bg-navy-800/80 border-slate-750 hover:border-magenta-500/40 transition-all p-6 space-y-4 shadow-lg flex flex-col justify-between h-full"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-magenta-600 to-purple-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-                      {story.couple.split(' ')[0][0]}&{story.couple.split('& ')[1][0]}
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-white">{story.couple}</h3>
-                      <p className="text-xs text-slate-400">{story.tagline} • {story.location}</p>
-                    </div>
+                  <div>
+                    <h3 className="text-base font-bold text-white">{pillar.title}</h3>
+                    <p className="text-xs text-magenta-300 font-medium">{pillar.subtitle}</p>
                   </div>
-                  <div className="relative">
-                    <Quote className="w-5 h-5 text-magenta-500/20 absolute -top-1 -left-1 -z-0" />
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10 pl-2">
-                      "{story.quote}"
-                    </p>
-                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {pillar.desc}
+                  </p>
                 </div>
                 <div className="pt-3 border-t border-slate-750/70 flex items-center gap-1.5 text-[11px] text-slate-400">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Verified Matchmaking Union</span>
+                  <span>{pillar.badge}</span>
                 </div>
               </Card>
             </ScrollReveal>

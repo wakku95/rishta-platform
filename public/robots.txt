@@ -4,7 +4,6 @@ Allow: /
 # Allow public API endpoints required for JavaScript rendering & SEO
 Allow: /api/discovery/
 Allow: /api/listings/
-Allow: /api/auth/me
 Allow: /api/profile/options
 Allow: /api/portfolio/
 # Disallow private user, transaction & administrative APIs

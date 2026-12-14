@@ -1,49 +1,11 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import AppLayout from './components/layout/AppLayout';
 import HomePage from './pages/HomePage';
-import {
-  HowItWorksPage,
-  PricingPage,
-  AboutPage,
-  PrivacyPolicyPage,
-  TermsPage,
-  RefundPolicyPage,
-  DeliveryPolicyPage,
-  ContactUsPage,
-  ChildSafetyPage,
-} from './pages/StaticInfoPage';
 import NotFoundPage from './pages/NotFoundPage';
-import GuidesHubPage from './pages/guides/GuidesHubPage';
-import GuideDetailPage from './pages/guides/GuideDetailPage';
-
-// Auth Pages
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import ResetPasswordPage from './pages/auth/ResetPasswordPage';
-import VerifyEmailPage from './pages/auth/VerifyEmailPage';
-import ConfirmAssistedProfilePage from './pages/assisted/ConfirmAssistedProfilePage';
-import DashboardPage from './pages/dashboard/DashboardPage';
-
-// Profile Pages
-import ProfilePage from './pages/profile/ProfilePage';
-import EditProfilePage from './pages/profile/EditProfilePage';
-import EditPreferencesPage from './pages/profile/EditPreferencesPage';
-import VerificationPage from './pages/profile/VerificationPage';
-
-// Discovery Pages
-import SearchProfilesPage from './pages/discovery/SearchProfilesPage';
-import CandidateDetailPage from './pages/discovery/CandidateDetailPage';
-import AssistedListingDetailPage from './pages/discovery/AssistedListingDetailPage';
-
-// Requests & Shortlist Pages
-import ShortlistPage from './pages/requests/ShortlistPage';
-import RequestsPage from './pages/requests/RequestsPage';
-import AssistedProfileSubmissionPage from './pages/discovery/AssistedProfileSubmissionPage';
-import PublicDocumentVerificationPage from './pages/public/PublicDocumentVerificationPage';
+import LoadingState from './components/ui/LoadingState';
 
 // Route Guards
 import GuestRoute from './components/auth/GuestRoute';
@@ -54,8 +16,43 @@ import ScrollToTop from './components/layout/ScrollToTop';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './config/queryClient';
 
-// Admin Pages
-import AdminPage from './pages/admin/AdminPage';
+// Lazy-loaded Static, Guide, Auth, Profile, Discovery, Requests & Admin Pages
+const HowItWorksPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.HowItWorksPage })));
+const PricingPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.PricingPage })));
+const AboutPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.AboutPage })));
+const PrivacyPolicyPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.PrivacyPolicyPage })));
+const TermsPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.TermsPage })));
+const RefundPolicyPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.RefundPolicyPage })));
+const DeliveryPolicyPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.DeliveryPolicyPage })));
+const ContactUsPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.ContactUsPage })));
+const ChildSafetyPage = lazy(() => import('./pages/StaticInfoPage').then((m) => ({ default: m.ChildSafetyPage })));
+
+const GuidesHubPage = lazy(() => import('./pages/guides/GuidesHubPage'));
+const GuideDetailPage = lazy(() => import('./pages/guides/GuideDetailPage'));
+
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage'));
+const ConfirmAssistedProfilePage = lazy(() => import('./pages/assisted/ConfirmAssistedProfilePage'));
+const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage'));
+
+const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
+const EditProfilePage = lazy(() => import('./pages/profile/EditProfilePage'));
+const EditPreferencesPage = lazy(() => import('./pages/profile/EditPreferencesPage'));
+const VerificationPage = lazy(() => import('./pages/profile/VerificationPage'));
+
+const SearchProfilesPage = lazy(() => import('./pages/discovery/SearchProfilesPage'));
+const CandidateDetailPage = lazy(() => import('./pages/discovery/CandidateDetailPage'));
+const AssistedListingDetailPage = lazy(() => import('./pages/discovery/AssistedListingDetailPage'));
+
+const ShortlistPage = lazy(() => import('./pages/requests/ShortlistPage'));
+const RequestsPage = lazy(() => import('./pages/requests/RequestsPage'));
+const AssistedProfileSubmissionPage = lazy(() => import('./pages/discovery/AssistedProfileSubmissionPage'));
+const PublicDocumentVerificationPage = lazy(() => import('./pages/public/PublicDocumentVerificationPage'));
+
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 
 
 export default function App() {
@@ -65,7 +62,14 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <ScrollToTop />
-            <Routes>
+            <Suspense
+              fallback={
+                <div className="min-h-[60vh] flex items-center justify-center">
+                  <LoadingState text="Loading page..." />
+                </div>
+              }
+            >
+              <Routes>
               <Route path="/" element={<AppLayout />}>
             {/* Public informational pages */}
             <Route index element={<HomePage />} />
@@ -127,6 +131,7 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
+            </Suspense>
       </BrowserRouter>
     </AuthProvider>
     </ThemeProvider>

@@ -16,9 +16,10 @@ if (!function_exists('getSeoMetadata')) {
     $publicRoutes = [
         '' => [
             'title' => 'Online Rishta in Pakistan | Pakistani Matrimonial Website | RaabtaNow',
-            'description' => 'Find compatible Pakistani rishtas online with complete privacy. Free registration, verified candidate biodata, and halal matrimonial matchmaking.',
+            'description' => 'Find compatible Pakistani rishtas online with complete privacy. Free registration, screened candidate biodata, and halal matrimonial matchmaking.',
             'canonical' => $baseUrl,
             'is_indexable' => true,
+            'is_homepage' => true,
             'schema_type' => 'website',
         ],
         'how-it-works' => [
@@ -236,22 +237,24 @@ if (!function_exists('getSeoMetadata')) {
 // XML Sitemap Route
 Route::get('/sitemap.xml', function () {
     $baseUrl = 'https://raabtanow.com';
+    $staticLastMod = '2026-12-14';
     $pages = [
-        ['loc' => $baseUrl . '/', 'priority' => '1.0', 'changefreq' => 'weekly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/search', 'priority' => '0.9', 'changefreq' => 'daily', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/how-it-works', 'priority' => '0.9', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/pricing', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/about', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/contact', 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/guides', 'priority' => '0.85', 'changefreq' => 'weekly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/guides/first-rishta-meeting-questions-pakistan', 'priority' => '0.85', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/guides/how-to-write-rishta-biodata-pakistan', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/guides/sunnah-guidelines-nikah-rishta-islam', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/guides/best-free-rishta-websites-pakistan', 'priority' => '0.85', 'changefreq' => 'monthly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/privacy-policy', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/terms', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/refund-policy', 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
-        ['loc' => $baseUrl . '/delivery-policy', 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => date('Y-m-d')],
+        ['loc' => $baseUrl . '/', 'priority' => '1.0', 'changefreq' => 'weekly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/search', 'priority' => '0.9', 'changefreq' => 'daily', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/how-it-works', 'priority' => '0.9', 'changefreq' => 'monthly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/pricing', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/about', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/contact', 'priority' => '0.7', 'changefreq' => 'monthly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/guides', 'priority' => '0.85', 'changefreq' => 'weekly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/guides/first-rishta-meeting-questions-pakistan', 'priority' => '0.85', 'changefreq' => 'monthly', 'lastmod' => '2026-11-15'],
+        ['loc' => $baseUrl . '/guides/how-to-write-rishta-biodata-pakistan', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => '2026-11-15'],
+        ['loc' => $baseUrl . '/guides/sunnah-guidelines-nikah-rishta-islam', 'priority' => '0.80', 'changefreq' => 'monthly', 'lastmod' => '2026-11-15'],
+        ['loc' => $baseUrl . '/guides/best-free-rishta-websites-pakistan', 'priority' => '0.85', 'changefreq' => 'monthly', 'lastmod' => '2026-12-06'],
+        ['loc' => $baseUrl . '/privacy-policy', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/child-safety', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/terms', 'priority' => '0.5', 'changefreq' => 'yearly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/refund-policy', 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => $staticLastMod],
+        ['loc' => $baseUrl . '/delivery-policy', 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => $staticLastMod],
     ];
 
     try {
