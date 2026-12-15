@@ -806,22 +806,14 @@ class RishtaRequestController extends Controller
             abort(404, 'Candidate has not shared a photo yet.');
         }
 
-        // Access enforcement: Non-admins must wait for admin approval and pay photo fee
+        // Access enforcement: Non-admins must wait for admin quality approval (free to view once approved)
         if (!$user->isAdmin()) {
-            $candModStatus = $isSender 
+            $candModStatus = $isSender
                 ? ($rishtaRequest->receiver_photo_moderation_status !== 'none' ? $rishtaRequest->receiver_photo_moderation_status : $rishtaRequest->photo_moderation_status)
                 : ($rishtaRequest->sender_photo_moderation_status !== 'none' ? $rishtaRequest->sender_photo_moderation_status : $rishtaRequest->photo_moderation_status);
 
             if ($candModStatus !== 'approved') {
                 abort(403, 'Candidate photo is currently undergoing administrator quality review.');
-            }
-
-            $userPaid = $isSender
-                ? ($rishtaRequest->sender_photo_paid || ($rishtaRequest->photo_paid && $rishtaRequest->photo_paid_by === $user->id))
-                : ($rishtaRequest->receiver_photo_paid || ($rishtaRequest->photo_paid && $rishtaRequest->photo_paid_by === $user->id));
-
-            if (!$userPaid) {
-                abort(403, 'Photo viewing fee has not been paid yet.');
             }
         }
 

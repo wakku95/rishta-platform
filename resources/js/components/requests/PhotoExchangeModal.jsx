@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Camera, Eye, Upload, ShieldCheck, AlertCircle, X, CheckCircle2, Lock, Clock, CreditCard, Sparkles, Copy, Check } from 'lucide-react';
+import { Camera, Eye, Upload, ShieldCheck, AlertCircle, X, CheckCircle2, Lock, Clock, Sparkles } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 import {
   uploadProposalPhoto,
-  initiatePhotoPayment,
-  submitManualPhotoProof,
   getMyProposalPhotoBlob,
   requestVerification,
 } from '../../api/requests';
@@ -24,34 +22,12 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
   const [myPhotoBlobUrl, setMyPhotoBlobUrl] = useState(null);
   const [loadingMyPhoto, setLoadingMyPhoto] = useState(false);
 
-  // Payment states (for requester unlocking)
-  const [paymentMode, setPaymentMode] = useState(false);
-  const [tid, setTid] = useState('');
-  const [receiptFile, setReceiptFile] = useState(null);
-  const [receiptPreview, setReceiptPreview] = useState(null);
-  const [submittingPayment, setSubmittingPayment] = useState(false);
-
   // Secure viewer state
   const [viewerOpen, setViewerOpen] = useState(false);
-
-  const [copiedIban, setCopiedIban] = useState(false);
-  const [copiedTill, setCopiedTill] = useState(false);
   const [requestingPhoto, setRequestingPhoto] = useState(false);
 
   const [error, setError] = useState(null);
   const [successMsg, setSuccessMsg] = useState(null);
-
-  const handleCopyIban = (text) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIban(true);
-    setTimeout(() => setCopiedIban(false), 2000);
-  };
-
-  const handleCopyTill = (text) => {
-    navigator.clipboard.writeText(text);
-    setCopiedTill(true);
-    setTimeout(() => setCopiedTill(false), 2000);
-  };
 
   const handleRequestCandidatePhoto = async () => {
     setRequestingPhoto(true);
@@ -125,7 +101,7 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
 
     try {
       const res = await uploadProposalPhoto(request.request_code, formData);
-      setSuccessMsg('Your photo has been uploaded and submitted for administrator quality review. Once approved, the candidate will be prompted to unlock it.');
+      setSuccessMsg('Your photo has been uploaded and submitted for administrator quality review. Once approved, the candidate will be able to view it securely with watermark protection.');
       setFile(null);
       setPreview(null);
       if (onSuccess) {
@@ -138,49 +114,11 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
     }
   };
 
-  const handleReceiptChange = (e) => {
-    const selected = e.target.files?.[0];
-    if (!selected) return;
-    setReceiptFile(selected);
-    setReceiptPreview(selected.type.startsWith('image/') ? URL.createObjectURL(selected) : null);
-  };
-
-  const handleSubmitProof = async (e) => {
-    e.preventDefault();
-    if (!tid.trim() || !receiptFile) {
-      setError('Please provide Transaction Reference (TID) and upload payment receipt.');
-      return;
-    }
-
-    setSubmittingPayment(true);
-    setError(null);
-
-    const formData = new FormData();
-    formData.append('transaction_reference', tid.trim());
-    formData.append('receipt', receiptFile);
-
-    try {
-      await submitManualPhotoProof(request.request_code, formData);
-      setSuccessMsg('Payment proof submitted successfully! Administrator will verify it shortly to unlock the photo.');
-      setPaymentMode(false);
-      if (onSuccess) {
-        onSuccess();
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to submit payment proof.');
-    } finally {
-      setSubmittingPayment(false);
-    }
-  };
-
   if (!isOpen || !request) return null;
 
   const candidate = request.candidate_profile;
   const candidateModerationStatus = request.photo_moderation_status || 'none';
   const myModerationStatus = request.my_photo_moderation_status || 'none';
-  const isPaid = request.photo_paid;
-  const isPaymentPending = request.photo_payment_pending;
-  const photoFee = request.photo_fee || 300;
 
   return (
     <>
@@ -200,7 +138,7 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
           <div className="p-3 bg-gradient-to-r from-navy-900 to-navy-850 border border-cyan-500/30 rounded-xl text-xs text-cyan-200 flex items-start gap-2.5">
             <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong>100% Privacy & Admin Moderation:</strong> تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ کھلتی ہیں۔ فیس (Rs. 300) صرف اس صورت میں ادا کرنی ہوگی جب ایڈمن تصویر منظور کرے۔
+              <strong>100% Privacy & Admin Moderation:</strong> تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ بالکل مفت کھلتی ہیں۔
             </p>
           </div>
 
@@ -233,162 +171,34 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
                       <Clock className="w-8 h-8 text-amber-400 animate-pulse" />
                       <span className="font-bold">Under Admin Quality Review</span>
                       <p className="text-[11px] text-slate-300 leading-relaxed">
-                        امیدوار نے تصویر اپلوڈ کر دی ہے اور وہ ایڈمن کے جائزے کے مرحلے میں ہے۔ ایڈمن کے منظور کرنے پر آپ کو اطلاع ملے گی تاکہ آپ کے پیسے ضائع نہ ہوں۔
+                        امیدوار نے تصویر اپلوڈ کر دی ہے اور وہ ایڈمن کے جائزے کے مرحلے میں ہے۔ ایڈمن کی منظوری کے بعد آپ اسے محفوظ واٹر مارک کے ساتھ دیکھ سکیں گے۔
                       </p>
                     </div>
                   ) : candidateModerationStatus === 'approved' ? (
-                    // Admin has approved
-                    isPaid ? (
-                      <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs flex flex-col items-center gap-3 my-2">
-                        <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-                        <span className="font-bold">Verified Photo Ready to View</span>
-                        <p className="text-[11px] text-slate-300">
-                          تصویر ایڈمن سے تصدیق شدہ ہے۔ اپنے فون اور پروفائل واٹر مارک کے ساتھ دیکھنے کے لیے نیچے کلک کریں۔
-                        </p>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          icon={Eye}
-                          onClick={() => setViewerOpen(true)}
-                          className="w-full sm:w-auto font-bold bg-gradient-to-r from-cyan-500 to-blue-600 shadow-md mt-1 justify-center"
-                        >
-                          Hold to View Photo / محفوظ تصویر دیکھیں
-                        </Button>
-                      </div>
-                    ) : isPaymentPending ? (
-                      <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-xs flex flex-col items-center gap-2 my-4">
-                        <Clock className="w-8 h-8 text-amber-400 animate-pulse" />
-                        <span className="font-bold">Payment Proof Pending Verification</span>
-                        <p className="text-[11px] text-slate-300 leading-relaxed">
-                          آپ کی ادائیگی کا ثبوت موصول ہو چکا ہے۔ ایڈمن کی تصدیق کے بعد فوری طور پر تصویر دیکھنے کا آپشن انلاک ہو جائے گا۔
-                        </p>
-                      </div>
-                    ) : paymentMode ? (
-                      // Manual Payment Form with Official Askari Bank Details
-                      <form onSubmit={handleSubmitProof} className="space-y-3 text-left my-2 w-full">
-                        <div className="p-3 bg-navy-900 border border-slate-700 rounded-xl text-xs space-y-2.5">
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
-                            <span className="text-slate-400">Photo Viewing Fee:</span>
-                            <span className="font-bold text-amber-400 text-xs">Rs. {photoFee}.00 PKR</span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
-                            <span className="text-slate-400">Account Title:</span>
-                            <span className="font-bold text-white tracking-wide">RAABTA NOW</span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
-                            <span className="text-slate-400">Bank Name:</span>
-                            <span className="font-semibold text-white text-right">Askari Bank Limited</span>
-                          </div>
-
-                          {/* Account Number Row */}
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
-                            <div>
-                              <span className="text-slate-400 block text-[10px]">Account Number:</span>
-                              <span className="font-mono font-bold text-amber-400 text-xs select-all">04910200000674</span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyTill('04910200000674')}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-navy-800 hover:bg-navy-700 text-amber-300 border border-amber-600/50 flex items-center gap-1 shrink-0"
-                            >
-                              {copiedTill ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                              <span>{copiedTill ? 'Copied!' : 'Copy'}</span>
-                            </button>
-                          </div>
-
-                          {/* IBAN Row */}
-                          <div className="space-y-1 pt-0.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-slate-400 text-[10px]">IBAN (Any Bank / Raast):</span>
-                              <button
-                                type="button"
-                                onClick={() => handleCopyIban('PK05ASCM0004910200000674')}
-                                className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-navy-800 hover:bg-navy-700 text-cyan-300 border border-cyan-700/50 flex items-center gap-1 shrink-0"
-                              >
-                                {copiedIban ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                                <span>{copiedIban ? 'Copied!' : 'Copy'}</span>
-                              </button>
-                            </div>
-                            <span className="font-mono font-bold text-[11px] text-cyan-300 block select-all break-all">
-                              PK05ASCM0004910200000674
-                            </span>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="text-[11px] text-slate-300 font-semibold block mb-1">
-                            Transaction Reference / TID *
-                          </label>
-                          <input
-                            type="text"
-                            value={tid}
-                            onChange={(e) => setTid(e.target.value)}
-                            placeholder="e.g. 10987654321"
-                            className="w-full px-3 py-1.5 bg-navy-900 border border-slate-700 rounded-lg text-xs text-white"
-                            required
-                          />
-                        </div>
-
-                        <div>
-                          <label className="text-[11px] text-slate-300 font-semibold block mb-1">
-                            Payment Screenshot / Receipt *
-                          </label>
-                          <input
-                            type="file"
-                            accept="image/*,.pdf"
-                            onChange={handleReceiptChange}
-                            className="w-full text-xs text-slate-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-cyan-600 file:text-white"
-                            required
-                          />
-                        </div>
-
-                        <div className="flex flex-col-reverse sm:flex-row gap-2 pt-1 w-full">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setPaymentMode(false)}
-                            className="w-full sm:w-auto justify-center"
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            type="submit"
-                            variant="primary"
-                            size="sm"
-                            loading={submittingPayment}
-                            className="flex-1 font-bold bg-cyan-600 hover:bg-cyan-500 justify-center w-full sm:w-auto"
-                          >
-                            Submit Proof
-                          </Button>
-                        </div>
-                      </form>
-                    ) : (
-                      // Approved but not paid
-                      <div className="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl text-cyan-300 text-xs flex flex-col items-center gap-3 my-2">
-                        <Sparkles className="w-8 h-8 text-cyan-400" />
-                        <span className="font-bold">Photo Approved by Administration!</span>
-                        <p className="text-[11px] text-slate-300 leading-relaxed">
-                          امیدوار کی تصویر کا معیار ایڈمن کی طرف سے چیک اور منظور ہو چکا ہے۔ دیکھنے کے لیے Rs. {photoFee} فیس ادا کریں۔
-                        </p>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          icon={CreditCard}
-                          onClick={() => setPaymentMode(true)}
-                          className="w-full sm:w-auto font-bold bg-gradient-to-r from-emerald-500 to-teal-600 shadow-md justify-center"
-                        >
-                          Pay Rs. {photoFee} to Unlock Photo
-                        </Button>
-                      </div>
-                    )
+                    // Admin has approved — free to view with watermark protection
+                    <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs flex flex-col items-center gap-3 my-2">
+                      <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+                      <span className="font-bold">Verified Photo Ready to View</span>
+                      <p className="text-[11px] text-slate-300">
+                        تصویر ایڈمن سے تصدیق شدہ ہے۔ اپنے فون اور پروفائل واٹر مارک کے ساتھ دیکھنے کے لیے نیچے کلک کریں۔
+                      </p>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        icon={Eye}
+                        onClick={() => setViewerOpen(true)}
+                        className="w-full sm:w-auto font-bold bg-gradient-to-r from-cyan-500 to-blue-600 shadow-md mt-1 justify-center"
+                      >
+                        View Photo / تصویر دیکھیں
+                      </Button>
+                    </div>
                   ) : (
                     // Photo was rejected by admin
                     <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-300 text-xs flex flex-col items-center gap-2 my-4">
                       <AlertCircle className="w-8 h-8 text-rose-400" />
                       <span className="font-bold">Candidate Photo Awaiting Revision</span>
                       <p className="text-[11px] text-slate-300 leading-relaxed">
-                        امیدوار کی اپلوڈ کردہ تصویر معیار پر پوری نہیں اتری، اور امیدوار سے واضح تصویر دوبارہ مانگی گئی ہے۔ آپ کا کوئی روپیہ چارج نہیں ہوا ہے۔
+                        امیدوار کی اپلوڈ کردہ تصویر معیار پر پوری نہیں اتری، اور امیدوار سے واضح تصویر دوبارہ مانگی گئی ہے۔
                       </p>
                     </div>
                   )
@@ -447,7 +257,7 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
                         <CheckCircle2 className="w-6 h-6 text-emerald-400" />
                         <span className="font-bold">Photo Approved by Admin!</span>
                         <p className="text-[10px] text-slate-300">
-                          آپ کی تصویر تصدیق شدہ ہے اور فریق ثانی صرف فیس ادا کرنے کے بعد ہی واٹر مارک کے ساتھ دیکھ سکے گا۔
+                          آپ کی تصویر تصدیق شدہ ہے اور فریق ثانی اسے محفوظ واٹر مارک کے ساتھ دیکھ سکتا ہے۔
                         </p>
                       </div>
                     ) : (

@@ -418,7 +418,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
       case 'faq_fees':
         appendMessage({
           sender: 'bot',
-          text: '**RaabtaNow Transparent Pricing:**\n• **Account Registration, Search, Shortlist & Rishta Proposals:** 100% **FREE** (koi monthly subscription nahi).\n• **Verified Contact Unlock:** Sirf **Rs. 2,500 PKR** one-time fee — aur woh bhi tab jab **dono families mutually accept** kar lein.\n• **Private Photo Viewing (Optional):** Mutual consent & admin approval ke baad **Rs. 300 PKR**.',
+          text: '**RaabtaNow Transparent Pricing:**\n• **Account Registration, Search, Shortlist & Rishta Proposals:** 100% **FREE** (koi monthly subscription nahi).\n• **Private Photo Viewing:** Mutual consent & admin quality approval ke baad **100% FREE** (dynamic watermark & screenshot protection ke sath).\n• **Verified Contact Unlock:** Sirf **Rs. 2,500 PKR** one-time fee (ya eligible Unlock Credit) — aur woh bhi tab jab **dono families mutually accept** kar lein.',
           links: [{ label: 'View Full Pricing Details', to: '/pricing' }],
           chips: [
             { id: 'start_match', label: '🔍 Find Free Matches' },

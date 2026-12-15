@@ -128,17 +128,14 @@ class RishtaRequestResource extends JsonResource
                 : ($this->sender_photo_watermark_text ?: $this->photo_watermark_text),
             'photo_rejection_notes' => $isSender ? $this->receiver_photo_rejection_notes : $this->sender_photo_rejection_notes,
             'my_photo_rejection_notes' => $isSender ? $this->sender_photo_rejection_notes : $this->receiver_photo_rejection_notes,
-            'photo_fee' => (float) ($this->photo_fee ?? 300.00),
-            'photo_paid' => $isSender
-                ? (bool) ($this->sender_photo_paid || ($this->photo_paid && $this->photo_paid_by === $currentUserId))
-                : (bool) ($this->receiver_photo_paid || ($this->photo_paid && $this->photo_paid_by === $currentUserId)),
-            'candidate_photo_paid' => $isSender
-                ? (bool) ($this->receiver_photo_paid || ($this->photo_paid && $this->photo_paid_by !== $currentUserId))
-                : (bool) ($this->sender_photo_paid || ($this->photo_paid && $this->photo_paid_by !== $currentUserId)),
-            'photo_payment_pending' => $this->payments()->where('user_id', $currentUserId)->where('purpose', 'photo_unlock')->where('status', 'pending')->exists(),
-            'can_view_candidate_photo' => ($isSender ? !empty($this->receiver_photo_path) : !empty($this->sender_photo_path)) 
-                && (($isSender ? $this->receiver_photo_moderation_status : $this->sender_photo_moderation_status) === 'approved' || $this->photo_moderation_status === 'approved')
-                && ($isSender ? (bool) ($this->sender_photo_paid || ($this->photo_paid && $this->photo_paid_by === $currentUserId)) : (bool) ($this->receiver_photo_paid || ($this->photo_paid && $this->photo_paid_by === $currentUserId))),
+            'photo_fee' => 0.00,
+            'photo_paid' => ($isSender ? !empty($this->receiver_photo_path) : !empty($this->sender_photo_path))
+                && (($isSender ? $this->receiver_photo_moderation_status : $this->sender_photo_moderation_status) === 'approved' || $this->photo_moderation_status === 'approved'),
+            'candidate_photo_paid' => ($isSender ? !empty($this->sender_photo_path) : !empty($this->receiver_photo_path))
+                && (($isSender ? $this->sender_photo_moderation_status : $this->receiver_photo_moderation_status) === 'approved' || $this->photo_moderation_status === 'approved'),
+            'photo_payment_pending' => false,
+            'can_view_candidate_photo' => ($isSender ? !empty($this->receiver_photo_path) : !empty($this->sender_photo_path))
+                && (($isSender ? $this->receiver_photo_moderation_status : $this->sender_photo_moderation_status) === 'approved' || $this->photo_moderation_status === 'approved'),
             'candidate_photo_url' => url("/api/requests/{$this->request_code}/view-photo"),
             'my_photo_url' => ($isSender ? !empty($this->sender_photo_path) : !empty($this->receiver_photo_path))
                 ? url("/api/requests/{$this->request_code}/view-my-photo")

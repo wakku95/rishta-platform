@@ -1178,13 +1178,13 @@ export default function RequestsPage() {
                 کیا آپ امیدوار سے تصویر شیئر کرنے کی درخواست کرنا چاہتے ہیں؟
               </p>
               <p className="text-xs text-slate-300 leading-relaxed">
-                امیدوار کے لائیو تصویر اپلوڈ کرنے اور <strong>ایڈمن کی کوالٹی جانچ و منظوری (Approval)</strong> کے بعد، واٹر مارک شدہ تصویر دیکھنے کے لیے <strong>Rs. 300</strong> فیس ادا کرنی ہوگی۔
+                امیدوار کے تصویر اپلوڈ کرنے اور <strong>ایڈمن کی کوالٹی جانچ و منظوری (Approval)</strong> کے بعد، آپ واٹر مارک شدہ تصویر بالکل مفت دیکھ سکیں گے۔
               </p>
             </div>
             <div className="p-2.5 bg-cyan-950/40 border border-cyan-800/50 rounded-lg text-xs text-cyan-200 flex items-start gap-2">
               <span className="text-base shrink-0">🛡️</span>
               <span className="leading-snug">
-                <strong>فیس کی حفاظت:</strong> ایڈمن کے منظور کرنے سے پہلے آپ سے <strong>کوئی فیس چارج نہیں ہوگی</strong>۔ اگر امیدوار غلط یا غیر معیاری تصویر دے گا تو آپ کے پیسے بالکل ضائع نہیں ہوں گے۔
+                <strong>مکمل پرائیویسی تحفظ:</strong> تمام تصاویر ایڈمن کی جانچ کے بعد دیکھنے والے کے شناختی واٹر مارک اور اسکرین شاٹ پروٹیکشن کے ساتھ کھلتی ہیں۔
               </span>
             </div>
           </div>

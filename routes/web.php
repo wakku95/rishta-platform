@@ -31,7 +31,7 @@ if (!function_exists('getSeoMetadata')) {
         ],
         'pricing' => [
             'title' => 'RaabtaNow Pricing | Transparent Pakistani Online Rishta & Matrimonial Service',
-            'description' => 'Completely free registration, browsing, and proposals. Transparent Rs. 2,500 PKR fee charged only upon mutual acceptance to unlock verified contacts. Optional photo viewing fee of Rs. 300 PKR for approved private photos.',
+            'description' => 'Completely free registration, browsing, proposals, and admin-approved private photo viewing. Transparent Rs. 2,500 PKR one-time fee charged only upon mutual acceptance to unlock verified contacts.',
             'canonical' => $baseUrl . '/pricing',
             'is_indexable' => true,
             'schema_type' => 'pricing',

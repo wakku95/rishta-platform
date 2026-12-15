@@ -73,17 +73,17 @@ export function HowItWorksPage() {
     },
     {
       num: '5',
-      badge: 'Optional • Rs. 300 PKR',
-      badge_ur: 'اختیاری • 300 روپے',
+      badge: 'Free • Privacy Protected',
+      badge_ur: 'مفت • پرائیویسی محفوظ',
       badgeVariant: 'cyan',
       title: 'Private Photo Viewing with Anti-Leak Watermark',
       title_ur: 'اینٹی لیک واٹر مارک کے ساتھ نجی تصویر کا مشاہدہ',
       image: '/images/raabtanow/photo-privacy-ad.jpg',
       alt: 'Anti-leak dynamic watermarked photo privacy security preview',
-      desc: 'When mutually interested, candidates can request private photo viewing for an optional nominal fee of Rs. 300 PKR (charged only after Admin photo audit approval). Photos are secured with an irreversible dynamic viewer-ID watermark and screenshot-prevention hold-to-view security.',
-      desc_ur: 'اگر دونوں فریقین تصویر دیکھنے پر آمادہ ہوں، تو صرف 300 روپے کی معمولی فیس پر محفوظ تصویر دیکھی جا سکتی ہے (فیس صرف ایڈمن اپروول کے بعد لی جاتی ہے)۔ ہر تصویر پر دیکھنے والے کا فون اور یوزر آئی ڈی واٹر مارک کے طور پر آتا ہے اور ہولڈ ٹو ویو (Hold to view) پروٹیکشن سے سکرین شاٹ اور غلط استعمال ناممکن ہو جاتا ہے۔',
+      desc: 'When mutually interested, candidates can request private photo viewing completely free of charge once approved by our Admin quality audit. Photos are secured with an irreversible dynamic viewer-ID watermark and screenshot-prevention hold-to-view security.',
+      desc_ur: 'اگر دونوں فریقین تصویر دیکھنے پر آمادہ ہوں، تو ایڈمن کی کوالٹی منظوری کے بعد محفوظ تصویر بالکل مفت دیکھی جا سکتی ہے۔ ہر تصویر پر دیکھنے والے کا فون اور یوزر آئی ڈی واٹر مارک کے طور پر آتا ہے اور ہولڈ ٹو ویو (Hold to view) پروٹیکشن سے سکرین شاٹ اور غلط استعمال ناممکن ہو جاتا ہے۔',
       points: [
-        { en: 'Strict admin quality audit before approval', ur: 'ایڈمن کی سخت جانچ پڑتال کے بعد اپروول' },
+        { en: 'Free after strict admin quality audit & approval', ur: 'ایڈمن کی سخت جانچ پڑتال اور اپروول کے بعد بالکل مفت' },
         { en: 'Dynamic viewer watermark & screenshot prevention', ur: 'متحرک واٹر مارک اور سکرین شاٹ پروٹیکشن' },
       ],
     },
@@ -355,71 +355,43 @@ export function HowItWorksPage() {
 
 export function PricingPage() {
   return (
-    <div className="max-w-4xl mx-auto space-y-8 py-6 px-4">
+    <div className="max-w-3xl mx-auto space-y-8 py-6 px-4">
       <SEOHead
         title="RaabtaNow Pricing | Transparent Pakistani Online Rishta & Matrimonial Service"
-        description="Completely free registration, browsing, and proposals. Transparent Rs. 2,500 PKR fee charged only upon mutual acceptance to unlock verified contacts. Optional photo viewing fee of Rs. 300 PKR for approved private photos."
+        description="Completely free registration, browsing, proposals, and admin-approved private photo viewing. Transparent Rs. 2,500 PKR one-time fee charged only upon mutual acceptance to unlock verified contacts."
         canonicalPath="/pricing"
         isIndexable={true}
       />
       <div className="text-center space-y-2">
         <Badge variant="gold" size="md">Transparent Pricing</Badge>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-white">Simple, Honest Pricing</h1>
-        <p className="text-sm text-slate-400">No monthly subscriptions. No pay-per-search. Pay only upon mutual interest.</p>
+        <p className="text-sm text-slate-400">No monthly subscriptions. No photo viewing fees. Pay only upon mutual contact acceptance.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Contact Unlock Card */}
-        <Card className="text-center p-6 sm:p-8 bg-navy-800 border border-slate-750 flex flex-col justify-between">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Mutual Contact Unlock</div>
-            <div className="font-serif text-4xl sm:text-5xl font-extrabold text-white mb-2">
-              Rs. 2,500 <span className="text-base font-normal text-slate-400">PKR</span>
-            </div>
-            <p className="text-xs text-slate-400 mb-6">One-time fee per mutually accepted proposal.</p>
-
-            <div className="text-left space-y-3 max-w-md mx-auto text-xs text-slate-300 bg-navy-750 p-4.5 rounded-2xl border border-slate-700 mb-6">
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Free to register and create biodata</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Free to search, filter & shortlist</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Free to send & receive Rishta Requests</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Charged ONLY when both parties accept</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Dual-side 2-way SMS OTP phone verification</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Unlocks verified phone, email & direct WhatsApp</div>
-            </div>
+      {/* Contact Unlock Card */}
+      <Card className="text-center p-6 sm:p-8 bg-navy-800 border border-slate-750 flex flex-col justify-between">
+        <div>
+          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Mutual Contact Unlock</div>
+          <div className="font-serif text-4xl sm:text-5xl font-extrabold text-white mb-2">
+            Rs. 2,500 <span className="text-base font-normal text-slate-400">PKR</span>
           </div>
+          <p className="text-xs text-slate-400 mb-6">One-time fee per mutually accepted proposal (or redeem 1 eligible Unlock Credit).</p>
 
-          <p className="text-[12px] text-slate-400">
-            Pay via JazzCash App (QR / Till), IBAN bank transfer, or Safepay.
-          </p>
-        </Card>
-
-        {/* Private Photo Viewing Card */}
-        <Card className="text-center p-6 sm:p-8 bg-navy-800 border border-cyan-500/30 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute top-0 right-0 bg-cyan-600 text-white text-[10px] font-bold px-3 py-1 uppercase tracking-wider rounded-bl-lg">
-            Privacy Protected
+          <div className="text-left space-y-3 max-w-md mx-auto text-xs text-slate-300 bg-navy-750 p-4.5 rounded-2xl border border-slate-700 mb-6">
+            <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Free to register and create biodata</div>
+            <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Free to search, filter & shortlist</div>
+            <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Free to send & receive Rishta Requests</div>
+            <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" /> Free private photo viewing after Admin approval (with anti-leak watermark)</div>
+            <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Charged ONLY when both parties accept to unlock contacts</div>
+            <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Dual-side 2-way SMS OTP phone verification</div>
+            <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> Unlocks verified phone, email & direct WhatsApp</div>
           </div>
-          <div>
-            <div className="text-xs uppercase tracking-wider text-cyan-400 font-semibold mb-2 mt-1">Private Photo Viewing</div>
-            <div className="font-serif text-4xl sm:text-5xl font-extrabold text-white mb-2">
-              Rs. 300 <span className="text-base font-normal text-slate-400">PKR</span>
-            </div>
-            <p className="text-xs text-slate-400 mb-6">Per verified candidate photo unlock.</p>
+        </div>
 
-            <div className="text-left space-y-3 max-w-md mx-auto text-xs text-slate-300 bg-navy-750 p-4.5 rounded-2xl border border-slate-700 mb-6">
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" /> 100% Admin Quality Audit & Approval first</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" /> No charge if photo rejected by Admin</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" /> Irreversible custom watermark with viewer ID</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" /> Hold-to-view screenshot prevention security</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" /> Independent requests & viewing for both sides</div>
-              <div className="flex items-center gap-2.5"><CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" /> Instant activation upon payment verification</div>
-            </div>
-          </div>
-
-          <p className="text-[12px] text-slate-400">
-            Fee charged only after admin approves the uploaded photo.
-          </p>
-        </Card>
-      </div>
+        <p className="text-[12px] text-slate-400">
+          Pay via JazzCash App (QR / Till), IBAN bank transfer, or Safepay.
+        </p>
+      </Card>
 
       {/* Admin Assisted Pricing Card */}
       <Card className="text-center p-8 bg-navy-800 border border-amber-500/20 mt-6 relative overflow-hidden">
@@ -503,7 +475,7 @@ export function PrivacyPolicyPage() {
       <div className="text-center space-y-2 pb-4 border-b border-slate-750">
         <Badge variant="magenta" size="md">Privacy & Data Protection</Badge>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-white">Privacy Policy</h1>
-        <p className="text-xs text-slate-400">Effective Date: September 2026 | RaabtaNow</p>
+        <p className="text-xs text-slate-400">Effective Date: December 2026 | RaabtaNow</p>
       </div>
 
       <Card className="space-y-6 text-sm text-slate-300 leading-relaxed p-6 sm:p-8 bg-navy-800 border border-slate-750">
@@ -553,7 +525,7 @@ export function PrivacyPolicyPage() {
           <ol className="list-decimal pl-5 space-y-1 text-xs text-slate-400 mt-1">
             <li>A candidate sends a formal Rishta expression of interest.</li>
             <li>The recipient explicitly reviews and accepts the proposal.</li>
-            <li>The initiator completes the standard contact unlock fee (Rs. 2,500 PKR).</li>
+            <li>The initiator completes the standard contact unlock fee (Rs. 2,500 PKR) or redeems an eligible Unlock Credit.</li>
             <li>Both parties successfully verify their phone numbers via a 6-digit SMS OTP code.</li>
           </ol>
         </div>
@@ -561,7 +533,10 @@ export function PrivacyPolicyPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">6. Data Retention & Deletion Rights</h3>
           <p>
-            Users reserve the complete right to update, hide, or permanently delete their profiles and associated verification submissions from our database at any time through their account dashboard or by writing to <strong className="text-magenta-400">support@raabtanow.com</strong>. Upon profile deletion, all pending documents are securely unlinked and erased.
+            Users reserve the complete right to update, hide, or permanently delete their account, matrimonial profile, proposals, shortlists, and associated verification document images at any time directly from their account dashboard/mobile app or by writing to <strong className="text-magenta-400">support@raabtanow.com</strong>. Upon account deletion, all personal profile details, active sessions, and raw verification document files are permanently erased.
+          </p>
+          <p className="mt-2 text-xs text-slate-400">
+            <strong className="text-slate-200">Fraud &amp; Duplicate Prevention Retention:</strong> To maintain platform integrity, prevent duplicate/fake accounts, and prevent repeated claiming of one-time promotional credits, a minimal, unlinked cryptographic hash and encrypted CNIC verification record (stripped of your profile and personal account details) may be retained strictly for security, compliance, and anti-abuse enforcement.
           </p>
         </div>
   
@@ -605,7 +580,7 @@ export function TermsPage() {
       <div className="text-center space-y-2 pb-4 border-b border-slate-750">
         <Badge variant="magenta" size="md">User Agreement</Badge>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-white">Terms & Conditions</h1>
-        <p className="text-xs text-slate-400">Effective Date: September 2026 | RaabtaNow</p>
+        <p className="text-xs text-slate-400">Effective Date: December 2026 | RaabtaNow</p>
       </div>
 
       <Card className="space-y-6 text-sm text-slate-300 leading-relaxed p-6 sm:p-8 bg-navy-800 border border-slate-750">
@@ -626,14 +601,17 @@ export function TermsPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">3. Identity & Credential Verification</h3>
           <p>
-            Users who opt to submit National Identity Cards (CNIC) or educational credentials for verification badges warrant that all uploaded files are authentic, unaltered, and belong strictly to the registered candidate. Uploading falsified, forged, or third-party documents is strictly prohibited under Pakistani cyber laws and will result in immediate permanent account termination, badge revocation, and potential blacklisting. Information submitted by users or profile owners may not have been independently verified by RaabtaNow, and users are responsible for independently verifying information about other users.
+            Users who opt to submit National Identity Cards (CNIC) or educational credentials for verification badges warrant that all uploaded files are authentic, unaltered, and belong strictly to the registered candidate. Each individual is permitted <strong className="text-white">only one active account per CNIC</strong>; duplicate accounts using the same CNIC are strictly prohibited and blocked. Uploading falsified, forged, or third-party documents is strictly prohibited under Pakistani cyber laws and will result in immediate permanent account termination, badge revocation, and potential blacklisting. Information submitted by users or profile owners may not have been independently verified by RaabtaNow, and users are responsible for independently verifying information about other users.
           </p>
         </div>
 
         <div>
-          <h3 className="font-bold text-base text-white mb-2">4. Fees & Payment Terms</h3>
+          <h3 className="font-bold text-base text-white mb-2">4. Fees, Unlock Credits & Payment Terms</h3>
           <p>
-            Registration, browsing, profile creation, and receiving connection requests are completely free of charge. A standard fee of <strong className="text-white">Rs. 2,500 PKR</strong> is levied only on the proposal initiator upon mutual proposal acceptance to unlock verified contact details and finance two-way SMS OTP infrastructure. Private photo exchange, where requested and approved by administration, carries a nominal fee of <strong className="text-white">Rs. 300 PKR</strong> per party to view verified watermarked photos. All electronic payments are processed securely via Safepay or JazzCash. For Admin Assisted services, service charges may vary depending on the type and level of assistance required. Payment arrangements for Assisted services are handled separately with RaabtaNow and do not use the standard Rs. 2,500 flow.
+            Registration, browsing, profile creation, receiving connection requests, and admin-approved private photo viewing (with anti-leak watermark protection) are completely free of charge. A standard one-time fee of <strong className="text-white">Rs. 2,500 PKR</strong> (or redemption of 1 eligible Unlock Credit) is levied only on the proposal initiator upon mutual proposal acceptance to unlock verified contact details and finance two-way SMS OTP infrastructure. All electronic payments are processed securely via Safepay, JazzCash, or official bank transfer. For Admin Assisted services, service charges may vary depending on the type and level of assistance required. Payment arrangements for Assisted services are handled separately with RaabtaNow and do not use the standard Rs. 2,500 flow.
+          </p>
+          <p className="mt-2 text-xs text-slate-400">
+            <strong className="text-slate-200">Promotional &amp; Unlock Credits:</strong> Any complimentary or promotional Unlock Credits (such as free credits awarded upon eligible CNIC verification) are non-transferable, carry no monetary or cash redemption value, and are strictly limited to a single claim per unique CNIC (including if an account is deleted and re-created). RaabtaNow reserves the right to modify, limit, or discontinue promotional credit programs at any time.
           </p>
         </div>
 
@@ -692,14 +670,14 @@ export function RefundPolicyPage() {
       <div className="text-center space-y-2 pb-4 border-b border-slate-750">
         <Badge variant="gold" size="md">Refund & Cancellation</Badge>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-white">Return & Refund Policy</h1>
-        <p className="text-xs text-slate-400">Effective Date: September 2026 | RaabtaNow</p>
+        <p className="text-xs text-slate-400">Effective Date: December 2026 | RaabtaNow</p>
       </div>
 
       <Card className="space-y-6 text-sm text-slate-300 leading-relaxed p-6 sm:p-8 bg-navy-800 border border-slate-750">
         <div>
           <h3 className="font-bold text-base text-white mb-2">1. Overview of Digital Services</h3>
           <p>
-            RaabtaNow provides online matrimonial discovery services. Browsing, shortlisting, and proposal exchange are free. Chargeable services are the <strong className="text-white">Contact Unlock Fee (Rs. 2,500 PKR)</strong>, charged only after mutual acceptance to initiate phone verification and contact release, and the optional <strong className="text-white">Photo Viewing Fee (Rs. 300 PKR)</strong>, charged only upon viewing admin-approved private photos.
+            RaabtaNow provides online matrimonial discovery services. Browsing, shortlisting, proposal exchange, and admin-approved private photo viewing are free. The chargeable self-service offering is the <strong className="text-white">Contact Unlock Fee (Rs. 2,500 PKR)</strong>, charged only after mutual acceptance to initiate phone verification and contact release (unless covered by an eligible Unlock Credit).
           </p>
         </div>
 
@@ -717,7 +695,7 @@ export function RefundPolicyPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">3. Non-Refundable Scenarios</h3>
           <p>
-            Once mutual SMS phone verification is completed and the counterpart's contact details (name, phone number, and email) have been successfully displayed on screen, the unlock fee is considered fully consumed and is non-refundable. Personal preferences, lack of compatibility, or subsequent decision not to pursue marriage outside the platform do not qualify for a refund.
+            Once mutual SMS phone verification is completed and the counterpart's contact details (name, phone number, and email) have been successfully displayed on screen, the unlock fee (or redeemed Unlock Credit) is considered fully consumed and is non-refundable. Complimentary or promotional Unlock Credits have no cash value and are not eligible for cash refunds. Personal preferences, lack of compatibility, or subsequent decision not to pursue marriage outside the platform do not qualify for a refund.
           </p>
         </div>
 
@@ -748,7 +726,7 @@ export function DeliveryPolicyPage() {
       <div className="text-center space-y-2 pb-4 border-b border-slate-750">
         <Badge variant="magenta" size="md">Fulfillment & Delivery</Badge>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-white">Service Delivery Policy</h1>
-        <p className="text-xs text-slate-400">Effective Date: September 2026 | RaabtaNow</p>
+        <p className="text-xs text-slate-400">Effective Date: December 2026 | RaabtaNow</p>
       </div>
 
       <Card className="space-y-6 text-sm text-slate-300 leading-relaxed p-6 sm:p-8 bg-navy-800 border border-slate-750">
@@ -762,10 +740,10 @@ export function DeliveryPolicyPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">2. Instant Electronic Delivery</h3>
           <p>
-            All paid services—namely the Contact Unlock feature—are delivered electronically and immediately:
+            All paid or credit-redeemed services—namely the Contact Unlock feature—are delivered electronically and immediately:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-400 mt-1">
-            <li>Upon confirmed payment gateway checkout (Rs. 2,500 PKR), the SMS OTP verification interface is instantly enabled for both candidates within 0 to 60 seconds.</li>
+            <li>Upon confirmed payment gateway checkout (Rs. 2,500 PKR) or applying 1 eligible Unlock Credit, the SMS OTP verification interface is instantly enabled for both candidates within 0 to 60 seconds.</li>
             <li>Upon valid completion of SMS OTP verification, the counterpart's phone number, email address, and direct WhatsApp contact link are displayed immediately on the screen and archived in the user's dashboard.</li>
             <li>An immediate email confirmation with connection details is dispatched simultaneously to the user's registered inbox.</li>
           </ul>

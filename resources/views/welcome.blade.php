@@ -122,10 +122,10 @@
                         },
                         {
                             "&#64;type": "Question",
-                            "name": "How does private photo viewing work and what is the fee?",
+                            "name": "How does private photo viewing work?",
                             "acceptedAnswer": {
                                 "&#64;type": "Answer",
-                                "text": "Photographs are completely hidden from the public to protect family privacy and modesty. When both candidates mutually agree to exchange photos, the viewing party pays a nominal fee of Rs. 300 PKR only after admin quality review and approval. All approved photos are protected by an irreversible dynamic watermark with the viewer's identity and hold-to-view screenshot prevention."
+                                "text": "Photographs are completely hidden from the public to protect family privacy and modesty. When both candidates mutually agree to exchange photos, private photo viewing is completely free after admin quality review and approval. All approved photos are protected by an irreversible dynamic watermark with the viewer's identity and hold-to-view screenshot prevention."
                             }
                         },
                         {

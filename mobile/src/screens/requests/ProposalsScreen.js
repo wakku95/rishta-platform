@@ -86,7 +86,6 @@ export default function ProposalsScreen({ navigation }) {
   // Private Photo States
   const [photoTarget, setPhotoTarget] = useState(null);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
-  const [photoModalMode, setPhotoModalMode] = useState('upload'); // 'upload' | 'fee'
   const [viewerModalOpen, setViewerModalOpen] = useState(false);
   const [viewerLoading, setViewerLoading] = useState(false);
   const [viewerError, setViewerError] = useState(null);
@@ -96,9 +95,6 @@ export default function ProposalsScreen({ navigation }) {
   const [isHoldingPhoto, setIsHoldingPhoto] = useState(false);
   const [uploadPhotoAsset, setUploadPhotoAsset] = useState(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [photoTid, setPhotoTid] = useState('');
-  const [photoReceiptAsset, setPhotoReceiptAsset] = useState(null);
-  const [submittingPhotoFee, setSubmittingPhotoFee] = useState(false);
 
   // Dynamic screen capture protection: strictly prevent screenshots and screen recordings only when sensitive photo viewer modal is open
   useEffect(() => {
@@ -411,7 +407,7 @@ export default function ProposalsScreen({ navigation }) {
         setViewerError('Could not load candidate photo data.');
       }
     } catch (err) {
-      const errMsg = err.response?.data?.message || 'Unable to load photo. Please ensure it has been approved and paid.';
+      const errMsg = err.response?.data?.message || 'Unable to load photo. Please ensure it has been approved by administration.';
       setViewerError(errMsg);
     } finally {
       setViewerLoading(false);
@@ -420,16 +416,7 @@ export default function ProposalsScreen({ navigation }) {
 
   const handleOpenPhotoUpload = (proposal) => {
     setPhotoTarget(proposal);
-    setPhotoModalMode('upload');
     setUploadPhotoAsset(null);
-    setPhotoModalOpen(true);
-  };
-
-  const handleOpenPhotoFeeModal = (proposal) => {
-    setPhotoTarget(proposal);
-    setPhotoModalMode('fee');
-    setPhotoTid('');
-    setPhotoReceiptAsset(null);
     setPhotoModalOpen(true);
   };
 
@@ -528,42 +515,6 @@ export default function ProposalsScreen({ navigation }) {
       Alert.alert('Error', err.response?.data?.message || 'Failed to upload photo.');
     } finally {
       setUploadingPhoto(false);
-    }
-  };
-
-  const handleSubmitPhotoFee = async () => {
-    if (!photoTarget) return;
-    const cleanTid = photoTid.trim();
-    if (cleanTid.length < 6) {
-      Alert.alert('Required', 'Please enter a valid Transaction Reference / TID (minimum 6 characters).');
-      return;
-    }
-    if (!photoReceiptAsset) {
-      Alert.alert('Required', 'Please select payment screenshot or receipt.');
-      return;
-    }
-    setSubmittingPhotoFee(true);
-    try {
-      const formData = new FormData();
-      formData.append('transaction_reference', cleanTid);
-      formData.append('receipt', {
-        uri: photoReceiptAsset.uri,
-        name: photoReceiptAsset.fileName || 'photo_fee_receipt.jpg',
-        type: photoReceiptAsset.mimeType || 'image/jpeg',
-      });
-      await requestsApi.submitManualPhotoProof(photoTarget.request_code || photoTarget.id, formData);
-      setPhotoModalOpen(false);
-      setPhotoReceiptAsset(null);
-      setPhotoTid('');
-      fetchRequests(typeTab, statusFilter);
-      Alert.alert(
-        'Payment Proof Submitted / رسید جمع ہو گئی',
-        'Photo fee proof submitted! Administrator will verify it shortly to unlock the candidate photo.'
-      );
-    } catch (err) {
-      Alert.alert('Error', err.response?.data?.message || 'Failed to submit payment proof.');
-    } finally {
-      setSubmittingPhotoFee(false);
     }
   };
 
@@ -1411,26 +1362,13 @@ export default function ProposalsScreen({ navigation }) {
                         <View style={styles.mutualActionsRow}>
                           {/* A. Candidate Photo Action */}
                           {item.candidate_photo_shared ? (
-                            item.can_view_candidate_photo || (item.photo_moderation_status === 'approved' && item.photo_paid) ? (
+                            item.can_view_candidate_photo || item.photo_moderation_status === 'approved' ? (
                               <TouchableOpacity
                                 style={styles.photoViewBtn}
                                 onPress={() => handleOpenPhotoViewer(item)}
                               >
                                 <Ionicons name="eye" size={14} color={Colors.white} />
-                                <Text style={styles.photoViewBtnText}>Hold to View Photo / تصویر دیکھیں</Text>
-                              </TouchableOpacity>
-                            ) : item.photo_payment_pending ? (
-                              <View style={styles.photoPendingBadge}>
-                                <Ionicons name="time-outline" size={14} color={Colors.gold[400]} />
-                                <Text style={styles.photoPendingBadgeText}>Photo Fee Under Review</Text>
-                              </View>
-                            ) : item.photo_moderation_status === 'approved' ? (
-                              <TouchableOpacity
-                                style={styles.photoPayBtn}
-                                onPress={() => handleOpenPhotoFeeModal(item)}
-                              >
-                                <Ionicons name="card-outline" size={14} color={Colors.white} />
-                                <Text style={styles.photoPayBtnText}>Unlock Photo (Rs. 300)</Text>
+                                <Text style={styles.photoViewBtnText}>View Photo / تصویر دیکھیں</Text>
                               </TouchableOpacity>
                             ) : (
                               <View style={styles.photoPendingBadge}>
@@ -2423,7 +2361,7 @@ export default function ProposalsScreen({ navigation }) {
         </SafeAreaView>
       </Modal>
 
-      {/* 6. Photo Upload & Fee Modal */}
+      {/* 6. Photo Upload Modal */}
       <Modal
         visible={photoModalOpen}
         animationType="slide"
@@ -2440,12 +2378,8 @@ export default function ProposalsScreen({ navigation }) {
               <Ionicons name="close" size={24} color={Colors.white} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
-              <Text style={styles.modalTitle}>
-                {photoModalMode === 'upload' ? 'Upload Proposal Photo' : 'Unlock Candidate Photo'}
-              </Text>
-              <Text style={styles.modalUrduTitle}>
-                {photoModalMode === 'upload' ? 'تصویر برائے ایڈمن ریویو' : 'تصویر دیکھنے کی فیس (Rs. 300)'}
-              </Text>
+              <Text style={styles.modalTitle}>Upload Proposal Photo</Text>
+              <Text style={styles.modalUrduTitle}>تصویر برائے ایڈمن ریویو</Text>
             </View>
           </View>
 
@@ -2454,14 +2388,13 @@ export default function ProposalsScreen({ navigation }) {
             style={{ flex: 1 }}
           >
             <ScrollView contentContainerStyle={[styles.modalScroll, { paddingBottom: modalBottomPadding }]} keyboardShouldPersistTaps="handled">
-            {photoModalMode === 'upload' ? (
               <View style={{ gap: 14 }}>
                 <View style={styles.securityWarningCard}>
                   <Ionicons name="shield-checkmark" size={18} color={Colors.cyan[400]} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.securityWarningTitle}>100% Privacy & Admin Moderation</Text>
                     <Text style={styles.securityWarningText}>
-                      تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ کھلتی ہیں۔
+                      تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ بالکل مفت کھلتی ہیں۔
                     </Text>
                   </View>
                 </View>
@@ -2487,119 +2420,11 @@ export default function ProposalsScreen({ navigation }) {
                 <Button
                   title="Upload for Admin Review / جمع کروائیں"
                   variant="primary"
-                  isLoading={uploadingPhoto}
+                  loading={uploadingPhoto}
                   onPress={handleSubmitUploadPhoto}
                   style={{ marginTop: 10, backgroundColor: Colors.magenta[600] }}
                 />
               </View>
-            ) : (
-              <View style={{ gap: 12 }}>
-                <View style={styles.securityWarningCard}>
-                  <Ionicons name="lock-closed" size={18} color={Colors.gold[400]} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.securityWarningTitle, { color: Colors.gold[400] }]}>Photo Viewing Fee (Rs. 300 PKR)</Text>
-                    <Text style={styles.securityWarningText}>
-                      امیدوار کی تصویر ایڈمن سے منظور شدہ ہے۔ واٹر مارک کے ساتھ محفوظ تصویر دیکھنے کے لیے Rs. 300 فیس کی رسید جمع کروائیں۔
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.bankDetailsCard}>
-                  <View style={styles.bankDetailRow}>
-                    <Text style={styles.bankDetailLabel}>Exact Fee / فیس:</Text>
-                    <Text style={[styles.bankDetailVal, { color: Colors.gold[400], fontSize: 14 }]}>Rs. 300 PKR</Text>
-                  </View>
-                  <View style={styles.bankDetailRow}>
-                    <Text style={styles.bankDetailLabel}>Account Title / نام:</Text>
-                    <Text style={styles.bankDetailVal}>RAABTA NOW</Text>
-                  </View>
-                  <View style={styles.bankDetailRow}>
-                    <Text style={styles.bankDetailLabel}>Bank Name / بینک:</Text>
-                    <Text style={styles.bankDetailVal}>Askari Bank Limited</Text>
-                  </View>
-                  <View style={styles.bankDetailRow}>
-                    <View style={{ flex: 1, marginRight: 8 }}>
-                      <Text style={styles.bankDetailLabel}>Account Number / اکاؤنٹ نمبر:</Text>
-                      <Text style={[styles.bankDetailVal, { fontSize: 13, color: Colors.gold[400], marginTop: 2 }]} selectable>
-                        04910200000674
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      style={[styles.copyBtn, copiedTill && styles.copyBtnCopied]}
-                      onPress={() => handleCopyText('04910200000674', 'till')}
-                    >
-                      <Ionicons name={copiedTill ? 'checkmark' : 'copy-outline'} size={12} color={copiedTill ? Colors.emerald[400] : Colors.slate[300]} />
-                      <Text style={[styles.copyBtnText, copiedTill && { color: Colors.emerald[400] }]}>
-                        {copiedTill ? 'Copied' : 'Copy'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={styles.bankDetailRow}>
-                    <View style={{ flex: 1, marginRight: 8 }}>
-                      <Text style={styles.bankDetailLabel}>IBAN (Any Bank / Raast):</Text>
-                      <Text style={[styles.bankDetailVal, { fontSize: 11, color: Colors.cyan[300], marginTop: 2 }]} selectable>
-                        PK05ASCM0004910200000674
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      style={[styles.copyBtn, copiedIban && styles.copyBtnCopied]}
-                      onPress={() => handleCopyText('PK05ASCM0004910200000674', 'iban')}
-                    >
-                      <Ionicons name={copiedIban ? 'checkmark' : 'copy-outline'} size={12} color={copiedIban ? Colors.emerald[400] : Colors.slate[300]} />
-                      <Text style={[styles.copyBtnText, copiedIban && { color: Colors.emerald[400] }]}>
-                        {copiedIban ? 'Copied' : 'Copy'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                <Text style={styles.fieldLabel}>Transaction Reference / TID Number:</Text>
-                <TextInput
-                  style={[styles.textArea, { minHeight: 44 }]}
-                  value={photoTid}
-                  onChangeText={setPhotoTid}
-                  placeholder="e.g. 10987654321"
-                  placeholderTextColor={Colors.slate[500]}
-                />
-
-                <Text style={[styles.fieldLabel, { marginTop: 4 }]}>Payment Screenshot / رسید کی تصویر:</Text>
-                {photoReceiptAsset ? (
-                  <View style={styles.receiptPreviewBox}>
-                    <Image source={{ uri: photoReceiptAsset.uri }} style={styles.receiptPreviewImg} />
-                    <TouchableOpacity
-                      style={{ position: 'absolute', top: 6, right: 6, backgroundColor: 'rgba(0,0,0,0.6)', padding: 4, borderRadius: 12 }}
-                      onPress={() => setPhotoReceiptAsset(null)}
-                    >
-                      <Ionicons name="close" size={16} color={Colors.white} />
-                    </TouchableOpacity>
-                  </View>
-                ) : (
-                  <TouchableOpacity
-                    style={styles.receiptSelectBtn}
-                    onPress={async () => {
-                      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-                      if (status === 'granted') {
-                        const result = await ImagePicker.launchImageLibraryAsync({ quality: 0.8, allowsEditing: true });
-                        if (!result.canceled && result.assets && result.assets.length > 0) {
-                          setPhotoReceiptAsset(result.assets[0]);
-                        }
-                      }
-                    }}
-                  >
-                    <Ionicons name="camera-outline" size={20} color={Colors.magenta[400]} />
-                    <Text style={styles.receiptSelectText}>Upload Screenshot / رسید منتخب کریں</Text>
-                  </TouchableOpacity>
-                )}
-
-                <Button
-                  title="Submit Rs. 300 Payment Proof / جمع کریں"
-                  variant="primary"
-                  isLoading={submittingPhotoFee}
-                  onPress={handleSubmitPhotoFee}
-                  style={{ marginTop: 10, backgroundColor: Colors.emerald[600] }}
-                />
-              </View>
-            )}
 
             <Button
               title="Cancel / بند کریں"

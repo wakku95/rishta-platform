@@ -53,8 +53,8 @@ export default function HomePage() {
       a: 'Privacy is our founding pillar. No public profile photos are ever shown, preventing photo misuse or scraping. Phone numbers, home addresses, and email addresses remain strictly confidential. Other users only see relevant compatibility details such as age, religion, sect, education, profession, city, and personal values.',
     },
     {
-      q: 'How does private photo viewing work and what is the fee?',
-      a: 'Photographs are completely hidden from the public to protect family privacy and modesty. When both candidates mutually agree to exchange photos, the viewing party pays a nominal fee of Rs. 300 PKR only after admin quality review and approval. All approved photos are protected by an irreversible dynamic watermark with the viewer\'s identity and hold-to-view screenshot prevention.',
+      q: 'How does private photo viewing work?',
+      a: 'Photographs are completely hidden from the public to protect family privacy and modesty. When both candidates mutually agree to exchange photos, private photo viewing is completely free after admin quality review and approval. All approved photos are protected by an irreversible dynamic watermark with the viewer\'s identity and hold-to-view screenshot prevention.',
     },
     {
       q: 'When and how are contact details shared between families?',
