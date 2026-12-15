@@ -13,7 +13,11 @@ import LiveSelfieCamera from '../verification/LiveSelfieCamera';
 import useAuth from '../../hooks/useAuth';
 
 export default function VerificationSection() {
-  const { refreshUser } = useAuth();
+  const { user, refreshUser, freeCnicCreditMode, freeCnicCreditAmount } = useAuth();
+  const isEligibleForCnicCredit =
+    (freeCnicCreditMode === 'all' || (freeCnicCreditMode === 'female_only' && user?.gender === 'female')) &&
+    freeCnicCreditAmount > 0 &&
+    !user?.has_cnic_record;
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -207,6 +211,12 @@ export default function VerificationSection() {
             <p className="text-xs text-slate-300 leading-relaxed font-normal">
               Confirm your identity with a secure CNIC submission. Documents are private and never shared publicly.
             </p>
+
+            {isEligibleForCnicCredit && identity?.status !== 'approved' && (
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 font-medium">
+                🎁 Verify your CNIC &amp; live selfie to earn <strong>{freeCnicCreditAmount} Free Contact Unlock Credit</strong> upon approval.
+              </div>
+            )}
 
             {identity?.status === 'rejected' && identity?.rejection_reason && (
               <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300">

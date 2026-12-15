@@ -169,6 +169,16 @@ export const AuthProvider = ({ children }) => {
     return await authApi.resendEmailVerification();
   };
 
+  const deleteAccount = async (password) => {
+    const res = await authApi.deleteAccount(password);
+    await SecureStore.deleteItemAsync(Config.STORAGE_KEYS.AUTH_TOKEN);
+    await SecureStore.deleteItemAsync(Config.STORAGE_KEYS.USER_DATA);
+    queryClient.clear();
+    setToken(null);
+    setUser(null);
+    return res;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -181,9 +191,13 @@ export const AuthProvider = ({ children }) => {
         emailVerified: !!user?.email_verified,
         profileStatus: user?.profile_status,
         isIdentityVerified: !!user?.is_identity_verified,
+        unlockCredits: user?.unlock_credits ?? 0,
+        freeCnicCreditMode: user?.free_cnic_credit_mode ?? 'female_only',
+        freeCnicCreditAmount: user?.free_cnic_credit_amount ?? 1,
         login,
         register,
         logout,
+        deleteAccount,
         refreshUser,
         resendVerification,
       }}

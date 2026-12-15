@@ -9,6 +9,7 @@ use App\Http\Requests\Unlock\VerifyOtpRequest;
 use App\Models\ContactUnlock;
 use App\Models\RishtaRequest;
 use App\Notifications\ContactDetailsUnlockedNotification;
+use App\Services\Credits\CreditAndCnicService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 class ContactUnlockController extends Controller
@@ -72,7 +75,7 @@ class ContactUnlockController extends Controller
         }
 
         $unlock = $rishtaRequest->contactUnlock;
-        $isPaid = (bool) $unlock?->payment?->isPaid();
+        $isPaid = (bool) $unlock?->isPaidOrCredited();
 
         $cooldownSeconds = (int) config('rishta.otp.resend_cooldown_seconds', 60);
         $sentAt = $unlock?->{"{$role}_otp_sent_at"};
@@ -121,6 +124,8 @@ class ContactUnlockController extends Controller
             'request_code' => $rishtaRequest->request_code,
             'status' => $rishtaRequest->status,
             'is_paid' => $isPaid,
+            'unlocked_via_credit' => (bool) ($unlock?->unlocked_via_credit ?? false),
+            'my_credits' => (int) ($user->unlock_credits ?? 0),
             'my_role' => $role,
             'my_verified' => $myVerified,
             'other_verified' => $otherVerified,
@@ -131,6 +136,57 @@ class ContactUnlockController extends Controller
             'pending_payment' => $pendingPayment,
             'rejected_payment' => $rejectedPayment,
         ], 'Unlock status retrieved successfully.');
+    }
+
+    /**
+     * Spend 1 unlock credit (sender only) to unlock Stage 2 SMS OTP without paying Rs. 2,500.
+     */
+    public function useCredit(Request $request, string $request_code, CreditAndCnicService $creditService): JsonResponse
+    {
+        $user = $request->user();
+
+        $rishtaRequest = RishtaRequest::query()
+            ->where('request_code', $request_code)
+            ->with(['contactUnlock.payment'])
+            ->first();
+
+        if (!$rishtaRequest) {
+            return $this->errorResponse(
+                'The requested Rishta connection was not found.',
+                [],
+                Response::HTTP_NOT_FOUND,
+                'REQUEST_NOT_FOUND'
+            );
+        }
+
+        if ($user->id !== $rishtaRequest->sender_id) {
+            return $this->errorResponse(
+                'Only the original proposal sender can use an unlock credit.',
+                [],
+                Response::HTTP_FORBIDDEN,
+                'UNAUTHORIZED_CREDIT_UNLOCK'
+            );
+        }
+
+        try {
+            $unlock = $creditService->unlockContactWithCredit($user, $rishtaRequest);
+        } catch (RuntimeException $e) {
+            $raw = $e->getMessage();
+            $code = str_contains($raw, 'PAYMENT_ALREADY_COMPLETED')
+                ? 'PAYMENT_ALREADY_COMPLETED'
+                : 'UNAUTHORIZED_CREDIT_UNLOCK';
+            $cleanMessage = preg_replace('/^[A-Z0-9_]+:\s*/', '', $raw) ?? $raw;
+            return $this->errorResponse($cleanMessage, [], Response::HTTP_BAD_REQUEST, $code);
+        } catch (InvalidArgumentException $e) {
+            return $this->errorResponse($e->getMessage(), [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INSUFFICIENT_CREDITS');
+        }
+
+        return $this->successResponse([
+            'request_code' => $rishtaRequest->request_code,
+            'is_paid' => true,
+            'unlocked_via_credit' => (bool) $unlock->unlocked_via_credit,
+            'my_credits' => (int) $user->fresh()->unlock_credits,
+        ], '1 unlock credit applied! Please complete SMS OTP verification to reveal contact details.');
     }
 
     /**
@@ -167,7 +223,7 @@ class ContactUnlockController extends Controller
 
         // 1. Payment Prerequisite Check
         $unlock = $rishtaRequest->contactUnlock;
-        if (!$unlock || !$unlock->payment?->isPaid()) {
+        if (!$unlock || !$unlock->isPaidOrCredited()) {
             return $this->errorResponse(
                 'The contact unlock fee must be paid before mobile verification can proceed.',
                 [],
@@ -263,7 +319,7 @@ class ContactUnlockController extends Controller
         }
 
         $unlock = $rishtaRequest->contactUnlock;
-        if (!$unlock || !$unlock->payment?->isPaid()) {
+        if (!$unlock || !$unlock->isPaidOrCredited()) {
             return $this->errorResponse(
                 'Payment required before verification.',
                 [],

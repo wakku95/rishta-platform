@@ -35,7 +35,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export default function ProposalsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { isIdentityVerified, user, token } = useAuth();
+  const { isIdentityVerified, user, token, refreshUser } = useAuth();
   const viewerProfileCode = user?.profile?.profile_code || user?.profile_code || user?.code || 'MEMBER';
   const viewerPhone = user?.phone || user?.profile?.phone || 'CONFIDENTIAL';
   const queryClient = useQueryClient();
@@ -80,6 +80,8 @@ export default function ProposalsScreen({ navigation }) {
   const [otpStep, setOtpStep] = useState('input_phone');
   const [sendingOtp, setSendingOtp] = useState(false);
   const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [usingCredit, setUsingCredit] = useState(false);
+  const [showPaymentWhenCredited, setShowPaymentWhenCredited] = useState(false);
 
   // Private Photo States
   const [photoTarget, setPhotoTarget] = useState(null);
@@ -573,6 +575,7 @@ export default function ProposalsScreen({ navigation }) {
     setReceiptAsset(null);
     setOtpStep('input_phone');
     setUnlockOtp('');
+    setShowPaymentWhenCredited(false);
     await loadUnlockData(proposal);
   };
 
@@ -705,6 +708,26 @@ export default function ProposalsScreen({ navigation }) {
       Alert.alert('Error', err.response?.data?.message || 'Failed to submit payment proof.');
     } finally {
       setSubmittingProof(false);
+    }
+  };
+
+  const handleUseUnlockCredit = async () => {
+    if (!contactTarget) return;
+    setUsingCredit(true);
+    try {
+      const res = await requestsApi.useUnlockCredit(contactTarget.request_code || contactTarget.id);
+      if (refreshUser) {
+        await refreshUser();
+      }
+      await loadUnlockData(contactTarget);
+      Alert.alert(
+        'Credit Applied / کریڈٹ استعمال ہو گیا',
+        res?.message || '1 unlock credit applied! Please complete SMS OTP verification to reveal contact details.'
+      );
+    } catch (err) {
+      Alert.alert('Credit Notice', err.response?.data?.message || 'Could not apply unlock credit. Please try again.');
+    } finally {
+      setUsingCredit(false);
     }
   };
 
@@ -2042,9 +2065,51 @@ export default function ProposalsScreen({ navigation }) {
                   style={{ marginTop: 14, width: '100%' }}
                 />
               </View>
+            ) : (unlockStatus?.my_credits ?? user?.unlock_credits ?? 0) > 0 && !showPaymentWhenCredited ? (
+              /* SENDER CREDIT UNLOCK CARD */
+              <View style={styles.creditUnlockCard}>
+                <View style={styles.creditUnlockHeader}>
+                  <View style={styles.creditUnlockIconCircle}>
+                    <Ionicons name="ticket-outline" size={22} color={Colors.emerald[400]} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.creditUnlockTitle}>Unlock With Your Credit</Text>
+                    <Text style={styles.creditUnlockBadge}>
+                      {unlockStatus?.my_credits ?? user?.unlock_credits ?? 0}{' '}
+                      {(unlockStatus?.my_credits ?? user?.unlock_credits ?? 0) === 1 ? 'Credit' : 'Credits'} Available
+                    </Text>
+                  </View>
+                </View>
+                <Text style={styles.creditUnlockDesc}>
+                  Use 1 unlock credit to start SMS OTP verification for this accepted proposal without paying Rs. 2,500.
+                </Text>
+                <Button
+                  title="Unlock Contact Using 1 Credit"
+                  variant="primary"
+                  loading={usingCredit}
+                  onPress={handleUseUnlockCredit}
+                  style={{ marginTop: 12, backgroundColor: Colors.emerald[600] }}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPaymentWhenCredited(true)}
+                  style={{ marginTop: 10, alignSelf: 'center' }}
+                >
+                  <Text style={styles.creditAltPayLink}>Or pay Rs. 2,500 instead</Text>
+                </TouchableOpacity>
+              </View>
             ) : (
               /* SENDER PAYMENT SUBMISSION FORM */
               <View style={{ gap: 12 }}>
+                {(unlockStatus?.my_credits ?? user?.unlock_credits ?? 0) > 0 && (
+                  <TouchableOpacity
+                    onPress={() => setShowPaymentWhenCredited(false)}
+                    style={{ alignSelf: 'flex-start' }}
+                  >
+                    <Text style={styles.creditBackLink}>
+                      ← Back to Unlock With 1 Credit ({unlockStatus?.my_credits ?? user?.unlock_credits ?? 0} available)
+                    </Text>
+                  </TouchableOpacity>
+                )}
                 {unlockStatus?.rejected_payment && (
                   <View style={[styles.revisionNoticeBox, { marginTop: 0 }]}>
                     <Ionicons name="alert-circle" size={16} color={Colors.rose[400]} />
@@ -3857,5 +3922,56 @@ const styles = StyleSheet.create({
     color: '#fbbf24',
     flex: 1,
     lineHeight: 15,
+  },
+  creditUnlockCard: {
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    borderRadius: 14,
+    padding: 16,
+  },
+  creditUnlockHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 8,
+  },
+  creditUnlockIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(16, 185, 129, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  creditUnlockTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: Colors.white,
+  },
+  creditUnlockBadge: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.emerald[300],
+    marginTop: 2,
+  },
+  creditUnlockDesc: {
+    fontSize: 12,
+    color: Colors.slate[200],
+    lineHeight: 18,
+  },
+  creditAltPayLink: {
+    fontSize: 11.5,
+    color: Colors.slate[400],
+    textDecorationLine: 'underline',
+    fontWeight: '600',
+  },
+  creditBackLink: {
+    fontSize: 12,
+    color: Colors.emerald[400],
+    fontWeight: '700',
+    textDecorationLine: 'underline',
   },
 });

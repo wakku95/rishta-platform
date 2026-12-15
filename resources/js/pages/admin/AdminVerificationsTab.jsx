@@ -61,6 +61,11 @@ export default function AdminVerificationsTab() {
   const [dobInput, setDobInput] = useState('');
   const [dobSaving, setDobSaving] = useState(false);
 
+  // CNIC entry & duplicate override state during verification approval
+  const [cnicInput, setCnicInput] = useState('');
+  const [allowRelinkDeleted, setAllowRelinkDeleted] = useState(false);
+  const [approveError, setApproveError] = useState('');
+
   const calculateAge = (dobString) => {
     if (!dobString) return null;
     const dob = new Date(dobString);
@@ -94,6 +99,9 @@ export default function AdminVerificationsTab() {
     setRejectReason('');
     setEditingDobId(null);
     setDobInput('');
+    setCnicInput('');
+    setAllowRelinkDeleted(false);
+    setApproveError('');
   };
 
   const handleSaveVerificationDob = async () => {
@@ -299,20 +307,28 @@ export default function AdminVerificationsTab() {
     if (!window.confirm('Approve this verification submission?')) return;
     setActionLoadingId(id);
     setMessage(null);
+    setApproveError('');
+    const payload = {};
+    if (cnicInput.trim()) {
+      payload.cnic_number = cnicInput.trim();
+      payload.allow_relink_deleted = allowRelinkDeleted;
+    }
     try {
       if (modalType === 'magic_link') {
-        const res = await adminApi.approveVerificationLink(id);
+        const res = await adminApi.approveVerificationLink(id, payload);
         setMessage({ type: 'success', text: res.message || 'Candidate verification approved successfully.' });
         closeReviewModal();
         fetchMagicLinks(magicPagination.current_page);
       } else {
-        const res = await adminApi.approveVerification(id);
+        const res = await adminApi.approveVerification(id, payload);
         setMessage({ type: 'success', text: res.message });
         closeReviewModal();
         fetchVerifications(pagination.current_page);
       }
     } catch (err) {
-      setMessage({ type: 'error', text: err.response?.data?.message || 'Approval failed.' });
+      const errMsg = err.response?.data?.message || 'Approval failed.';
+      setApproveError(errMsg);
+      setMessage({ type: 'error', text: errMsg });
     } finally {
       setActionLoadingId(null);
     }
@@ -1214,6 +1230,47 @@ export default function AdminVerificationsTab() {
             {selectedItem.rejection_reason && (
               <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300">
                 <strong>Current Rejection Reason:</strong> {selectedItem.rejection_reason}
+              </div>
+            )}
+
+            {/* CNIC Number Recording (saves to cnic_records, checks duplicates, grants eligible bonus) */}
+            {((modalType === 'registered' && selectedItem.type === 'identity') ||
+              (modalType === 'magic_link' && ['candidate', 'profile'].includes(selectedItem.candidate_type) && selectedItem.document_type !== 'degree')) && (
+              <div className="p-3.5 rounded-xl bg-navy-850 border border-slate-700/80 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-white">
+                    CNIC Number (Duplicate Check &amp; Credit Eligibility)
+                  </label>
+                  {selectedItem.user?.cnic_record?.cnic_masked && (
+                    <span className="text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded">
+                      Saved: {selectedItem.user.cnic_record.cnic_masked}
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  value={cnicInput}
+                  onChange={(e) => setCnicInput(e.target.value)}
+                  placeholder="Enter 13-digit CNIC (e.g. 35202-1234567-1)"
+                  className="w-full px-3 py-2 bg-navy-900 border border-slate-700 rounded-lg text-xs text-white font-mono placeholder:text-slate-500 focus:outline-none focus:border-magenta-500"
+                />
+                <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allowRelinkDeleted}
+                    onChange={(e) => setAllowRelinkDeleted(e.target.checked)}
+                    className="rounded border-slate-600 bg-navy-900 text-magenta-500"
+                  />
+                  <span>Allow re-linking if CNIC belonged to a deleted account (0 free credits granted)</span>
+                </label>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  Entering the CNIC blocks duplicate profiles and automatically grants a free unlock credit if eligible under current Admin Credit Settings.
+                </p>
+                {approveError && (
+                  <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300 font-medium">
+                    {approveError}
+                  </div>
+                )}
               </div>
             )}
 

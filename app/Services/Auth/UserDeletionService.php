@@ -3,6 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Models\CandidateVerificationRequest;
+use App\Models\CnicRecord;
 use App\Models\Payment;
 use App\Models\ProfileVerification;
 use App\Models\RishtaRequest;
@@ -84,6 +85,11 @@ class UserDeletionService
         }
 
         DB::transaction(function () use ($user, $candidateVerificationIds) {
+            // Preserve CNIC record (user_id becomes null via nullOnDelete) to prevent duplicate profiles & repeat bonuses
+            CnicRecord::where('user_id', $user->id)->update([
+                'last_user_deleted_at' => now(),
+            ]);
+
             if (!empty($candidateVerificationIds)) {
                 CandidateVerificationRequest::whereIn('id', $candidateVerificationIds)->delete();
             }

@@ -19,7 +19,10 @@ class AdminUserController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = User::query()->with('profile:id,user_id,profile_code,gender,city,profile_status');
+        $query = User::query()->with([
+            'profile:id,user_id,profile_code,gender,city,profile_status',
+            'cnicRecord:id,user_id,cnic_masked,free_credit_granted_at',
+        ]);
 
         // Search name, email, or phone
         if ($search = $request->input('search')) {
@@ -57,6 +60,8 @@ class AdminUserController extends Controller
     {
         $user = User::with([
             'profile',
+            'cnicRecord',
+            'creditTransactions' => fn ($q) => $q->latest()->limit(15),
             'sentRequests.receiver:id,name,email',
             'receivedRequests.sender:id,name,email',
             'payments',
@@ -66,7 +71,12 @@ class AdminUserController extends Controller
             return $this->errorResponse('User not found.', [], Response::HTTP_NOT_FOUND, 'USER_NOT_FOUND');
         }
 
-        return $this->successResponse($user, 'User details retrieved.');
+        $payload = $user->toArray();
+        if ($user->cnicRecord) {
+            $payload['cnic_record']['cnic_formatted'] = $user->cnicRecord->decryptFormatted();
+        }
+
+        return $this->successResponse($payload, 'User details retrieved.');
     }
 
     /**

@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\AssistedListing;
 use App\Models\CandidateVerificationRequest;
 use App\Models\Profile;
+use App\Services\Credits\CreditAndCnicService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 class CandidateVerificationLinkController extends Controller
@@ -171,20 +174,54 @@ class CandidateVerificationLinkController extends Controller
     }
 
     /**
-     * Admin: Approve verification.
+     * Admin: Approve verification (optionally saving CNIC number and granting eligible free credit).
      */
-    public function approve(Request $request, int $id): JsonResponse
+    public function approve(Request $request, int $id, CreditAndCnicService $creditService): JsonResponse
     {
         $record = CandidateVerificationRequest::find($id);
         if (!$record) {
             return $this->errorResponse('Verification record not found.', [], Response::HTTP_NOT_FOUND);
         }
 
+        $validated = $request->validate([
+            'notes' => ['nullable', 'string', 'max:500'],
+            'cnic_number' => ['nullable', 'string', 'max:30'],
+            'allow_relink_deleted' => ['nullable', 'boolean'],
+        ]);
+
+        $rawCnic = trim((string) ($validated['cnic_number'] ?? ''));
+        $cnicResult = null;
+
+        if ($rawCnic !== '' && in_array($record->candidate_type, ['candidate', 'profile'], true) && $record->document_type !== 'degree') {
+            $profile = Profile::with('user.profile')->find($record->candidate_id);
+            if ($profile && $profile->user) {
+                try {
+                    $cnicResult = $creditService->saveOrLinkCnic(
+                        $profile->user,
+                        $rawCnic,
+                        $request->user(),
+                        (bool) ($validated['allow_relink_deleted'] ?? false),
+                        'Saved during candidate link verification approval',
+                        true
+                    );
+                } catch (InvalidArgumentException $e) {
+                    return $this->errorResponse($e->getMessage(), [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INVALID_CNIC');
+                } catch (RuntimeException $e) {
+                    $raw = $e->getMessage();
+                    $code = str_contains($raw, 'DUPLICATE_CNIC_DELETED_USER')
+                        ? 'DUPLICATE_CNIC_DELETED_USER'
+                        : 'DUPLICATE_CNIC_ACTIVE_USER';
+                    $cleanMessage = preg_replace('/^[A-Z0-9_]+:\s*/', '', $raw) ?? $raw;
+                    return $this->errorResponse($cleanMessage, [], Response::HTTP_UNPROCESSABLE_ENTITY, $code);
+                }
+            }
+        }
+
         $record->update([
             'status' => 'approved',
             'reviewed_at' => now(),
             'reviewed_by_user_id' => $request->user()?->id,
-            'notes' => $request->input('notes'),
+            'notes' => $validated['notes'] ?? null,
         ]);
 
         if ($record->candidate_type === 'assisted') {
@@ -196,8 +233,8 @@ class CandidateVerificationLinkController extends Controller
                     $listing->update(['education_verified_at' => now()]);
                 }
             }
-        } elseif ($record->candidate_type === 'candidate') {
-            $profile = \App\Models\Profile::find($record->candidate_id);
+        } elseif (in_array($record->candidate_type, ['candidate', 'profile'], true)) {
+            $profile = Profile::find($record->candidate_id);
             if ($profile && $profile->user_id) {
                 $verifType = ($record->document_type === 'degree')
                     ? \App\Models\ProfileVerification::TYPE_EDUCATION
@@ -214,14 +251,18 @@ class CandidateVerificationLinkController extends Controller
                         'reviewed_by' => $request->user()?->id,
                         'document_front_path' => $record->document_front_path,
                         'document_back_path' => $record->document_back_path,
-                        'live_photo_path' => $record->live_photo_path,
+                        'live_selfie_path' => $record->live_selfie_path,
                         'rejection_reason' => null,
                     ]
                 );
             }
         }
 
-        return $this->successResponse($record, 'Candidate verification approved successfully.');
+        $bonusNote = ($cnicResult && $cnicResult['bonus_granted'])
+            ? " CNIC saved & +{$cnicResult['bonus_amount']} free credit granted."
+            : ($cnicResult ? ' CNIC saved.' : '');
+
+        return $this->successResponse($record, 'Candidate verification approved successfully.' . $bonusNote);
     }
 
     /**

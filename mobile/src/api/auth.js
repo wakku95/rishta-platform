@@ -33,4 +33,11 @@ export const authApi = {
     const res = await apiClient.post('/auth/email/verification-notification');
     return res.data;
   },
+
+  deleteAccount: async (password) => {
+    const res = await apiClient.delete('/auth/account', {
+      data: { password },
+    });
+    return res.data;
+  },
 };

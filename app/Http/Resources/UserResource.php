@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,6 +23,8 @@ class UserResource extends JsonResource
                           !empty($preferences->min_age) && 
                           !empty($preferences->max_age);
 
+        $creditConfig = SystemSetting::getFreeCnicCreditConfig();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -31,6 +34,11 @@ class UserResource extends JsonResource
             'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'role' => $this->role ?? 'user',
             'status' => $this->status ?? 'active',
+            'unlock_credits' => (int) ($this->unlock_credits ?? 0),
+            'has_cnic_record' => (bool) $this->cnicRecord()->exists(),
+            'free_cnic_credit_mode' => $creditConfig['mode'],
+            'free_cnic_credit_amount' => $creditConfig['amount'],
+            'gender' => $profile?->gender,
             'has_profile' => $hasProfile,
             'has_preferences' => $hasPreferences,
             'profile_status' => $hasProfile ? $profile->profile_status : null,

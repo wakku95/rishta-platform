@@ -12,6 +12,7 @@ use App\Http\Resources\ProfileResource;
 use App\Http\Resources\PublicProfileResource;
 use App\Models\Profile;
 use App\Models\ProfilePreference;
+use App\Services\Credits\CreditAndCnicService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -149,6 +150,10 @@ class ProfileController extends Controller
 
         $profile->load('preferences');
         $profile->maybeAutoActivate();
+
+        if ($isNew && $profile->gender === 'female' && $user->isIdentityVerified()) {
+            app(CreditAndCnicService::class)->grantEligibleBonusIfApplicable($user->fresh('profile'));
+        }
 
         return $this->successResponse(
             new ProfileResource($profile),

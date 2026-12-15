@@ -70,7 +70,7 @@ class PaymentController extends Controller
             })
             ->exists();
 
-        if ($alreadyPaid || $rishtaRequest->contactUnlock?->unlocked_at) {
+        if ($alreadyPaid || $rishtaRequest->contactUnlock?->isPaidOrCredited() || $rishtaRequest->contactUnlock?->unlocked_at) {
             return $this->errorResponse(
                 'Contact unlock fee has already been paid for this connection.',
                 [],
@@ -466,7 +466,7 @@ class PaymentController extends Controller
             })
             ->exists();
 
-        if ($alreadyPaid || $rishtaRequest->contactUnlock?->unlocked_at) {
+        if ($alreadyPaid || $rishtaRequest->contactUnlock?->isPaidOrCredited() || $rishtaRequest->contactUnlock?->unlocked_at) {
             return $this->errorResponse(
                 'Contact unlock fee has already been paid for this connection.',
                 [],

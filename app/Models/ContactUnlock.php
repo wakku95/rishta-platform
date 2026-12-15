@@ -13,6 +13,8 @@ class ContactUnlock extends Model
     protected $fillable = [
         'rishta_request_id',
         'payment_id',
+        'unlocked_via_credit',
+        'credit_transaction_id',
         'sender_phone',
         'sender_otp_hash',
         'sender_otp_expires_at',
@@ -31,6 +33,7 @@ class ContactUnlock extends Model
     protected function casts(): array
     {
         return [
+            'unlocked_via_credit' => 'boolean',
             'sender_otp_expires_at' => 'datetime',
             'sender_otp_sent_at' => 'datetime',
             'sender_verified_at' => 'datetime',
@@ -59,6 +62,16 @@ class ContactUnlock extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
+    }
+
+    public function creditTransaction(): BelongsTo
+    {
+        return $this->belongsTo(CreditTransaction::class);
+    }
+
+    public function isPaidOrCredited(): bool
+    {
+        return (bool) ($this->unlocked_via_credit || $this->payment?->isPaid());
     }
 
     public function isUnlocked(): bool

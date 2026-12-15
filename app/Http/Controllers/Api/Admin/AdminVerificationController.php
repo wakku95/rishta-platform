@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProfileVerification;
+use App\Services\Credits\CreditAndCnicService;
 use App\Services\Verification\VerificationService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminVerificationController extends Controller
 {
@@ -30,8 +32,9 @@ class AdminVerificationController extends Controller
     {
         $query = ProfileVerification::query()
             ->with([
-                'user:id,name,email,status',
+                'user:id,name,email,status,unlock_credits',
                 'user.profile:id,user_id,profile_code,gender,city,date_of_birth,education',
+                'user.cnicRecord:id,user_id,cnic_masked,free_credit_granted_at',
                 'reviewer:id,name,email',
             ]);
 
@@ -68,6 +71,7 @@ class AdminVerificationController extends Controller
         $verification = ProfileVerification::with([
             'user',
             'user.profile',
+            'user.cnicRecord',
             'reviewer:id,name,email',
         ])->find($id);
 
@@ -118,23 +122,60 @@ class AdminVerificationController extends Controller
     }
 
     /**
-     * Approve verification request.
+     * Approve verification request (optionally saving CNIC number and granting eligible free credit).
      */
-    public function approve(Request $request, int $id): JsonResponse
+    public function approve(Request $request, int $id, CreditAndCnicService $creditService): JsonResponse
     {
-        $verification = ProfileVerification::find($id);
+        $verification = ProfileVerification::with('user.profile')->find($id);
 
         if (!$verification) {
             return $this->errorResponse('Verification request not found.', [], Response::HTTP_NOT_FOUND, 'VERIFICATION_NOT_FOUND');
         }
 
+        $validated = $request->validate([
+            'cnic_number' => ['nullable', 'string', 'max:30'],
+            'allow_relink_deleted' => ['nullable', 'boolean'],
+        ]);
+
+        $cnicResult = null;
+        $rawCnic = trim((string) ($validated['cnic_number'] ?? ''));
+
+        if ($rawCnic !== '' && $verification->type === ProfileVerification::TYPE_IDENTITY && $verification->user) {
+            try {
+                $cnicResult = $creditService->saveOrLinkCnic(
+                    $verification->user,
+                    $rawCnic,
+                    $request->user(),
+                    (bool) ($validated['allow_relink_deleted'] ?? false),
+                    'Saved during identity verification approval',
+                    true
+                );
+            } catch (InvalidArgumentException $e) {
+                return $this->errorResponse($e->getMessage(), [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INVALID_CNIC');
+            } catch (RuntimeException $e) {
+                $raw = $e->getMessage();
+                $code = str_contains($raw, 'DUPLICATE_CNIC_DELETED_USER')
+                    ? 'DUPLICATE_CNIC_DELETED_USER'
+                    : 'DUPLICATE_CNIC_ACTIVE_USER';
+                $cleanMessage = preg_replace('/^[A-Z0-9_]+:\s*/', '', $raw) ?? $raw;
+                return $this->errorResponse($cleanMessage, [], Response::HTTP_UNPROCESSABLE_ENTITY, $code);
+            }
+        }
+
         $this->service->approve($verification, $request->user());
+
+        $bonusNote = ($cnicResult && $cnicResult['bonus_granted'])
+            ? " CNIC saved & +{$cnicResult['bonus_amount']} free credit granted."
+            : ($cnicResult ? ' CNIC saved.' : '');
 
         return $this->successResponse([
             'id' => $verification->id,
             'status' => $verification->status,
             'reviewed_at' => $verification->reviewed_at?->toIso8601String(),
-        ], 'Verification request approved successfully.');
+            'cnic_masked' => $cnicResult['record']->cnic_masked ?? null,
+            'bonus_granted' => $cnicResult['bonus_granted'] ?? false,
+            'bonus_amount' => $cnicResult['bonus_amount'] ?? 0,
+        ], 'Verification request approved successfully.' . $bonusNote);
     }
 
     /**

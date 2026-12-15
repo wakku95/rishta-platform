@@ -154,6 +154,7 @@ Route::middleware('auth:sanctum')->prefix('requests')->group(function () {
 
     // Phase 5: Mutual OTP verification & Contact details unlock
     Route::get('/{request_code}/unlock/status', [\App\Http\Controllers\Api\Unlock\ContactUnlockController::class, 'status']);
+    Route::post('/{request_code}/unlock/use-credit', [\App\Http\Controllers\Api\Unlock\ContactUnlockController::class, 'useCredit']);
     Route::post('/{request_code}/otp/send', [\App\Http\Controllers\Api\Unlock\ContactUnlockController::class, 'sendOtp']);
     Route::post('/{request_code}/otp/verify', [\App\Http\Controllers\Api\Unlock\ContactUnlockController::class, 'verifyOtp']);
     Route::get('/{request_code}/contact', [\App\Http\Controllers\Api\Unlock\ContactUnlockController::class, 'showContact']);
@@ -210,7 +211,15 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::post('/users/{id}/suspend', [\App\Http\Controllers\Api\Admin\AdminUserController::class, 'suspend']);
     Route::post('/users/{id}/activate', [\App\Http\Controllers\Api\Admin\AdminUserController::class, 'activate']);
     Route::post('/users/{id}/role', [\App\Http\Controllers\Api\Admin\AdminUserController::class, 'updateRole']);
+    Route::post('/users/{id}/cnic', [\App\Http\Controllers\Api\Admin\AdminCreditController::class, 'saveUserCnic']);
+    Route::post('/users/{id}/credits', [\App\Http\Controllers\Api\Admin\AdminCreditController::class, 'adjustUserCredits']);
     Route::delete('/users/{id}', [\App\Http\Controllers\Api\Admin\AdminUserController::class, 'destroy']);
+
+    // Unlock Credits Settings, CNIC Registry & Bulk Grants
+    Route::get('/credits/settings', [\App\Http\Controllers\Api\Admin\AdminCreditController::class, 'settings']);
+    Route::put('/credits/settings', [\App\Http\Controllers\Api\Admin\AdminCreditController::class, 'updateSettings']);
+    Route::post('/credits/bulk-grant', [\App\Http\Controllers\Api\Admin\AdminCreditController::class, 'bulkGrantCredits']);
+    Route::get('/cnic-records', [\App\Http\Controllers\Api\Admin\AdminCreditController::class, 'cnicRecords']);
 
     // Profile Moderation
     Route::get('/profiles', [\App\Http\Controllers\Api\Admin\AdminProfileController::class, 'index']);

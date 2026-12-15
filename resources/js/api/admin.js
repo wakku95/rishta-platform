@@ -49,7 +49,7 @@ export const adminApi = {
   // Verifications
   getVerifications: (params) => api.get('/admin/verifications', { params }).then(r => r.data.data),
   getVerification: (id) => api.get(`/admin/verifications/${id}`).then(r => r.data.data),
-  approveVerification: (id) => api.post(`/admin/verifications/${id}/approve`).then(r => r.data),
+  approveVerification: (id, payload = {}) => api.post(`/admin/verifications/${id}/approve`, payload).then(r => r.data),
   rejectVerification: (id, reason) => api.post(`/admin/verifications/${id}/reject`, { reason }).then(r => r.data),
   deleteVerification: (id) => api.delete(`/admin/verifications/${id}`).then(r => r.data),
   getDocumentUrl: (id, side = 'front') => `/api/admin/verifications/${id}/document/${side}`,
@@ -93,8 +93,16 @@ export const adminApi = {
     headers: { 'Content-Type': 'multipart/form-data' }
   }).then(r => r.data.data),
   getVerificationLinks: (params) => api.get('/admin/verification-links', { params }).then(r => r.data.data),
-  approveVerificationLink: (id, notes) => api.post(`/admin/verification-links/${id}/approve`, { notes }).then(r => r.data),
+  approveVerificationLink: (id, payload = {}) => api.post(`/admin/verification-links/${id}/approve`, typeof payload === 'string' ? { notes: payload } : payload).then(r => r.data),
   rejectVerificationLink: (id, reason) => api.post(`/admin/verification-links/${id}/reject`, { reason }).then(r => r.data),
+
+  // Unlock Credits & CNIC Registry
+  getCreditSettings: () => api.get('/admin/credits/settings').then(r => r.data.data),
+  updateCreditSettings: (data) => api.put('/admin/credits/settings', data).then(r => r.data),
+  bulkGrantCredits: (data) => api.post('/admin/credits/bulk-grant', data).then(r => r.data),
+  getCnicRecords: (params) => api.get('/admin/cnic-records', { params }).then(r => r.data.data),
+  saveUserCnic: (userId, data) => api.post(`/admin/users/${userId}/cnic`, data).then(r => r.data),
+  adjustUserCredits: (userId, data) => api.post(`/admin/users/${userId}/credits`, data).then(r => r.data),
   getVerificationLinkDocBlob: (id, side = 'front') => api.get(`/admin/verification-links/${id}/document/${side}`, {
     responseType: 'blob',
   }),

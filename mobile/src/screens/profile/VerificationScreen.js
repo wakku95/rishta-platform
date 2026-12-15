@@ -24,7 +24,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function VerificationScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { refreshUser, logout } = useAuth();
+  const { user, refreshUser, logout, freeCnicCreditMode, freeCnicCreditAmount } = useAuth();
   const [activeTab, setActiveTab] = useState('identity'); // 'identity' | 'education'
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -301,6 +301,11 @@ export default function VerificationScreen({ navigation }) {
   const isEduApproved = education?.status === 'approved' || data?.summary?.education_verified;
   const isEduPending = education?.status === 'pending';
   const isEduRejected = education?.status === 'rejected';
+  const isEligibleForCnicCredit =
+    (freeCnicCreditMode === 'all' || (freeCnicCreditMode === 'female_only' && user?.gender === 'female')) &&
+    freeCnicCreditAmount > 0 &&
+    !user?.has_cnic_record &&
+    !isIdApproved;
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
@@ -411,6 +416,14 @@ export default function VerificationScreen({ navigation }) {
                   </Text>
                 </View>
               </View>
+              {isEligibleForCnicCredit && (
+                <View style={styles.creditPromoBox}>
+                  <Ionicons name="ticket-outline" size={16} color={Colors.amber[300]} />
+                  <Text style={styles.creditPromoText}>
+                    Verify your CNIC &amp; live selfie to earn {freeCnicCreditAmount} Free Contact Unlock Credit upon approval.
+                  </Text>
+                </View>
+              )}
             </Card>
 
             {/* If not approved and not pending, or rejected, show upload form */}
@@ -929,6 +942,24 @@ const styles = StyleSheet.create({
   privacyCardEnglish: {
     fontSize: 10.5,
     color: Colors.slate[400],
+    lineHeight: 16,
+  },
+  creditPromoBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 12,
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.32)',
+  },
+  creditPromoText: {
+    flex: 1,
+    fontSize: 11.5,
+    color: Colors.amber[200],
+    fontWeight: '600',
     lineHeight: 16,
   },
 });

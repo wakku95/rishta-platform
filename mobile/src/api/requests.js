@@ -124,6 +124,11 @@ export const requestsApi = {
     return res.data;
   },
 
+  useUnlockCredit: async (requestCode) => {
+    const res = await apiClient.post(`/requests/${requestCode}/unlock/use-credit`);
+    return res.data;
+  },
+
   initiatePayment: async (requestCode) => {
     const res = await apiClient.post(`/requests/${requestCode}/payment/initiate`);
     return res.data;

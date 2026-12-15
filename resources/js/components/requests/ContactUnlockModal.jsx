@@ -19,6 +19,7 @@ import {
   Maximize2,
   ZoomIn,
   Download,
+  Ticket,
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
@@ -26,8 +27,10 @@ import Input from '../ui/Input';
 import Alert from '../ui/Alert';
 import Badge from '../ui/Badge';
 import LoadingState from '../ui/LoadingState';
+import useAuth from '../../hooks/useAuth';
 import {
   getUnlockStatus,
+  useUnlockCredit,
   initiatePayment,
   verifyPayment,
   sendUnlockOtp,
@@ -43,13 +46,16 @@ export default function ContactUnlockModal({
   candidateProfile,
   onUnlocked,
 }) {
+  const { refreshUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(null);
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
-  // Payment state
+  // Payment & credit state
   const [paying, setPaying] = useState(false);
+  const [usingCredit, setUsingCredit] = useState(false);
+  const [showPaymentOptionsWhenCredited, setShowPaymentOptionsWhenCredited] = useState(false);
   const [paymentTab, setPaymentTab] = useState('jazzcash'); // 'jazzcash' | 'safepay'
   const [manualTid, setManualTid] = useState('');
   const [receiptFile, setReceiptFile] = useState(null);
@@ -100,6 +106,7 @@ export default function ContactUnlockModal({
       setReceiptFile(null);
       setReceiptPreview(null);
       setPaymentTab('jazzcash');
+      setShowPaymentOptionsWhenCredited(false);
     }
   }, [isOpen, requestCode]);
 
@@ -187,6 +194,27 @@ export default function ContactUnlockModal({
       setError(err.response?.data?.message || 'Payment processing failed. Please try again.');
     } finally {
       setPaying(false);
+    }
+  };
+
+  const handleUseCredit = async () => {
+    setUsingCredit(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await useUnlockCredit(requestCode);
+      setFeedback({
+        type: 'success',
+        message: res.message || '1 unlock credit applied! Please complete SMS OTP verification.',
+      });
+      if (refreshUser) {
+        await refreshUser();
+      }
+      await loadStatus();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not apply unlock credit. Please try again.');
+    } finally {
+      setUsingCredit(false);
     }
   };
 
@@ -563,9 +591,57 @@ export default function ContactUnlockModal({
                           </Button>
                         </div>
                       </div>
+                    ) : (status?.my_credits ?? 0) > 0 && !showPaymentOptionsWhenCredited ? (
+                      <div className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 space-y-3">
+                        <div className="flex items-start gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                            <Ticket className="w-5 h-5" />
+                          </div>
+                          <div className="space-y-1 flex-1">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <h5 className="font-bold text-sm text-white">Unlock With Your Credit</h5>
+                              <Badge variant="success" size="sm" className="font-bold">
+                                {status.my_credits} {status.my_credits === 1 ? 'Credit' : 'Credits'} Available
+                              </Badge>
+                            </div>
+                            <p className="text-xs text-emerald-200/90 leading-relaxed">
+                              Use <strong>1 unlock credit</strong> to unlock SMS OTP verification for this accepted proposal without paying Rs. 2,500.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                          <Button
+                            type="button"
+                            variant="primary"
+                            size="md"
+                            icon={Ticket}
+                            isLoading={usingCredit}
+                            onClick={handleUseCredit}
+                            className="font-bold shadow-md"
+                          >
+                            Unlock Contact Using 1 Credit
+                          </Button>
+                          <button
+                            type="button"
+                            onClick={() => setShowPaymentOptionsWhenCredited(true)}
+                            className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer self-start sm:self-center"
+                          >
+                            Or pay Rs. 2,500 instead
+                          </button>
+                        </div>
+                      </div>
                     ) : (
-                      /* CASE B: PAYMENT SUBMISSION REQUIRED OR RE-SUBMISSION */
+                      /* PAYMENT SUBMISSION REQUIRED OR RE-SUBMISSION */
                       <div className="space-y-4">
+                        {(status?.my_credits ?? 0) > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowPaymentOptionsWhenCredited(false)}
+                            className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline cursor-pointer"
+                          >
+                            ← Back to Unlock With 1 Credit ({status.my_credits} available)
+                          </button>
+                        )}
                         {status?.rejected_payment && (
                           <div className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 flex items-start gap-2.5 text-xs text-rose-200">
                             <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />

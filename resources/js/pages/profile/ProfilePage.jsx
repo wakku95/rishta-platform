@@ -248,6 +248,9 @@ export default function ProfilePage() {
               {profile.profile_code}
             </span>
             {getStatusBadge(profile.profile_status)}
+            <Badge variant={(user?.unlock_credits ?? 0) > 0 ? 'gold' : 'neutral'} size="md" className="font-bold">
+              Unlock Credits: {user?.unlock_credits ?? 0}
+            </Badge>
           </div>
           <h1 className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             {profile.profession} ({profile.age} yrs)

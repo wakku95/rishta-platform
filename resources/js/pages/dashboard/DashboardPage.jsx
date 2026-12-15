@@ -6,7 +6,7 @@ import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Alert from '../../components/ui/Alert';
-import { User, Mail, Phone, Clock, CheckCircle2, AlertTriangle, Sparkles, LogOut, ArrowRight, ShieldCheck, Trash2 } from 'lucide-react';
+import { User, Mail, Phone, Clock, CheckCircle2, AlertTriangle, Sparkles, LogOut, ArrowRight, ShieldCheck, Trash2, Ticket } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
 import VerificationSection from '../../components/profile/VerificationSection';
 
@@ -237,6 +237,29 @@ export default function DashboardPage() {
                 <p className="text-base font-bold text-white">
                   {user?.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: 'long' }) : 'Recently Registered'}
                 </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 p-4 rounded-xl bg-navy-850 border border-slate-750">
+              <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <Ticket className="w-6 h-6" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Contact Unlock Credits</p>
+                <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                  <p className="text-base font-bold text-white">
+                    {user?.unlock_credits ?? 0} {(user?.unlock_credits ?? 0) === 1 ? 'Credit' : 'Credits'} Available
+                  </p>
+                  {(user?.unlock_credits ?? 0) > 0 ? (
+                    <span className="text-[11px] font-semibold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                      Ready to unlock accepted proposals
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-slate-400">
+                      1 credit unlocks 1 accepted proposal without paying Rs. 2,500
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

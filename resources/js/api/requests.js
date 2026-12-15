@@ -207,6 +207,17 @@ export const getUnlockStatus = async (requestCode) => {
 };
 
 /**
+ * Use 1 unlock credit (sender only) to unlock Stage 2 SMS OTP without paying Rs. 2500.
+ *
+ * @param {string} requestCode
+ * @returns {Promise<Object>}
+ */
+export const useUnlockCredit = async (requestCode) => {
+  const response = await api.post(`/requests/${requestCode}/unlock/use-credit`);
+  return response.data;
+};
+
+/**
  * Send 6-digit SMS OTP to user's mobile phone number.
  *
  * @param {string} requestCode

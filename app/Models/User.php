@@ -28,6 +28,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'phone',
         'push_token',
+        'unlock_credits',
         'password',
         'role',
         'status',
@@ -53,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'unlock_credits' => 'integer',
         ];
     }
 
@@ -206,6 +208,22 @@ class User extends Authenticatable implements MustVerifyEmail
     public function assistedListings(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(AssistedListing::class, 'created_by_admin_id');
+    }
+
+    /**
+     * Get the user's stored CNIC record.
+     */
+    public function cnicRecord(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(CnicRecord::class);
+    }
+
+    /**
+     * Get the user's unlock credit transaction ledger.
+     */
+    public function creditTransactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CreditTransaction::class);
     }
 }
 
