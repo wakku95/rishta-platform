@@ -1931,7 +1931,9 @@ export default function ProposalsScreen({ navigation }) {
                   Verify Mobile Number / فون نمبر کی تصدیق
                 </Text>
                 <Text style={styles.contactLockedDesc}>
-                  Payment verified! To ensure safety and authenticity, please verify your mobile number via OTP.
+                  {unlockStatus?.unlocked_via_credit
+                    ? 'Unlock credit applied! To ensure safety and authenticity, please verify your mobile number via OTP.'
+                    : 'Payment verified! To ensure safety and authenticity, please verify your mobile number via OTP.'}
                 </Text>
 
                 {otpStep === 'input_phone' ? (
@@ -1948,7 +1950,7 @@ export default function ProposalsScreen({ navigation }) {
                     <Button
                       title="Send OTP Code / کوڈ حاصل کریں"
                       variant="primary"
-                      isLoading={sendingOtp}
+                      loading={sendingOtp}
                       onPress={handleSendOtp}
                       style={{ marginTop: 12, backgroundColor: Colors.magenta[600] }}
                     />
@@ -1968,7 +1970,7 @@ export default function ProposalsScreen({ navigation }) {
                     <Button
                       title="Verify & Unlock / تصدیق کر کے رابطہ حاصل کریں"
                       variant="primary"
-                      isLoading={verifyingOtp}
+                      loading={verifyingOtp}
                       onPress={handleVerifyOtp}
                       style={{ marginTop: 12, backgroundColor: Colors.emerald[600] }}
                     />
@@ -1979,6 +1981,29 @@ export default function ProposalsScreen({ navigation }) {
                     </TouchableOpacity>
                   </View>
                 )}
+              </View>
+            ) : unlockStatus?.is_paid && unlockStatus?.my_verified ? (
+              <View style={[styles.contactLockedCard, { borderColor: 'rgba(16, 185, 129, 0.4)' }]}>
+                <Ionicons name="checkmark-circle" size={38} color={Colors.emerald[400]} style={{ alignSelf: 'center', marginBottom: 10 }} />
+                <Text style={[styles.contactLockedTitle, { color: Colors.emerald[300] }]}>
+                  Mobile Number Verified / موبائل نمبر تصدیق شدہ
+                </Text>
+                <Text style={styles.contactLockedDesc}>
+                  Your mobile number{unlockStatus?.my_phone ? ` (${unlockStatus.my_phone})` : ''} is verified! Waiting for the other candidate to complete their SMS OTP verification.
+                </Text>
+                <View style={[styles.contactInstructionBox, { marginTop: 12, width: '100%' }]}>
+                  <Ionicons name="time-outline" size={16} color={Colors.amber[400]} />
+                  <Text style={styles.contactInstructionText}>
+                    دوسرے امیدوار کی موبائل تصدیق کا انتظار ہے۔ جیسے ہی وہ کوڈ درج کریں گے، رابطہ نمبرز خودکار طریقے سے ظاہر ہو جائیں گے۔
+                  </Text>
+                </View>
+                <Button
+                  title="Refresh Status / اسٹیٹس ریفریش کریں"
+                  variant="secondary"
+                  size="sm"
+                  onPress={() => loadUnlockData(contactTarget)}
+                  style={{ marginTop: 14, width: '100%' }}
+                />
               </View>
             ) : (!contactTarget?.is_sender && unlockStatus?.my_role !== 'sender') ? (
               <View style={styles.contactLockedCard}>
