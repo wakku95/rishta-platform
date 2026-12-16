@@ -62,18 +62,18 @@
         <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
         <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 
-        <!-- Early Theme Initialization Script (Prevent Flash) -->
+        <!-- Early Theme Initialization Script (Default Dark, Prevent Flash) -->
         <script>
             (function() {
                 try {
                     var theme = localStorage.getItem('raabtanow_theme');
-                    var systemPrefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-                    var isLight = theme === 'light' || (!theme && systemPrefersLight);
-                    if (isLight) {
+                    if (theme === 'light') {
                         document.documentElement.classList.add('light');
+                        document.documentElement.classList.remove('dark');
                         document.documentElement.setAttribute('data-theme', 'light');
                     } else {
                         document.documentElement.classList.remove('light');
+                        document.documentElement.classList.add('dark');
                         document.documentElement.setAttribute('data-theme', 'dark');
                     }
                 } catch (e) {}
