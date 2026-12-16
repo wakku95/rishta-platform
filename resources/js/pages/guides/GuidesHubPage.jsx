@@ -148,7 +148,7 @@ export default function GuidesHubPage() {
               Ready to Find Your Compatible Life Partner?
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              RaabtaNow gives you complete privacy: no public photos, no public phone numbers, and mutual consent before sharing contacts. Join thousands of verified Pakistani families today.
+              RaabtaNow keeps your search private: zero public photos, hidden phone numbers, and mutual consent before sharing contacts. Create a free profile for yourself or your family today.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2.5 shrink-0 w-full sm:w-auto">

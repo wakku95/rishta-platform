@@ -358,7 +358,7 @@ export function PricingPage() {
     <div className="max-w-3xl mx-auto space-y-8 py-6 px-4">
       <SEOHead
         title="RaabtaNow Pricing | Transparent Pakistani Online Rishta & Matrimonial Service"
-        description="Completely free registration, browsing, proposals, and admin-approved private photo viewing. Transparent Rs. 2,500 PKR one-time fee charged only upon mutual acceptance to unlock verified contacts."
+        description="Free registration, profile browsing, proposals, and admin-reviewed private photo viewing. One-time Rs. 2,500 PKR fee charged only upon mutual acceptance to unlock phone contacts via SMS OTP."
         canonicalPath="/pricing"
         isIndexable={true}
       />

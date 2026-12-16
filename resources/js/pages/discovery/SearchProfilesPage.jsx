@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useLocation, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Filter, RotateCcw, Search, SlidersHorizontal, Users, Sparkles, EyeOff, X } from 'lucide-react';
 import { searchProfiles, hideProfile, unhideProfile, getHiddenProfiles } from '../../api/discovery';
 import { getProfileOptions, getProfile } from '../../api/profile';
 import { searchAssistedListings } from '../../api/listings';
 import { AuthContext } from '../../contexts/AuthContext';
+import SEOHead from '../../components/seo/SEOHead';
+import { seoLandingPages } from '../../data/seoLandingPages';
 import Card from '../../components/ui/Card';
 import Select from '../../components/ui/Select';
 import Input from '../../components/ui/Input';
@@ -48,6 +50,7 @@ const parseFiltersFromSearchParams = (searchParams) => {
 
 export default function SearchProfilesPage() {
   const queryClient = useQueryClient();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState(() => parseFiltersFromSearchParams(searchParams));
   const [activeFilters, setActiveFilters] = useState(() => parseFiltersFromSearchParams(searchParams));
@@ -332,8 +335,24 @@ export default function SearchProfilesPage() {
     ([key, val]) => key !== 'page' && val !== '' && val !== null && val !== undefined
   ).length;
 
+  const isAssistedRoute = location.pathname === '/assisted-profiles';
+
   return (
     <div className="space-y-5 sm:space-y-6">
+      <SEOHead
+        title={
+          isAssistedRoute
+            ? 'Browse Assisted Matrimonial Listings | RaabtaNow'
+            : 'Search Pakistani Rishta Profiles | Free Browse | RaabtaNow'
+        }
+        description={
+          isAssistedRoute
+            ? 'Explore assisted matrimonial listings coordinated by RaabtaNow matchmakers for families across Pakistan and abroad.'
+            : 'Browse serious Pakistani rishta profiles online. Filter candidates by city, age, sect, education, and profession with complete privacy on RaabtaNow.'
+        }
+        canonicalPath={isAssistedRoute ? '/assisted-profiles' : '/search'}
+        isIndexable={true}
+      />
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
@@ -346,7 +365,7 @@ export default function SearchProfilesPage() {
             Search Candidate Profiles
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">
-            Browse verified, active matrimonial biodatas based on standardized criteria.
+            Browse active matrimonial biodatas based on standardized criteria.
           </p>
         </div>
 
@@ -823,6 +842,24 @@ export default function SearchProfilesPage() {
           )}
         </div>
       </Modal>
+
+      {/* Quick Browse by City, Overseas & Category (Internal SEO Links) */}
+      <section className="pt-6 border-t border-slate-800/80 space-y-3">
+        <h2 className="text-sm font-bold text-white">
+          Quick Browse Rishta by City, Overseas &amp; Category
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          {seoLandingPages.map((lp) => (
+            <Link
+              key={lp.slug}
+              to={`/${lp.slug}`}
+              className="px-3 py-1.5 rounded-xl bg-navy-800/80 border border-slate-750 hover:border-magenta-500/50 text-xs text-slate-300 hover:text-magenta-300 transition-colors"
+            >
+              {lp.shortLabel}
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

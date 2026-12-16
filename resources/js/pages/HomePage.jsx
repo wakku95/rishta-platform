@@ -19,6 +19,8 @@ import {
   MapPin,
   HelpCircle,
   ChevronDown,
+  Globe,
+  BookOpen,
 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
@@ -28,6 +30,12 @@ import ScrollReveal from '../components/ui/ScrollReveal';
 import SEOHead from '../components/seo/SEOHead';
 import AppDownloadModal from '../components/ui/AppDownloadModal';
 import useAuth from '../hooks/useAuth';
+import {
+  cityLandingPages,
+  overseasLandingPages,
+  categoryLandingPages,
+} from '../data/seoLandingPages';
+import { guidesData } from '../data/guidesData';
 
 export default function HomePage() {
   const { user, authenticated } = useAuth();
@@ -42,27 +50,27 @@ export default function HomePage() {
   const faqItems = [
     {
       q: 'What is RaabtaNow and how does online rishta work in Pakistan?',
-      a: 'RaabtaNow is a privacy-first Pakistani matrimonial platform created to help individuals and families discover compatible marriage proposals (Nikah). Unlike dating apps, RaabtaNow requires verified email registrations, keeps all photographs and personal contact information completely hidden from the public, and only reveals contact numbers when both sides mutually accept a proposal and verify via SMS OTP.',
+      a: 'RaabtaNow is a privacy-first Pakistani matrimonial platform created to help individuals and families discover serious marriage proposals (Nikah). Unlike dating apps, RaabtaNow requires email-confirmed registrations, keeps photographs and personal contact details hidden from the public, and only reveals phone numbers when both sides mutually accept a proposal and confirm via SMS OTP.',
     },
     {
       q: 'Is it free to register, search, and send rishta requests?',
-      a: 'Yes. It is 100% free to register an account, build your matrimonial biodata, search candidates with demographic filters, shortlist profiles, and send or receive rishta proposal requests. There are no monthly recurring subscriptions.',
+      a: 'Yes. It is free to register an account, build your matrimonial biodata, search candidates with demographic filters, shortlist profiles, and send or receive rishta proposal requests. There are no recurring monthly subscriptions.',
     },
     {
       q: 'How does RaabtaNow protect candidate privacy?',
-      a: 'Privacy is our founding pillar. No public profile photos are ever shown, preventing photo misuse or scraping. Phone numbers, home addresses, and email addresses remain strictly confidential. Other users only see relevant compatibility details such as age, religion, sect, education, profession, city, and personal values.',
+      a: 'Privacy is our founding pillar. No public profile photos are ever shown, helping prevent photo misuse or scraping. Phone numbers, home addresses, and email addresses remain confidential. Other users only see compatibility details such as age, religion, sect, education, profession, city, and profile summary.',
     },
     {
       q: 'How does private photo viewing work?',
-      a: 'Photographs are completely hidden from the public to protect family privacy and modesty. When both candidates mutually agree to exchange photos, private photo viewing is completely free after admin quality review and approval. All approved photos are protected by an irreversible dynamic watermark with the viewer\'s identity and hold-to-view screenshot prevention.',
+      a: 'Photographs are hidden from the public to respect family privacy and modesty. When both candidates mutually agree to exchange photos, private photo viewing is free after admin moderation review. Approved private photos are protected with a dynamic viewer watermark and hold-to-view controls.',
     },
     {
       q: 'When and how are contact details shared between families?',
-      a: 'Contact information is never shared automatically. First, candidate A sends a formal proposal request. If candidate B reviews the biodata and explicitly accepts, candidate A pays a one-time fee of Rs. 2,500 PKR. Both parties then complete SMS OTP verification on their active mobile numbers. Once verified, mutual phone numbers, names, and emails are unlocked on screen.',
+      a: 'Contact information is never shared automatically. First, Candidate A sends a formal proposal request. If Candidate B reviews the biodata and explicitly accepts, Candidate A pays a one-time fee of Rs. 2,500 PKR. Both parties then complete SMS OTP confirmation on their active mobile numbers before contact details are unlocked.',
     },
     {
       q: 'Is RaabtaNow suitable for families and parents searching for their children?',
-      a: 'Absolutely. RaabtaNow was specifically engineered to respect Pakistani family traditions. Profiles can be registered and managed directly by candidates, parents, elder siblings, or guardians who desire a dignified, respectful, and halal search process.',
+      a: 'Yes. RaabtaNow was built to respect Pakistani family traditions. Profiles can be registered and managed directly by candidates, parents, elder siblings, or guardians looking for a dignified, family-involved marriage search.',
     },
   ];
 
@@ -106,11 +114,11 @@ export default function HomePage() {
     },
     {
       num: '4',
-      title: 'Verified SMS Unlock',
-      desc: 'Once mutually accepted, initiator pays Rs. 2,500 to unlock mobile contacts via SMS OTP.',
+      title: 'SMS OTP Contact Unlock',
+      desc: 'Once mutually accepted, initiator pays Rs. 2,500 to unlock mobile contacts via SMS OTP confirmation.',
       badge: 'Rs. 2,500 Fee',
       image: '/images/raabtanow/step-contact-unlock.jpg',
-      alt: 'Smartphone showing verified SMS code and unlocked direct WhatsApp connection',
+      alt: 'Smartphone showing SMS confirmation code and unlocked direct WhatsApp connection',
     },
   ];
 
@@ -138,8 +146,8 @@ export default function HomePage() {
   return (
     <div className="space-y-16 sm:space-y-24 py-4 sm:py-6">
       <SEOHead
-        title="Online Rishta in Pakistan | Pakistani Matrimonial Website | RaabtaNow"
-        description="Find compatible Pakistani rishtas online with complete privacy. Free registration, screened candidate biodata, and halal matrimonial matchmaking."
+        title="Online Rishta in Pakistan | Serious Proposals | RaabtaNow"
+        description="Discover serious marriage proposals across Pakistan with RaabtaNow. Free registration, zero public photos, and mutual-consent family matchmaking."
         canonicalPath="/"
         isIndexable={true}
       />
@@ -173,8 +181,8 @@ export default function HomePage() {
             <div className="space-y-2">
               <h1 className="font-serif text-3xl sm:text-5xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
                 Online Rishta in Pakistan. <br />
-                <span className="gradient-text">Meaningful Connections.</span> <br />
-                Privacy-First Platform.
+                <span className="gradient-text">Serious Marriage Proposals.</span> <br />
+                RaabtaNow.
               </h1>
               <p className="hero-couplet text-xs sm:text-sm font-serif text-peach-400/90 italic pt-1">
                 "رشتہ صرف دو دلوں کے نہیں، دو خاندانوں کے ہوتے ہیں"
@@ -182,7 +190,7 @@ export default function HomePage() {
             </div>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl font-normal">
-              Discover compatible marriage proposals across Pakistan with RaabtaNow — where family tradition meets modern privacy technology. Zero public photos, no dating swiping culture, and contact details unlocked strictly with verified mutual consent.
+              Discover serious marriage proposals across Pakistan with RaabtaNow — where family tradition meets modern privacy. Zero public photos, no dating swiping culture, and contact details unlocked strictly with mutual consent.
             </p>
 
             {/* Hero Quick Search Box */}
@@ -305,6 +313,8 @@ export default function HomePage() {
               <img
                 src="/images/raabtanow/hero-couple.jpg"
                 alt="Meaningful connections start with the right introduction"
+                width={1000}
+                height={558}
                 loading="eager"
                 decoding="async"
                 className="w-full h-48 object-cover object-top"
@@ -332,7 +342,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <h4 className="font-bold text-white text-sm">Candidate #RN-7824</h4>
+                      <h3 className="font-bold text-white text-sm">Candidate #RN-7824</h3>
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                     </div>
                     <p className="text-xs text-slate-400">26 yrs • Software Engineer • Lahore</p>
@@ -348,7 +358,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <h4 className="font-bold text-white text-sm">Candidate #RN-4519</h4>
+                      <h3 className="font-bold text-white text-sm">Candidate #RN-4519</h3>
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                     </div>
                     <p className="text-xs text-slate-400">29 yrs • Business Executive • Karachi</p>
@@ -511,15 +521,15 @@ export default function HomePage() {
                 <div className="w-9 h-9 rounded-xl bg-magenta-500/15 text-magenta-400 flex items-center justify-center mx-auto">
                   <Users className="w-5 h-5" />
                 </div>
-                <h4 className="text-xs font-bold text-white">For Families</h4>
-                <p className="text-[11px] text-slate-400">Respectful & secure</p>
+                <h3 className="text-xs font-bold text-white">For Families</h3>
+                <p className="text-[11px] text-slate-400">Respectful &amp; secure</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-navy-800 border border-slate-750/80 text-center space-y-1">
                 <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center mx-auto">
                   <Shield className="w-5 h-5" />
                 </div>
-                <h4 className="text-xs font-bold text-white">For Individuals</h4>
+                <h3 className="text-xs font-bold text-white">For Individuals</h3>
                 <p className="text-[11px] text-slate-400">Find your life partner</p>
               </div>
 
@@ -527,15 +537,15 @@ export default function HomePage() {
                 <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center mx-auto">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
-                <h4 className="text-xs font-bold text-white">For Parents</h4>
-                <p className="text-[11px] text-slate-400">Peace of mind & trust</p>
+                <h3 className="text-xs font-bold text-white">For Parents</h3>
+                <p className="text-[11px] text-slate-400">Peace of mind &amp; trust</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-navy-800 border border-slate-750/80 text-center space-y-1">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto">
                   <Sparkles className="w-5 h-5" />
                 </div>
-                <h4 className="text-xs font-bold text-white">For Everyone</h4>
+                <h3 className="text-xs font-bold text-white">For Everyone</h3>
                 <p className="text-[11px] text-slate-400">A better tomorrow</p>
               </div>
             </div>
@@ -569,6 +579,8 @@ export default function HomePage() {
                   <img
                     src={step.image}
                     alt={step.alt}
+                    width={800}
+                    height={447}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
@@ -618,6 +630,8 @@ export default function HomePage() {
               <img
                 src="/images/raabtanow/privacy-trust.jpg"
                 alt="Privacy & Trust Architecture"
+                width={1000}
+                height={1000}
                 className="w-full h-full object-cover"
                 loading="lazy"
                 decoding="async"
@@ -626,21 +640,130 @@ export default function HomePage() {
             <div className="flex-1 space-y-1 text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                 <h3 className="font-serif font-bold text-white text-sm sm:text-base">
-                  Strict Privacy Guarantee for Every Family
+                  Strict Privacy Controls for Every Family
                 </h3>
                 <Badge variant="success" size="sm" className="inline-flex items-center gap-1 font-semibold">
                   <ShieldCheck className="w-3 h-3" />
-                  <span>100% Protected</span>
+                  <span>Private by Default</span>
                 </Badge>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed font-normal">
-                No public photos, zero public phone numbers, and no unsolicited contact. Phone details are only unlocked after mutual proposal acceptance, payment verification, and two-way SMS OTP confirmation.
+                No public photos, zero public phone numbers, and no unsolicited contact. Phone details are only unlocked after mutual proposal acceptance, payment completion, and two-way SMS OTP confirmation.
               </p>
             </div>
           </div>
         </ScrollReveal>
       </section>
 
+
+      {/* =========================================================================
+          EXPLORE RISHTAS BY CITY, OVERSEAS & CATEGORY (Internal SEO Linking Hub)
+          ========================================================================= */}
+      <ScrollReveal animation="fade-up" duration={600}>
+        <section className="space-y-8 rounded-3xl bg-navy-850/70 border border-slate-750/80 p-6 sm:p-10">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <Badge variant="purple" size="md">Browse by Location &amp; Community</Badge>
+            <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-white">
+              Explore Online Rishta Across Pakistan &amp; Overseas
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Jump directly to city-specific, overseas Pakistani, and category matrimonial pages.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Major Pakistani Cities */}
+            <div className="rounded-2xl bg-navy-800/80 border border-slate-750 p-5 space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-magenta-400 shrink-0" />
+                <span>Rishta by Pakistani City</span>
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {cityLandingPages.map((cityPage) => (
+                  <Link
+                    key={cityPage.slug}
+                    to={`/${cityPage.slug}`}
+                    className="px-3 py-1.5 rounded-xl bg-navy-900/90 border border-slate-750 hover:border-magenta-500/60 text-xs font-medium text-slate-200 hover:text-magenta-300 transition-colors"
+                  >
+                    Rishta in {cityPage.shortLabel}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Overseas Pakistani Communities */}
+            <div className="rounded-2xl bg-navy-800/80 border border-slate-750 p-5 space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Globe className="w-4 h-4 text-purple-400 shrink-0" />
+                <span>Overseas Pakistani Rishta</span>
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {overseasLandingPages.map((ovPage) => (
+                  <Link
+                    key={ovPage.slug}
+                    to={`/${ovPage.slug}`}
+                    className="px-3 py-1.5 rounded-xl bg-navy-900/90 border border-slate-750 hover:border-purple-500/60 text-xs font-medium text-slate-200 hover:text-purple-300 transition-colors"
+                  >
+                    {ovPage.shortLabel}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Popular Categories */}
+            <div className="rounded-2xl bg-navy-800/80 border border-slate-750 p-5 space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>Popular Matrimonial Categories</span>
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {categoryLandingPages.map((catPage) => (
+                  <Link
+                    key={catPage.slug}
+                    to={`/${catPage.slug}`}
+                    className="px-3 py-1.5 rounded-xl bg-navy-900/90 border border-slate-750 hover:border-amber-500/60 text-xs font-medium text-slate-200 hover:text-amber-300 transition-colors"
+                  >
+                    {catPage.shortLabel}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Featured Marriage Guides Strip */}
+          <div className="pt-4 border-t border-slate-750/70 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-magenta-400 shrink-0" />
+                <span>Helpful Pakistani Marriage &amp; Rishta Guides</span>
+              </h3>
+              <Link
+                to="/guides"
+                className="text-xs font-semibold text-magenta-400 hover:text-magenta-300 transition-colors"
+              >
+                View All {guidesData.length} Guides →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {guidesData.slice(0, 3).map((guide) => (
+                <Link
+                  key={guide.slug}
+                  to={`/guides/${guide.slug}`}
+                  className="p-4 rounded-2xl bg-navy-800/80 hover:bg-navy-800 border border-slate-750 hover:border-magenta-500/50 transition-all group flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <span className="text-[11px] font-semibold text-magenta-300">{guide.category}</span>
+                    <h4 className="text-sm font-bold text-white group-hover:text-magenta-300 transition-colors mt-1 leading-snug">
+                      {guide.title}
+                    </h4>
+                  </div>
+                  <span className="text-xs font-semibold text-magenta-400">Read Guide →</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* =========================================================================
           FREQUENTLY ASKED QUESTIONS (Authentic SEO & Family Clarity)
@@ -667,23 +790,26 @@ export default function HomePage() {
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                     className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 focus:outline-none cursor-pointer"
                   >
-                    <span className="font-bold text-sm sm:text-base text-white">
+                    <h3 className="font-bold text-sm sm:text-base text-white">
                       {item.q}
-                    </span>
+                    </h3>
                     <ChevronDown
                       className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-magenta-400' : ''
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-4 pb-5 sm:px-5 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-750/70 pt-3">
-                      <p>{item.a}</p>
-                    </div>
-                  )}
+                  <div
+                    className={`${
+                      isOpen ? 'block' : 'hidden'
+                    } px-4 pb-5 sm:px-5 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-750/70 pt-3`}
+                  >
+                    <p>{item.a}</p>
+                  </div>
                 </div>
               );
             })}

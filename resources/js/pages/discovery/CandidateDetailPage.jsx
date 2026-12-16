@@ -35,6 +35,12 @@ import ContactUnlockModal from '../../components/requests/ContactUnlockModal';
 import SendProposalModal from '../../components/requests/SendProposalModal';
 import AcceptProposalModal from '../../components/requests/AcceptProposalModal';
 import CandidateInquiryModal from './CandidateInquiryModal';
+import SEOHead from '../../components/seo/SEOHead';
+import {
+  getCityLandingSlug,
+  getProfessionLandingSlug,
+  getSectLandingSlug,
+} from '../../data/seoLandingPages';
 import useAuth from '../../hooks/useAuth';
 
 export default function CandidateDetailPage() {
@@ -285,8 +291,28 @@ export default function CandidateDetailPage() {
     ? `${profile.religion} (${profile.sect})`
     : profile.religion;
 
+  const citySlug = getCityLandingSlug(profile.city);
+  const professionSlug = getProfessionLandingSlug(profile.profession);
+  const sectSlug = profile.religion === 'Islam' ? getSectLandingSlug(profile.sect) : null;
+
+  const seoTitleParts = [
+    profile.age ? `${profile.age} Yrs` : null,
+    profile.religion === 'Islam' && profile.sect ? profile.sect : null,
+    profile.gender ? `${profile.gender.charAt(0).toUpperCase()}${profile.gender.slice(1)}` : 'Candidate',
+    profile.profession ? `(${profile.profession})` : null,
+    profile.city ? `in ${profile.city}` : null,
+  ].filter(Boolean);
+  const seoTitle = `${seoTitleParts.join(' ')} | Profile ${profile.profile_code} | RaabtaNow`;
+  const seoDesc = `View matrimonial biodata for ${seoTitleParts.join(', ')}. Explore serious Pakistani marriage proposals privately on RaabtaNow.`;
+
   return (
     <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">
+      <SEOHead
+        title={seoTitle}
+        description={seoDesc}
+        canonicalPath={`/profiles/${profile.profile_code}`}
+        isIndexable={true}
+      />
       {/* Top Navigation */}
       <div className="flex items-center justify-between">
         <Link
@@ -350,10 +376,20 @@ export default function CandidateDetailPage() {
             <span className="text-2xl sm:text-3xl font-serif font-extrabold text-white">
               {profile.age} years
             </span>
-            <span className="text-xs font-semibold text-magenta-400 capitalize flex items-center gap-1 mt-0.5">
-              <MapPin className="w-3.5 h-3.5 shrink-0" />
-              {profile.city}, Pakistan
-            </span>
+            {citySlug ? (
+              <Link
+                to={`/${citySlug}`}
+                className="text-xs font-semibold text-magenta-400 hover:text-magenta-300 capitalize flex items-center gap-1 mt-0.5 transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                {profile.city}, Pakistan
+              </Link>
+            ) : (
+              <span className="text-xs font-semibold text-magenta-400 capitalize flex items-center gap-1 mt-0.5">
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                {profile.city}, Pakistan
+              </span>
+            )}
           </div>
         </div>
 
@@ -692,6 +728,43 @@ export default function CandidateDetailPage() {
           </div>
         </div>
       </Modal>
+
+      {/* Related City / Category Internal Links */}
+      {(citySlug || professionSlug || sectSlug) && (
+        <div className="p-4 rounded-2xl bg-navy-800/70 border border-slate-750/80 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-slate-400 font-semibold mr-1">Explore related proposals:</span>
+          {citySlug && (
+            <Link
+              to={`/${citySlug}`}
+              className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+            >
+              Online Rishta in {profile.city}
+            </Link>
+          )}
+          {professionSlug && (
+            <Link
+              to={`/${professionSlug}`}
+              className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+            >
+              {profile.profession} Rishta
+            </Link>
+          )}
+          {sectSlug && (
+            <Link
+              to={`/${sectSlug}`}
+              className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+            >
+              {profile.sect} Rishta Pakistan
+            </Link>
+          )}
+          <Link
+            to="/search"
+            className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+          >
+            All Pakistan Profiles
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

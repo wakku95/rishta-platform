@@ -4,6 +4,8 @@ import { getPublicAssistedListing } from '../../api/listings';
 import { ArrowLeft, User, MapPin, Briefcase, GraduationCap, Ruler, HeartHandshake, AlertCircle, ShieldCheck } from 'lucide-react';
 import Badge from '../../components/ui/Badge';
 import CopyButton from '../../components/ui/CopyButton';
+import SEOHead from '../../components/seo/SEOHead';
+import { getCityLandingSlug, getProfessionLandingSlug } from '../../data/seoLandingPages';
 import ExpressInterestModal from './ExpressInterestModal';
 
 export default function AssistedListingDetailPage() {
@@ -53,8 +55,26 @@ export default function AssistedListingDetailPage() {
     );
   }
 
+  const citySlug = getCityLandingSlug(listing.city);
+  const professionSlug = getProfessionLandingSlug(listing.profession);
+  const seoTitleParts = [
+    listing.age ? `${listing.age} Yrs` : null,
+    listing.religion === 'Islam' && listing.sect ? listing.sect : null,
+    listing.gender === 'male' ? 'Male' : 'Female',
+    listing.profession ? `(${listing.profession})` : null,
+    listing.city ? `in ${listing.city}` : null,
+  ].filter(Boolean);
+  const seoTitle = `${seoTitleParts.join(' ')} | Assisted Listing ${listing.listing_code} | RaabtaNow`;
+  const seoDesc = `Assisted matrimonial proposal for ${seoTitleParts.join(', ')}. Managed through RaabtaNow matchmaker support with family privacy.`;
+
   return (
     <div className="min-h-screen pt-8 pb-20 bg-slate-950">
+      <SEOHead
+        title={seoTitle}
+        description={seoDesc}
+        canonicalPath={`/listings/${listing.listing_code}`}
+        isIndexable={true}
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         
         {/* Back Link */}
@@ -143,7 +163,13 @@ export default function AssistedListingDetailPage() {
                   <MapPin className="w-5 h-5 text-slate-500" />
                   <div>
                     <div className="text-xs text-slate-400">City</div>
-                    <div className="font-semibold text-white">{listing.city}</div>
+                    {citySlug ? (
+                      <Link to={`/${citySlug}`} className="font-semibold text-white hover:text-amber-400 transition-colors">
+                        {listing.city}
+                      </Link>
+                    ) : (
+                      <div className="font-semibold text-white">{listing.city}</div>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-4 bg-navy-950 border border-white/5 rounded-xl">
@@ -157,7 +183,13 @@ export default function AssistedListingDetailPage() {
                   <Briefcase className="w-5 h-5 text-slate-500" />
                   <div>
                     <div className="text-xs text-slate-400">Profession</div>
-                    <div className="font-semibold text-white">{listing.profession}</div>
+                    {professionSlug ? (
+                      <Link to={`/${professionSlug}`} className="font-semibold text-white hover:text-amber-400 transition-colors">
+                        {listing.profession}
+                      </Link>
+                    ) : (
+                      <div className="font-semibold text-white">{listing.profession}</div>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-4 bg-navy-950 border border-white/5 rounded-xl">

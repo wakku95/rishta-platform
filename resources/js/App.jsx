@@ -29,6 +29,8 @@ const ChildSafetyPage = lazy(() => import('./pages/StaticInfoPage').then((m) => 
 
 const GuidesHubPage = lazy(() => import('./pages/guides/GuidesHubPage'));
 const GuideDetailPage = lazy(() => import('./pages/guides/GuideDetailPage'));
+const SeoLandingPage = lazy(() => import('./pages/discovery/SeoLandingPage'));
+import { seoLandingPages } from './data/seoLandingPages';
 
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
@@ -84,6 +86,15 @@ export default function App() {
             <Route path="contact" element={<ContactUsPage />} />
             <Route path="guides" element={<GuidesHubPage />} />
             <Route path="guides/:slug" element={<GuideDetailPage />} />
+
+            {/* Dedicated City, Overseas & Category SEO Landing Pages */}
+            {seoLandingPages.map((lp) => (
+              <Route
+                key={lp.slug}
+                path={lp.slug}
+                element={<SeoLandingPage slug={lp.slug} />}
+              />
+            ))}
 
             {/* Guest-only routes */}
             <Route element={<GuestRoute />}>

@@ -1,37 +1,53 @@
 # RaabtaNow — Privacy-First Pakistani Matrimonial Platform
 
-> RaabtaNow (https://raabtanow.com) is Pakistan's premier privacy-first matrimonial and online rishta platform, engineered to help individuals and families find compatible, dignified, and halal marriage connections (Nikah) across Pakistan and worldwide for Overseas Pakistanis.
+> RaabtaNow (https://raabtanow.com/) is a privacy-first Pakistani matrimonial and online rishta platform designed to help individuals and families discover serious, dignified marriage proposals (Nikah) across Pakistan and overseas Pakistani communities.
 
 ## Overview & Mission
-RaabtaNow modernizes traditional Pakistani matchmaking while upholding Islamic and cultural values of family honor (Izzat) and strict personal privacy. Unlike open dating apps, RaabtaNow guarantees that photographs, personal contact numbers, and confidential family details are NEVER publicly displayed or scrapable on the internet.
+RaabtaNow modernizes traditional Pakistani matchmaking while respecting Islamic and cultural values of family honor (Izzat) and personal privacy. Unlike open dating apps, RaabtaNow keeps photographs, personal phone numbers, and private family details hidden from the public web.
 
 ## Key Features & How It Works
 
 ### 1. Free Registration & Discovery
 - Free account creation for candidates, parents, elder siblings, or guardians.
-- Search candidates by age, city, sect/religion, education, profession, marital status, and caste/community.
-- Free to shortlist profiles and send formal rishta proposal requests.
+- Search candidates by age, city, sect/religion, education, profession, and marital status.
+- Free to shortlist profiles and send or receive formal rishta proposals—with no monthly subscriptions.
 
 ### 2. Dual Matchmaking Pathways
 - **Self-Service Mutual Rishta Proposals:**
-  1. Candidate sends formal rishta expression of interest.
+  1. Candidate sends a formal rishta proposal.
   2. Recipient reviews public compatibility biodata and explicitly accepts or declines.
-  3. Private photo viewing after mutual consent and admin quality approval is completely free (protected with dynamic watermark and screenshot prevention). Sender pays a transparent, one-time contact unlock fee of Rs. 2,500 PKR (or redeems an eligible unlock credit) with no recurring monthly subscriptions.
-  4. Both parties complete mobile SMS OTP verification.
-  5. Verified contact numbers (WhatsApp/call) and full names are unlocked securely.
+  3. Private photo viewing after mutual agreement and admin moderation review is free (protected with dynamic viewer watermarks and hold-to-view controls).
+  4. Only after mutual acceptance, the sender pays a transparent one-time contact unlock fee of Rs. 2,500 PKR and both parties complete SMS OTP confirmation on their mobile numbers before contacts are revealed.
 - **Matchmaker Assisted Inquiry ("Inquire via Agent" / ایجنٹ رابطہ):**
-  - Users can submit direct inquiries on candidate profiles with their family background, WhatsApp contact, and specific questions.
-  - Dedicated RaabtaNow matchmaking agents manually coordinate between both families on WhatsApp to verify compatibility and arrange halal introductions.
+  - Users can submit inquiries on candidate profiles with their family background and contact details.
+  - RaabtaNow matchmaking agents coordinate between both parties on WhatsApp to facilitate respectful introductions.
 
-### 3. Rigorous Privacy & Verification
-- **Zero Public Photos:** No candidate photographs are publicly displayed, eliminating photo theft, deepfakes, and misuse.
-- **Hidden Phone Numbers:** Contact information is revealed ONLY after mutual explicit consent and two-way SMS OTP verification.
-- **Identity & Education Verification:** Optional CNIC identity verification and degree verification badges build authentic trust between families.
+### 3. Privacy & Safety Safeguards
+- **Zero Public Photos:** Candidate photos are never shown publicly.
+- **Hidden Phone Numbers:** Contact numbers are revealed only after mutual acceptance and two-way SMS OTP confirmation.
+- **Optional Document Submissions & Independent Family Due Diligence:** Candidates may optionally submit ID or education documents for profile badges; RaabtaNow always encourages families to conduct independent real-world verification before proceeding to Nikah.
 
-## Target Audience & Geographic Coverage
-- **Pakistan:** Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, Quetta, Sialkot, Gujranwala, Hyderabad, and all districts.
-- **Overseas Pakistanis:** United Arab Emirates (Dubai, Abu Dhabi), Saudi Arabia (Riyadh, Jeddah), United Kingdom, United States, Canada, Australia, and Europe.
-- **Users:** Self-registered marriage seekers, parents, mothers, fathers, and guardians seeking suitable rishtas for their sons and daughters.
+## City, Overseas & Category Rishta Pages
+- Online Rishta in Karachi: https://raabtanow.com/rishta-in-karachi
+- Online Rishta in Lahore: https://raabtanow.com/rishta-in-lahore
+- Online Rishta in Islamabad: https://raabtanow.com/rishta-in-islamabad
+- Online Rishta in Rawalpindi: https://raabtanow.com/rishta-in-rawalpindi
+- Online Rishta in Faisalabad: https://raabtanow.com/rishta-in-faisalabad
+- Online Rishta in Multan: https://raabtanow.com/rishta-in-multan
+- Online Rishta in Peshawar: https://raabtanow.com/rishta-in-peshawar
+- Online Rishta in Hyderabad: https://raabtanow.com/rishta-in-hyderabad
+- Overseas Pakistani Rishta: https://raabtanow.com/overseas-pakistani-rishta
+- UK Pakistani Rishta: https://raabtanow.com/uk-pakistani-rishta
+- USA Pakistani Rishta: https://raabtanow.com/usa-pakistani-rishta
+- UAE & Dubai Pakistani Rishta: https://raabtanow.com/uae-pakistani-rishta
+- Canada Pakistani Rishta: https://raabtanow.com/canada-pakistani-rishta
+- Saudi Arabia Pakistani Rishta: https://raabtanow.com/saudi-arabia-rishta
+- Doctor Rishta Pakistan: https://raabtanow.com/doctor-rishta-pakistan
+- Engineer Rishta Pakistan: https://raabtanow.com/engineer-rishta-pakistan
+- Second Marriage & Divorced Rishta Pakistan: https://raabtanow.com/second-marriage-rishta-pakistan
+- Sunni Rishta Pakistan: https://raabtanow.com/sunni-rishta-pakistan
+- Shia Rishta Pakistan: https://raabtanow.com/shia-rishta-pakistan
+- Free Rishta Website Pakistan: https://raabtanow.com/free-rishta-website-pakistan
 
 ## Core Website Links
 - Main Platform: https://raabtanow.com/
@@ -46,12 +62,13 @@ RaabtaNow modernizes traditional Pakistani matchmaking while upholding Islamic a
 - Refund Policy: https://raabtanow.com/refund-policy
 - XML Sitemap: https://raabtanow.com/sitemap.xml
 
-## Official Contact & Verification
+## Official Contact
 - **Platform Name:** RaabtaNow
-- **Official Website:** https://raabtanow.com
+- **Official Website:** https://raabtanow.com/
+- **Android App:** https://play.google.com/store/apps/details?id=com.raabtanow.app
 - **Customer Care & WhatsApp Helpline:** +92 323 9225450
 - **Email:** support@raabtanow.com
-- **Physical Office:** Sector 48-C, Korangi, Karachi, Sindh, Pakistan
+- **Office:** Sector 48-C, Korangi, Karachi, Sindh, Pakistan
 - **Social Media:**
   - Facebook: https://www.facebook.com/p/Raabta-Now-61594211561148/
   - Instagram: https://www.instagram.com/raabtanow/

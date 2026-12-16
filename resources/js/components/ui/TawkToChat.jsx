@@ -10,7 +10,8 @@ export default function TawkToChat({
   widgetId = '1k5deq690' 
 }) {
   useEffect(() => {
-    // If already loaded by welcome.blade.php or previous mount, skip
+    // If already loaded or scheduled via welcome.blade.php deferred loader, skip eager injection
+    if (window.__loadRaabtaTawk) return;
     if (window.Tawk_API && window.Tawk_API.isChatStarted) return;
     if (document.getElementById('tawk-script')) return;
 

@@ -1,6 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, Lock, PhoneCall, HeartHandshake, Smartphone } from 'lucide-react';
+import {
+  cityLandingPages,
+  overseasLandingPages,
+  categoryLandingPages,
+} from '../../data/seoLandingPages';
 
 export default function Footer() {
   return (
@@ -39,9 +44,9 @@ export default function Footer() {
                 <PhoneCall className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-semibold text-white">Verified Phone Release</h4>
+                <h3 className="text-sm font-semibold text-white">SMS OTP Phone Release</h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  SMS OTP verification required for both sides before contact reveal.
+                  SMS OTP confirmation required for both sides before contact reveal.
                 </p>
               </div>
             </div>
@@ -147,6 +152,48 @@ export default function Footer() {
             </ul>
           </div>
 
+        </div>
+
+        {/* Crawlable Internal SEO Links: Cities, Overseas & Categories */}
+        <div className="mt-8 pt-6 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
+          <div>
+            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">
+              Rishta by City in Pakistan
+            </h4>
+            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-slate-400">
+              {cityLandingPages.map((p) => (
+                <Link key={p.slug} to={`/${p.slug}`} className="hover:text-magenta-400 transition-colors">
+                  {p.shortLabel}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">
+              Overseas Pakistani Rishta
+            </h4>
+            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-slate-400">
+              {overseasLandingPages.map((p) => (
+                <Link key={p.slug} to={`/${p.slug}`} className="hover:text-magenta-400 transition-colors">
+                  {p.shortLabel}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-white mb-2.5">
+              Popular Rishta Categories
+            </h4>
+            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-slate-400">
+              {categoryLandingPages.map((p) => (
+                <Link key={p.slug} to={`/${p.slug}`} className="hover:text-magenta-400 transition-colors">
+                  {p.shortLabel}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="mt-8 pt-6 border-t border-slate-800 text-center sm:flex sm:items-center sm:justify-between text-xs text-slate-500">

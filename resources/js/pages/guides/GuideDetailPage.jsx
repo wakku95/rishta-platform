@@ -6,6 +6,7 @@ import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import SEOHead from '../../components/seo/SEOHead';
 import { guidesData } from '../../data/guidesData';
+import { seoLandingPages } from '../../data/seoLandingPages';
 
 function renderRichText(text) {
   if (!text) return null;
@@ -111,7 +112,7 @@ export default function GuideDetailPage() {
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`, '_blank');
   };
 
-  const otherGuides = guidesData.filter((g) => g.slug !== guide.slug);
+  const otherGuides = guidesData.filter((g) => g.slug !== guide.slug).slice(0, 4);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-12 pt-2 sm:pt-4">
@@ -400,6 +401,24 @@ export default function GuideDetailPage() {
             </div>
           </div>
         )}
+
+        {/* Browse Rishta by City & Category (Internal SEO Linking) */}
+        <div className="mt-10 pt-6 border-t border-slate-750/80 space-y-3">
+          <h3 className="text-sm sm:text-base font-serif font-bold text-white">
+            Explore Online Rishta by City, Overseas &amp; Category
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {seoLandingPages.slice(0, 12).map((lp) => (
+              <Link
+                key={lp.slug}
+                to={`/${lp.slug}`}
+                className="px-3 py-1.5 rounded-xl bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-xs text-slate-300 hover:text-magenta-300 transition-colors"
+              >
+                {lp.shortLabel}
+              </Link>
+            ))}
+          </div>
+        </div>
 
         {/* Back Link */}
         <div className="pt-4 text-center">

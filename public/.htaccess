@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Canonical Production Redirects (www -> non-www and HTTP -> HTTPS for raabtanow.com only; local dev untouched)
+    RewriteCond %{HTTP_HOST} ^www\.raabtanow\.com$ [NC]
+    RewriteRule ^ https://raabtanow.com%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{HTTP_HOST} ^raabtanow\.com$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://raabtanow.com%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

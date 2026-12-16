@@ -1,8 +1,20 @@
 import { useEffect } from 'react';
 
+const BASE_URL = 'https://raabtanow.com';
+
+function upsertMeta(attrName, attrValue, content) {
+  let tag = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, attrValue);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
 /**
- * Lightweight client-side SEO updater for the React SPA.
- * Synchronizes document.title, canonical URL, meta description, and robots state during client-side navigation.
+ * Client-side SEO updater for the React SPA.
+ * Synchronizes document.title, canonical URL, Open Graph/Twitter tags, meta description, and robots state.
  */
 export default function SEOHead({
   title,
@@ -13,23 +25,30 @@ export default function SEOHead({
   useEffect(() => {
     const fullTitle = title
       ? (title.includes('RaabtaNow') ? title : `${title} | RaabtaNow`)
-      : 'Online Rishta in Pakistan | Pakistani Matrimonial Website | RaabtaNow';
+      : 'Online Rishta in Pakistan | Serious Proposals | RaabtaNow';
 
     document.title = fullTitle;
 
-    // Update Meta Description
+    // Normalize canonical URL (homepage keeps trailing slash; subpaths strip trailing slash)
+    const cleanPath = (canonicalPath || '').replace(/^\/+|\/+$/g, '');
+    const canonicalUrl = cleanPath ? `${BASE_URL}/${cleanPath}` : `${BASE_URL}/`;
+
+    // Update Meta Description & Social Descriptions
     if (description) {
-      let metaDesc = document.querySelector('meta[name="description"]');
-      if (!metaDesc) {
-        metaDesc = document.createElement('meta');
-        metaDesc.setAttribute('name', 'description');
-        document.head.appendChild(metaDesc);
-      }
-      metaDesc.setAttribute('content', description);
+      upsertMeta('name', 'description', description);
+      upsertMeta('property', 'og:description', description);
+      upsertMeta('name', 'twitter:description', description);
+    }
+
+    // Update Social Titles & URLs
+    upsertMeta('property', 'og:title', fullTitle);
+    upsertMeta('name', 'twitter:title', fullTitle);
+    if (isIndexable) {
+      upsertMeta('property', 'og:url', canonicalUrl);
+      upsertMeta('name', 'twitter:url', canonicalUrl);
     }
 
     // Update Canonical URL
-    const canonicalUrl = `https://raabtanow.com${canonicalPath ? (canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`) : ''}`;
     let canonicalTag = document.querySelector('link[rel="canonical"]');
     if (isIndexable) {
       if (!canonicalTag) {
@@ -43,14 +62,9 @@ export default function SEOHead({
     }
 
     // Update Robots Meta
-    let robotsTag = document.querySelector('meta[name="robots"]');
-    if (!robotsTag) {
-      robotsTag = document.createElement('meta');
-      robotsTag.setAttribute('name', 'robots');
-      document.head.appendChild(robotsTag);
-    }
-    robotsTag.setAttribute(
-      'content',
+    upsertMeta(
+      'name',
+      'robots',
       isIndexable
         ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
         : 'noindex, nofollow, noarchive, nosnippet'
@@ -59,4 +73,3 @@ export default function SEOHead({
 
   return null;
 }
-

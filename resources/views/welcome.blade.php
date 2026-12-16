@@ -13,188 +13,36 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="google-site-verification" content="miUxYxjTRQVdZLAJfYZnXM3qhkgMEBf2O4iOa1EczYs" />
 
-        <title>{{ $seo['title'] ?? 'RaabtaNow — Privacy-First Pakistani Matrimonial' }}</title>
-        <meta name="description" content="{{ $seo['description'] ?? 'RaabtaNow is a privacy-first Pakistani matrimonial platform to discover compatible rishtas online with complete family respect.' }}">
+        <title>{{ $seo['title'] ?? 'Online Rishta in Pakistan | Serious Proposals | RaabtaNow' }}</title>
+        <meta name="description" content="{{ $seo['description'] ?? 'Discover serious marriage proposals across Pakistan with RaabtaNow. Free registration, zero public photos, and mutual-consent family matchmaking.' }}">
 
         @if(isset($seo['is_indexable']) && $seo['is_indexable'])
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-        <link rel="canonical" href="{{ $seo['canonical'] ?? 'https://raabtanow.com' }}">
+        <link rel="canonical" href="{{ $seo['canonical'] ?? 'https://raabtanow.com/' }}">
         <link rel="alternate" type="text/plain" href="https://raabtanow.com/llms.txt" title="LLM Context">
 
         <!-- Open Graph / Facebook -->
-        <meta property="og:type" content="website">
-        <meta property="og:url" content="{{ $seo['canonical'] ?? 'https://raabtanow.com' }}">
-        <meta property="og:title" content="{{ $seo['title'] ?? 'RaabtaNow — Privacy-First Pakistani Matrimonial' }}">
-        <meta property="og:description" content="{{ $seo['description'] ?? 'A privacy-first, culturally respectful Pakistani matrimonial discovery platform.' }}">
+        <meta property="og:type" content="{{ ($seo['schema_type'] ?? '') === 'article' ? 'article' : 'website' }}">
+        <meta property="og:url" content="{{ $seo['canonical'] ?? 'https://raabtanow.com/' }}">
+        <meta property="og:title" content="{{ $seo['title'] ?? 'Online Rishta in Pakistan | Serious Proposals | RaabtaNow' }}">
+        <meta property="og:description" content="{{ $seo['description'] ?? 'Discover serious marriage proposals across Pakistan with RaabtaNow.' }}">
         <meta property="og:image" content="https://raabtanow.com/images/raabtanow/privacy-trust.jpg">
         <meta property="og:site_name" content="RaabtaNow">
         <meta property="og:locale" content="en_PK">
 
         <!-- Twitter / X Cards -->
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:url" content="{{ $seo['canonical'] ?? 'https://raabtanow.com' }}">
-        <meta name="twitter:title" content="{{ $seo['title'] ?? 'RaabtaNow — Privacy-First Pakistani Matrimonial' }}">
-        <meta name="twitter:description" content="{{ $seo['description'] ?? 'A privacy-first, culturally respectful Pakistani matrimonial discovery platform.' }}">
+        <meta name="twitter:url" content="{{ $seo['canonical'] ?? 'https://raabtanow.com/' }}">
+        <meta name="twitter:title" content="{{ $seo['title'] ?? 'Online Rishta in Pakistan | Serious Proposals | RaabtaNow' }}">
+        <meta name="twitter:description" content="{{ $seo['description'] ?? 'Discover serious marriage proposals across Pakistan with RaabtaNow.' }}">
         <meta name="twitter:image" content="https://raabtanow.com/images/raabtanow/privacy-trust.jpg">
 
-        <!-- JSON-LD Structured Data: Organization & WebSite -->
-        <script type="application/ld+json">
-        {
-            "&#64;context": "https://schema.org",
-            "&#64;graph": [
-                {
-                    "&#64;type": "Organization",
-                    "&#64;id": "https://raabtanow.com/#organization",
-                    "name": "RaabtaNow",
-                    "url": "https://raabtanow.com",
-                    "description": "Privacy-first Pakistani matrimonial and online rishta platform offering verified biodata, mutual proposal consent, and matchmaker agent assistance.",
-                    "logo": {
-                        "&#64;type": "ImageObject",
-                        "url": "https://raabtanow.com/favicon-192x192.png"
-                    },
-                    "knowsAbout": [
-                        "Pakistani Matrimonial",
-                        "Online Rishta in Pakistan",
-                        "Halal Matchmaking",
-                        "Muslim Matrimonial Service",
-                        "Nikah Proposals",
-                        "Overseas Pakistani Rishta",
-                        "Verified Family Matchmaking"
-                    ],
-                    "contactPoint": {
-                        "&#64;type": "ContactPoint",
-                        "telephone": "+92-323-9225450",
-                        "contactType": "customer service",
-                        "areaServed": ["PK", "AE", "SA", "GB", "US", "CA"],
-                        "availableLanguage": ["en", "ur"]
-                    },
-                    "address": {
-                        "&#64;type": "PostalAddress",
-                        "streetAddress": "Sector 48-C, Korangi",
-                        "addressLocality": "Karachi",
-                        "addressRegion": "Sindh",
-                        "addressCountry": "PK"
-                    },
-                    "sameAs": [
-                        "https://www.facebook.com/p/Raabta-Now-61594211561148/",
-                        "https://www.instagram.com/raabtanow/"
-                    ]
-                },
-                {
-                    "&#64;type": "WebSite",
-                    "&#64;id": "https://raabtanow.com/#website",
-                    "url": "https://raabtanow.com",
-                    "name": "RaabtaNow",
-                    "publisher": {
-                        "&#64;id": "https://raabtanow.com/#organization"
-                    },
-                    "inLanguage": "en-PK"
-                }
-                @if(!empty($seo['is_homepage']))
-                ,
-                {
-                    "&#64;type": "FAQPage",
-                    "&#64;id": "https://raabtanow.com/#faq",
-                    "mainEntity": [
-                        {
-                            "&#64;type": "Question",
-                            "name": "What is RaabtaNow and how does online rishta work in Pakistan?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "RaabtaNow is a privacy-first Pakistani matrimonial platform created to help individuals and families discover compatible marriage proposals (Nikah). Unlike dating apps, RaabtaNow requires verified email registrations, keeps all photographs and personal contact information completely hidden from the public, and only reveals contact numbers when both sides mutually accept a proposal and verify via SMS OTP."
-                            }
-                        },
-                        {
-                            "&#64;type": "Question",
-                            "name": "Is it free to register, search, and send rishta requests?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "Yes. It is 100% free to register an account, build your matrimonial biodata, search candidates with demographic filters, shortlist profiles, and send or receive rishta proposal requests. There are no monthly recurring subscriptions."
-                            }
-                        },
-                        {
-                            "&#64;type": "Question",
-                            "name": "How does RaabtaNow protect candidate privacy?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "Privacy is our founding pillar. No public profile photos are ever shown, preventing photo misuse or scraping. Phone numbers, home addresses, and email addresses remain strictly confidential. Other users only see relevant compatibility details such as age, religion, sect, education, profession, city, and personal values."
-                            }
-                        },
-                        {
-                            "&#64;type": "Question",
-                            "name": "How does private photo viewing work?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "Photographs are completely hidden from the public to protect family privacy and modesty. When both candidates mutually agree to exchange photos, private photo viewing is completely free after admin quality review and approval. All approved photos are protected by an irreversible dynamic watermark with the viewer's identity and hold-to-view screenshot prevention."
-                            }
-                        },
-                        {
-                            "&#64;type": "Question",
-                            "name": "When and how are contact details shared between families?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "Contact information is never shared automatically. First, candidate A sends a formal proposal request. If candidate B reviews the biodata and explicitly accepts, candidate A pays a one-time fee of Rs. 2,500 PKR. Both parties then complete SMS OTP verification on their active mobile numbers. Once verified, mutual phone numbers, names, and emails are unlocked on screen."
-                            }
-                        },
-                        {
-                            "&#64;type": "Question",
-                            "name": "Can I inquire directly or get matchmaker agent assistance on a candidate profile?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "Yes. Users can submit direct inquiries via the 'Inquire via Agent' (ایجنٹ رابطہ) option on candidate profiles. You can share your family details, contact number, and specific questions, and our dedicated matchmaking agent coordinates directly between both parties on WhatsApp to facilitate a respectful introduction."
-                            }
-                        },
-                        {
-                            "&#64;type": "Question",
-                            "name": "Is RaabtaNow available for Overseas Pakistanis?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "Yes. RaabtaNow serves overseas Pakistani families living in the UAE (Dubai, Abu Dhabi), Saudi Arabia, the United Kingdom, the United States, Canada, Australia, and Europe seeking compatible halal rishtas in Pakistan or abroad."
-                            }
-                        },
-                        {
-                            "&#64;type": "Question",
-                            "name": "Is RaabtaNow suitable for families and parents searching for their children?",
-                            "acceptedAnswer": {
-                                "&#64;type": "Answer",
-                                "text": "Absolutely. RaabtaNow was specifically engineered to respect Pakistani family traditions. Profiles can be registered and managed directly by candidates, parents, elder siblings, or guardians who desire a dignified, respectful, and halal search process."
-                            }
-                        }
-                    ]
-                }
-                @endif
-                @if(isset($seo['schema_type']) && in_array($seo['schema_type'], ['article', 'guide']))
-                ,
-                {
-                    "&#64;type": "Article",
-                    "&#64;id": "{{ $seo['canonical'] }}#article",
-                    "headline": "{{ addslashes($seo['title']) }}",
-                    "description": "{{ addslashes($seo['description']) }}",
-                    "mainEntityOfPage": "{{ $seo['canonical'] }}",
-                    "publisher": {
-                        "&#64;id": "https://raabtanow.com/#organization"
-                    },
-                    "inLanguage": "en-PK"
-                }
-                @endif
-                @if(isset($seo['schema_type']) && in_array($seo['schema_type'], ['profile', 'listing']))
-                ,
-                {
-                    "&#64;type": "ProfilePage",
-                    "&#64;id": "{{ $seo['canonical'] }}#webpage",
-                    "url": "{{ $seo['canonical'] }}",
-                    "name": "{{ addslashes($seo['title']) }}",
-                    "description": "{{ addslashes($seo['description']) }}",
-                    "isPartOf": {
-                        "&#64;id": "https://raabtanow.com/#website"
-                    }
-                }
-                @endif
-            ]
-        }
-        </script>
+        @if(!empty($seo['json_ld']))
+        <!-- JSON-LD Structured Data (Valid JSON, properly encoded) -->
+        <script type="application/ld+json">{!! json_encode($seo['json_ld'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+        @endif
         @else
-        <!-- Strictly protect private matrimonial and authentication pages from indexing -->
+        <!-- Strictly protect private matrimonial, authentication, and 404 pages from indexing -->
         <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
         @endif
 
@@ -207,10 +55,12 @@
         <link rel="alternate icon" href="/favicon.ico">
         <meta name="theme-color" content="#161B26">
 
-        <!-- Preconnect Google Fonts for Inter, Playfair and Urdu -->
+        <!-- Preconnect Google Fonts (Slimmed primary fonts + non-blocking Urdu font) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+        <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 
         <!-- Early Theme Initialization Script (Prevent Flash) -->
         <script>
@@ -257,6 +107,12 @@
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5SW4B2Q7"
         height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <!-- End Google Tag Manager (noscript) -->
+
+        @php
+            $ssr = $seo['ssr'] ?? null;
+            $ssrType = $ssr['type'] ?? null;
+        @endphp
+
         <div id="app">
             @if(isset($seo['is_indexable']) && $seo['is_indexable'])
             <div style="max-width:1120px;margin:0 auto;padding:24px 16px;font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.6;">
@@ -272,56 +128,318 @@
                         <a href="/register" style="color:#E11D74;font-weight:600;text-decoration:none;">Register Free</a>
                     </nav>
                 </header>
+
                 <main style="padding:32px 0;">
-                    <h1 style="font-size:32px;font-weight:800;line-height:1.2;margin:0 0 12px;">
-                        @if(!empty($seo['is_homepage']))
-                            Online Rishta in Pakistan — Privacy-First Pakistani Matrimonial Platform
-                        @else
-                            {{ $seo['title'] ?? 'RaabtaNow — Privacy-First Pakistani Matrimonial' }}
+                    @if($ssrType === 'homepage')
+                        <h1 style="font-size:32px;font-weight:800;line-height:1.2;margin:0 0 10px;">
+                            {{ $ssr['h1'] }}
+                        </h1>
+                        @if(!empty($ssr['couplet']))
+                        <p dir="rtl" style="font-size:15px;opacity:0.9;margin:0 0 12px;">"{{ $ssr['couplet'] }}"</p>
                         @endif
-                    </h1>
-                    <p style="font-size:16px;opacity:0.88;max-width:720px;margin:0 0 24px;">
-                        {{ $seo['description'] ?? 'Find compatible Pakistani rishtas online with complete privacy. Free registration, screened candidate biodata, and halal matrimonial matchmaking.' }}
-                    </p>
-                    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px;">
-                        <a href="/search" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#E11D74;color:#ffffff;font-weight:700;text-decoration:none;">Search Rishta Profiles</a>
-                        <a href="/register" style="display:inline-block;padding:10px 18px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);color:inherit;font-weight:600;text-decoration:none;">Create Free Profile</a>
-                    </div>
-                    @if(!empty($seo['is_homepage']))
-                    <section style="margin-bottom:28px;">
-                        <h2 style="font-size:22px;font-weight:700;margin:0 0 10px;">How RaabtaNow Works</h2>
-                        <ul style="padding-left:20px;margin:0;display:grid;gap:8px;">
-                            <li><strong>1. Dignified Private Profile (Free):</strong> Register free and build your matrimonial biodata with zero public photos or public phone numbers.</li>
-                            <li><strong>2. Filter &amp; Shortlist (Free):</strong> Search Pakistani and Overseas Pakistani rishta profiles by city, age, sect, education, and profession.</li>
-                            <li><strong>3. Two-Way Mutual Consent (Free):</strong> Send and receive formal rishta proposals with family involvement.</li>
-                            <li><strong>4. Verified SMS Unlock (Rs. 2,500 Fee):</strong> Only after mutual acceptance, the sender pays Rs. 2,500 PKR and both families complete SMS OTP verification to unlock contacts.</li>
-                        </ul>
-                    </section>
-                    <section style="margin-bottom:28px;">
-                        <h2 style="font-size:22px;font-weight:700;margin:0 0 10px;">Frequently Asked Questions</h2>
-                        <div style="display:grid;gap:12px;">
-                            <div>
-                                <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">What is RaabtaNow and how does online rishta work in Pakistan?</h3>
-                                <p style="margin:0;opacity:0.85;">RaabtaNow is a privacy-first Pakistani matrimonial platform for individuals and families seeking compatible marriage proposals (Nikah) across Karachi, Lahore, Islamabad, and overseas communities.</p>
-                            </div>
-                            <div>
-                                <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">Is it free to register, search, and send rishta requests?</h3>
-                                <p style="margin:0;opacity:0.85;">Yes. Registration, biodata creation, profile browsing, shortlisting, and sending or receiving rishta proposals are completely free with no monthly subscription.</p>
-                            </div>
-                            <div>
-                                <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">When and how are contact details shared between families?</h3>
-                                <p style="margin:0;opacity:0.85;">Contact details are never shared publicly. Only after both sides accept a proposal, the sender pays a one-time Rs. 2,500 PKR fee and both parties complete SMS OTP verification.</p>
-                            </div>
+                        <p style="font-size:16px;opacity:0.88;max-width:740px;margin:0 0 24px;">
+                            {{ $ssr['intro'] }}
+                        </p>
+                        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px;">
+                            <a href="/search" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#E11D74;color:#ffffff;font-weight:700;text-decoration:none;">Search Rishta Profiles</a>
+                            <a href="/register" style="display:inline-block;padding:10px 18px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);color:inherit;font-weight:600;text-decoration:none;">Create Free Profile</a>
                         </div>
-                    </section>
+
+                        <section style="margin-bottom:28px;">
+                            <h2 style="font-size:22px;font-weight:700;margin:0 0 10px;">How RaabtaNow Works</h2>
+                            <ul style="padding-left:20px;margin:0;display:grid;gap:8px;">
+                                <li><strong>1. Dignified Private Profile (Free):</strong> Register free and create your matrimonial biodata without exposing public photos or public phone numbers.</li>
+                                <li><strong>2. Filter &amp; Shortlist (Free):</strong> Search Pakistani and Overseas Pakistani rishta profiles by city, age, sect, education, and profession.</li>
+                                <li><strong>3. Two-Way Mutual Consent (Free):</strong> Send and receive formal rishta proposals with family involvement.</li>
+                                <li><strong>4. SMS OTP Contact Unlock (Rs. 2,500 Fee):</strong> Only after mutual acceptance, the sender pays Rs. 2,500 PKR and both parties complete SMS OTP confirmation to unlock phone numbers.</li>
+                            </ul>
+                        </section>
+
+                        @if(!empty($ssr['landing_pages']))
+                        <section style="margin-bottom:28px;">
+                            <h2 style="font-size:22px;font-weight:700;margin:0 0 12px;">Explore Online Rishta by City, Overseas Community &amp; Category</h2>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                @foreach($ssr['landing_pages'] as $lp)
+                                    <a href="/{{ $lp['slug'] }}" style="padding:6px 12px;border:1px solid rgba(148,163,184,0.3);border-radius:8px;color:inherit;text-decoration:none;font-size:14px;">{{ $lp['shortLabel'] }}</a>
+                                @endforeach
+                            </div>
+                        </section>
+                        @endif
+
+                        @if(!empty($ssr['guides']))
+                        <section style="margin-bottom:28px;">
+                            <h2 style="font-size:22px;font-weight:700;margin:0 0 12px;">Pakistani Marriage Guides &amp; Rishta Advice</h2>
+                            <ul style="padding-left:20px;margin:0;display:grid;gap:6px;">
+                                @foreach($ssr['guides'] as $g)
+                                    <li><a href="/guides/{{ $g['slug'] }}" style="color:inherit;">{{ $g['title'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        </section>
+                        @endif
+
+                        @if(!empty($ssr['faqs']))
+                        <section style="margin-bottom:28px;">
+                            <h2 style="font-size:22px;font-weight:700;margin:0 0 10px;">Frequently Asked Questions</h2>
+                            <div style="display:grid;gap:12px;">
+                                @foreach($ssr['faqs'] as $faq)
+                                <div>
+                                    <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">{{ $faq['q'] }}</h3>
+                                    <p style="margin:0;opacity:0.85;">{{ $faq['a'] }}</p>
+                                </div>
+                                @endforeach
+                            </div>
+                        </section>
+                        @endif
+
+                    @elseif($ssrType === 'landing' && !empty($ssr['page']))
+                        @php $lp = $ssr['page']; @endphp
+                        <nav aria-label="Breadcrumb" style="font-size:13px;opacity:0.8;margin-bottom:12px;">
+                            <a href="/" style="color:inherit;">Home</a> &rsaquo;
+                            <a href="/search" style="color:inherit;">Browse Profiles</a> &rsaquo;
+                            <span>{{ $lp['shortLabel'] }}</span>
+                        </nav>
+                        <h1 style="font-size:32px;font-weight:800;line-height:1.2;margin:0 0 10px;">{{ $lp['h1'] }}</h1>
+                        @if(!empty($lp['urduSubtitle']))
+                        <p dir="rtl" style="font-size:15px;opacity:0.9;margin:0 0 14px;">{{ $lp['urduSubtitle'] }}</p>
+                        @endif
+                        @foreach($lp['intro'] ?? [] as $para)
+                        <p style="font-size:16px;opacity:0.88;max-width:780px;margin:0 0 14px;">{{ $para }}</p>
+                        @endforeach
+
+                        @if(!empty($lp['highlights']))
+                        <section style="margin:24px 0;">
+                            <h2 style="font-size:20px;font-weight:700;margin:0 0 8px;">Key Highlights</h2>
+                            <ul style="padding-left:20px;margin:0;display:grid;gap:6px;">
+                                @foreach($lp['highlights'] as $item)
+                                <li>{{ $item }}</li>
+                                @endforeach
+                            </ul>
+                        </section>
+                        @endif
+
+                        @if(!empty($ssr['profiles']))
+                        <section style="margin:24px 0;">
+                            <h2 style="font-size:20px;font-weight:700;margin:0 0 12px;">Active Matrimonial Profiles — {{ $lp['shortLabel'] }}</h2>
+                            <ul style="padding-left:20px;margin:0;display:grid;gap:8px;">
+                                @foreach($ssr['profiles'] as $p)
+                                <li>
+                                    <a href="/profiles/{{ $p['code'] }}" style="color:inherit;font-weight:600;">
+                                        Candidate #{{ $p['code'] }} — {{ $p['age'] ? $p['age'].' yrs, ' : '' }}{{ $p['gender'] }}{{ $p['profession'] ? ', '.$p['profession'] : '' }}{{ $p['city'] ? ' in '.$p['city'] : '' }}
+                                    </a>
+                                    @if(!empty($p['education']) || !empty($p['sect']))
+                                    <span> ({{ implode(' • ', array_filter([$p['education'] ?? null, $p['sect'] ?? null, $p['marital_status'] ?? null])) }})</span>
+                                    @endif
+                                </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                        @endif
+
+                        @if(!empty($lp['faqs']))
+                        <section style="margin:24px 0;">
+                            <h2 style="font-size:20px;font-weight:700;margin:0 0 10px;">Frequently Asked Questions — {{ $lp['shortLabel'] }}</h2>
+                            @foreach($lp['faqs'] as $faq)
+                            <div style="margin-bottom:12px;">
+                                <h3 style="font-size:16px;font-weight:700;margin:0 0 4px;">{{ $faq['q'] }}</h3>
+                                <p style="margin:0;opacity:0.85;">{{ $faq['a'] }}</p>
+                            </div>
+                            @endforeach
+                        </section>
+                        @endif
+
+                        @if(!empty($ssr['related_pages']))
+                        <section style="margin:24px 0;">
+                            <h2 style="font-size:18px;font-weight:700;margin:0 0 10px;">Related Cities &amp; Categories</h2>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                @foreach($ssr['related_pages'] as $rel)
+                                    <a href="/{{ $rel['slug'] }}" style="padding:6px 12px;border:1px solid rgba(148,163,184,0.3);border-radius:8px;color:inherit;text-decoration:none;font-size:14px;">{{ $rel['shortLabel'] }}</a>
+                                @endforeach
+                            </div>
+                        </section>
+                        @endif
+
+                        @if(!empty($ssr['related_guides']))
+                        <section style="margin:24px 0;">
+                            <h2 style="font-size:18px;font-weight:700;margin:0 0 10px;">Helpful Rishta Guides</h2>
+                            <ul style="padding-left:20px;margin:0;display:grid;gap:6px;">
+                                @foreach($ssr['related_guides'] as $rg)
+                                    <li><a href="/guides/{{ $rg['slug'] }}" style="color:inherit;">{{ $rg['title'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        </section>
+                        @endif
+
+                    @elseif($ssrType === 'guide' && !empty($ssr['guide']))
+                        @php $guide = $ssr['guide']; @endphp
+                        <nav aria-label="Breadcrumb" style="font-size:13px;opacity:0.8;margin-bottom:12px;">
+                            <a href="/" style="color:inherit;">Home</a> &rsaquo;
+                            <a href="/guides" style="color:inherit;">Marriage Guides</a> &rsaquo;
+                            <span>{{ $guide['title'] }}</span>
+                        </nav>
+                        <article>
+                            <h1 style="font-size:30px;font-weight:800;line-height:1.25;margin:0 0 10px;">{{ $guide['title'] }}</h1>
+                            @if(!empty($guide['urduTitle']))
+                            <p dir="rtl" style="font-size:16px;opacity:0.9;margin:0 0 14px;">{{ $guide['urduTitle'] }}</p>
+                            @endif
+                            <p style="font-size:15px;opacity:0.88;margin:0 0 22px;">{{ $guide['excerpt'] }}</p>
+
+                            @foreach($guide['sections'] ?? [] as $sec)
+                            <section style="margin-bottom:22px;">
+                                @if(!empty($sec['heading']))
+                                <h2 style="font-size:21px;font-weight:700;margin:0 0 8px;">{{ $sec['heading'] }}</h2>
+                                @endif
+                                @if(!empty($sec['content']))
+                                <p style="margin:0 0 10px;white-space:pre-line;opacity:0.9;">{{ $sec['content'] }}</p>
+                                @endif
+                                @if(!empty($sec['bullets']))
+                                <ul style="padding-left:20px;margin:0 0 10px;display:grid;gap:6px;">
+                                    @foreach($sec['bullets'] as $b)
+                                    <li>{{ $b }}</li>
+                                    @endforeach
+                                </ul>
+                                @endif
+                                @if(!empty($sec['numbered']))
+                                <ol style="padding-left:20px;margin:0 0 10px;display:grid;gap:6px;">
+                                    @foreach($sec['numbered'] as $n)
+                                    <li>{{ $n }}</li>
+                                    @endforeach
+                                </ol>
+                                @endif
+                                @if(!empty($sec['subsections']))
+                                    @foreach($sec['subsections'] as $sub)
+                                    <div style="margin:12px 0;">
+                                        @if(!empty($sub['heading']))
+                                        <h3 style="font-size:17px;font-weight:700;margin:0 0 6px;">{{ $sub['heading'] }}</h3>
+                                        @endif
+                                        @if(!empty($sub['content']))
+                                        <p style="margin:0 0 8px;opacity:0.9;">{{ $sub['content'] }}</p>
+                                        @endif
+                                        @if(!empty($sub['numbered']))
+                                        <ol style="padding-left:20px;margin:0 0 8px;display:grid;gap:4px;">
+                                            @foreach($sub['numbered'] as $sn)
+                                            <li>{{ $sn }}</li>
+                                            @endforeach
+                                        </ol>
+                                        @endif
+                                    </div>
+                                    @endforeach
+                                @endif
+                                @if(!empty($sec['afterContent']))
+                                <p style="margin:8px 0 0;opacity:0.9;">{{ $sec['afterContent'] }}</p>
+                                @endif
+                            </section>
+                            @endforeach
+                        </article>
+
+                        @if(!empty($ssr['related_guides']))
+                        <section style="margin-top:28px;padding-top:16px;border-top:1px solid rgba(148,163,184,0.2);">
+                            <h2 style="font-size:18px;font-weight:700;margin:0 0 8px;">More Pakistani Rishta Guides</h2>
+                            <ul style="padding-left:20px;margin:0;display:grid;gap:6px;">
+                                @foreach($ssr['related_guides'] as $rg)
+                                <li><a href="/guides/{{ $rg['slug'] }}" style="color:inherit;">{{ $rg['title'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        </section>
+                        @endif
+
+                    @elseif($ssrType === 'guides_hub')
+                        <h1 style="font-size:32px;font-weight:800;line-height:1.2;margin:0 0 12px;">{{ $ssr['h1'] }}</h1>
+                        <p style="font-size:16px;opacity:0.88;margin:0 0 24px;">{{ $seo['description'] }}</p>
+                        <ul style="padding-left:20px;margin:0;display:grid;gap:14px;">
+                            @foreach($ssr['guides'] ?? [] as $g)
+                            <li>
+                                <a href="/guides/{{ $g['slug'] }}" style="color:inherit;font-weight:700;font-size:17px;">{{ $g['title'] }}</a>
+                                <p style="margin:4px 0 0;opacity:0.85;font-size:14px;">{{ $g['excerpt'] }}</p>
+                            </li>
+                            @endforeach
+                        </ul>
+
+                    @elseif($ssrType === 'profile' && !empty($ssr['profile']))
+                        @php $p = $ssr['profile']; @endphp
+                        <nav aria-label="Breadcrumb" style="font-size:13px;opacity:0.8;margin-bottom:12px;">
+                            <a href="/" style="color:inherit;">Home</a> &rsaquo;
+                            <a href="/search" style="color:inherit;">Search Profiles</a> &rsaquo;
+                            <span>Candidate #{{ $p['code'] }}</span>
+                        </nav>
+                        <h1 style="font-size:28px;font-weight:800;margin:0 0 12px;">
+                            Candidate #{{ $p['code'] }} — {{ $p['age'] ? $p['age'].' Yrs ' : '' }}{{ $p['gender'] }}{{ $p['city'] ? ' in '.$p['city'] : '' }}
+                        </h1>
+                        <ul style="padding-left:20px;margin:0 0 16px;display:grid;gap:6px;">
+                            @if(!empty($p['city']))<li><strong>City:</strong> {{ $p['city'] }}, Pakistan</li>@endif
+                            @if(!empty($p['religion']))<li><strong>Religion:</strong> {{ $p['religion'] }}{{ !empty($p['sect']) ? ' ('.$p['sect'].')' : '' }}</li>@endif
+                            @if(!empty($p['education']))<li><strong>Education:</strong> {{ $p['education'] }}</li>@endif
+                            @if(!empty($p['profession']))<li><strong>Profession:</strong> {{ $p['profession'] }}</li>@endif
+                            @if(!empty($p['marital_status']))<li><strong>Marital Status:</strong> {{ $p['marital_status'] }}</li>@endif
+                            @if(!empty($p['managed_by']))<li><strong>Managed By:</strong> {{ $p['managed_by'] }}</li>@endif
+                        </ul>
+                        @if(!empty($p['about']))
+                        <p style="margin:0 0 18px;opacity:0.9;">{{ $p['about'] }}</p>
+                        @endif
+                        <p style="font-size:14px;opacity:0.85;">
+                            Explore more matches:
+                            @if(!empty($p['city_slug']))
+                            <a href="/{{ $p['city_slug'] }}" style="color:#E11D74;margin-right:12px;">Online Rishta in {{ $p['city'] }}</a>
+                            @endif
+                            @if(!empty($p['profession_slug']))
+                            <a href="/{{ $p['profession_slug'] }}" style="color:#E11D74;margin-right:12px;">{{ $p['profession'] }} Rishta Pakistan</a>
+                            @endif
+                            <a href="/search" style="color:#E11D74;">All Pakistani Rishta Profiles</a>
+                        </p>
+
+                    @else
+                        <h1 style="font-size:32px;font-weight:800;line-height:1.2;margin:0 0 12px;">
+                            {{ $ssr['h1'] ?? ($seo['title'] ?? 'RaabtaNow') }}
+                        </h1>
+                        <p style="font-size:16px;opacity:0.88;max-width:740px;margin:0 0 24px;">
+                            {{ $seo['description'] ?? '' }}
+                        </p>
+                        @if(!empty($ssr['summary']))
+                        <ul style="padding-left:20px;margin:0 0 24px;display:grid;gap:8px;">
+                            @foreach($ssr['summary'] as $line)
+                            <li>{{ $line }}</li>
+                            @endforeach
+                        </ul>
+                        @endif
+                        @if(!empty($ssr['profiles']))
+                        <section style="margin:20px 0;">
+                            <h2 style="font-size:20px;font-weight:700;margin:0 0 10px;">Recent Active Matrimonial Profiles</h2>
+                            <ul style="padding-left:20px;margin:0;display:grid;gap:8px;">
+                                @foreach($ssr['profiles'] as $p)
+                                <li>
+                                    <a href="/profiles/{{ $p['code'] }}" style="color:inherit;font-weight:600;">
+                                        Candidate #{{ $p['code'] }} — {{ $p['age'] ? $p['age'].' yrs, ' : '' }}{{ $p['gender'] }}{{ $p['profession'] ? ', '.$p['profession'] : '' }}{{ $p['city'] ? ' in '.$p['city'] : '' }}
+                                    </a>
+                                </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                        @endif
+                        @if(!empty($ssr['landing_pages']))
+                        <section style="margin:20px 0;">
+                            <h2 style="font-size:18px;font-weight:700;margin:0 0 10px;">Browse by City &amp; Category</h2>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                @foreach($ssr['landing_pages'] as $lp)
+                                    <a href="/{{ $lp['slug'] }}" style="padding:6px 12px;border:1px solid rgba(148,163,184,0.3);border-radius:8px;color:inherit;text-decoration:none;font-size:14px;">{{ $lp['shortLabel'] }}</a>
+                                @endforeach
+                            </div>
+                        </section>
+                        @endif
                     @endif
                 </main>
-                <footer style="padding-top:16px;border-top:1px solid rgba(148,163,184,0.2);font-size:13px;opacity:0.8;display:flex;flex-wrap:wrap;gap:14px;">
+
+                <footer style="padding-top:16px;border-top:1px solid rgba(148,163,184,0.2);font-size:13px;opacity:0.85;display:flex;flex-wrap:wrap;gap:14px;">
+                    <a href="/rishta-in-karachi" style="color:inherit;">Karachi Rishta</a>
+                    <a href="/rishta-in-lahore" style="color:inherit;">Lahore Rishta</a>
+                    <a href="/rishta-in-islamabad" style="color:inherit;">Islamabad Rishta</a>
+                    <a href="/overseas-pakistani-rishta" style="color:inherit;">Overseas Rishta</a>
+                    <a href="/doctor-rishta-pakistan" style="color:inherit;">Doctor Rishta</a>
+                    <a href="/second-marriage-rishta-pakistan" style="color:inherit;">Second Marriage</a>
+                    <a href="/free-rishta-website-pakistan" style="color:inherit;">Free Rishta</a>
+                    <a href="/guides" style="color:inherit;">Marriage Guides</a>
                     <a href="/privacy-policy" style="color:inherit;">Privacy Policy</a>
-                    <a href="/terms" style="color:inherit;">Terms &amp; Conditions</a>
+                    <a href="/terms" style="color:inherit;">Terms</a>
                     <a href="/refund-policy" style="color:inherit;">Refund Policy</a>
                     <a href="/child-safety" style="color:inherit;">Child Safety</a>
-                    <a href="/guides" style="color:inherit;">Rishta Guides</a>
                 </footer>
             </div>
             @else
@@ -331,7 +449,7 @@
             @endif
         </div>
 
-        <!--Start of Tawk.to Script-->
+        <!-- Deferred Tawk.to Live Chat Script (Loads on user interaction or after 5s so LCP is never blocked) -->
         <script type="text/javascript">
         var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
         Tawk_API.onLoad = function(){
@@ -345,15 +463,29 @@
             }
         };
         (function(){
-        var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-        s1.id='tawk-script';
-        s1.async=true;
-        s1.src='https://embed.tawk.to/6ad7ca018e1f2934c918420a/1k5deq690';
-        s1.charset='UTF-8';
-        s1.setAttribute('crossorigin','*');
-        s0.parentNode.insertBefore(s1,s0);
+            var loaded = false;
+            function loadTawk() {
+                if (loaded || document.getElementById('tawk-script')) return;
+                loaded = true;
+                var s1 = document.createElement('script'), s0 = document.getElementsByTagName('script')[0];
+                s1.id = 'tawk-script';
+                s1.async = true;
+                s1.src = 'https://embed.tawk.to/6ad7ca018e1f2934c918420a/1k5deq690';
+                s1.charset = 'UTF-8';
+                s1.setAttribute('crossorigin', '*');
+                if (s0 && s0.parentNode) {
+                    s0.parentNode.insertBefore(s1, s0);
+                } else {
+                    document.head.appendChild(s1);
+                }
+            }
+            window.__loadRaabtaTawk = loadTawk;
+            ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'].forEach(function(evt){
+                window.addEventListener(evt, loadTawk, { once: true, passive: true });
+            });
+            setTimeout(loadTawk, 5000);
         })();
         </script>
-        <!--End of Tawk.to Script-->
+        <!-- End Deferred Tawk.to Script -->
     </body>
 </html>
