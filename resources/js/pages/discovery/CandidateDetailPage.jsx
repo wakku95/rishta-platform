@@ -295,15 +295,34 @@ export default function CandidateDetailPage() {
   const professionSlug = getProfessionLandingSlug(profile.profession);
   const sectSlug = profile.religion === 'Islam' ? getSectLandingSlug(profile.sect) : null;
 
+  const cleanVal = (v) => {
+    if (!v) return null;
+    const lower = String(v).trim().toLowerCase();
+    if (!lower || ['other', 'prefer not to say', 'n/a', 'none', 'no religion'].includes(lower)) return null;
+    return String(v).trim();
+  };
+  const cleanSect = profile.religion === 'Islam' ? cleanVal(profile.sect) : null;
+  const cleanProf = cleanVal(profile.profession);
+  const cleanCity = cleanVal(profile.city);
+  const cleanEdu = cleanVal(profile.education);
+
   const seoTitleParts = [
     profile.age ? `${profile.age} Yrs` : null,
-    profile.religion === 'Islam' && profile.sect ? profile.sect : null,
+    cleanSect,
     profile.gender ? `${profile.gender.charAt(0).toUpperCase()}${profile.gender.slice(1)}` : 'Candidate',
-    profile.profession ? `(${profile.profession})` : null,
-    profile.city ? `in ${profile.city}` : null,
+    cleanProf ? `(${cleanProf})` : null,
+    cleanCity ? `in ${cleanCity}` : null,
   ].filter(Boolean);
-  const seoTitle = `${seoTitleParts.join(' ')} | Profile ${profile.profile_code} | RaabtaNow`;
-  const seoDesc = `View matrimonial biodata for ${seoTitleParts.join(', ')}. Explore serious Pakistani marriage proposals privately on RaabtaNow.`;
+  const seoDescParts = [
+    profile.age ? `${profile.age} Yrs` : null,
+    cleanSect,
+    profile.gender ? `${profile.gender.charAt(0).toUpperCase()}${profile.gender.slice(1)}` : 'Candidate',
+    cleanEdu,
+    cleanProf,
+    cleanCity ? `based in ${cleanCity}` : null,
+  ].filter(Boolean);
+  const seoTitle = `${seoTitleParts.join(' ') || 'Matrimonial Profile'} | Profile ${profile.profile_code} | RaabtaNow`;
+  const seoDesc = `View matrimonial biodata for ${seoDescParts.join(', ') || `Candidate #${profile.profile_code}`}. Explore serious Pakistani marriage proposals privately on RaabtaNow.`;
 
   return (
     <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">

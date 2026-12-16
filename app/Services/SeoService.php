@@ -396,7 +396,7 @@ class SeoService
             }
 
             try {
-                $profile = Profile::with('user')
+                $profile = Profile::with(['user', 'preferences'])
                     ->where('profile_code', $profileCode)
                     ->where('profile_status', 'active')
                     ->whereHas('user', function ($q) {
@@ -408,21 +408,54 @@ class SeoService
                 if ($profile) {
                     $age = $profile->age ? "{$profile->age} Yrs" : null;
                     $gender = $profile->gender ? ucfirst($profile->gender) : 'Candidate';
-                    $profession = $profile->profession ? ucwords(str_replace('_', ' ', $profile->profession)) : null;
-                    $city = $profile->city ? ucwords($profile->city) : null;
-                    $sect = ($profile->religion === 'Islam' && $profile->sect) ? $profile->sect : null;
+                    $cleanProfession = self::cleanDisplayValue($profile->profession ? ucwords(str_replace('_', ' ', $profile->profession)) : null);
+                    $cleanCity = self::cleanDisplayValue($profile->city ? ucwords($profile->city) : null);
+                    $cleanSect = ($profile->religion === 'Islam') ? self::cleanDisplayValue($profile->sect) : null;
+                    $cleanEducation = self::cleanDisplayValue($profile->education);
+                    $maritalStatus = $profile->marital_status ? ucwords(str_replace('_', ' ', $profile->marital_status)) : null;
+                    $managedBy = self::formatManagedBy($profile->managed_by);
 
-                    $titleParts = array_filter([$age, $sect, $gender, $profession ? "($profession)" : null, $city ? "in $city" : null]);
-                    $titleDesc = implode(' ', $titleParts);
+                    $titleParts = array_filter([
+                        $age,
+                        $cleanSect,
+                        $gender,
+                        $cleanProfession ? "({$cleanProfession})" : null,
+                        $cleanCity ? "in {$cleanCity}" : null,
+                    ]);
+                    $titleDesc = implode(' ', $titleParts) ?: "Matrimonial Profile";
                     $title = "{$titleDesc} | Profile {$profile->profile_code} | RaabtaNow";
 
-                    $descParts = array_filter([$age, $sect, $gender, $profession, $city ? "based in $city" : null]);
-                    $descBio = implode(', ', $descParts);
+                    $descParts = array_filter([
+                        $age,
+                        $cleanSect,
+                        $gender,
+                        $cleanEducation,
+                        $cleanProfession,
+                        $cleanCity ? "based in {$cleanCity}" : null,
+                    ]);
+                    $descBio = implode(', ', $descParts) ?: "Candidate #{$profile->profile_code}";
                     $description = "View matrimonial biodata for {$descBio}. Explore serious Pakistani marriage proposals privately on RaabtaNow.";
                     $canonical = $baseUrl . '/profiles/' . $profile->profile_code;
 
                     $citySlug = self::mapCityToLandingSlug($profile->city);
                     $professionSlug = self::mapProfessionToLandingSlug($profile->profession);
+                    $sectSlug = ($profile->religion === 'Islam') ? self::mapSectToLandingSlug($profile->sect) : null;
+
+                    $summary = self::buildFactualProfileSummary(
+                        $profile->profile_code,
+                        $profile->age,
+                        $gender,
+                        $maritalStatus,
+                        $cleanSect,
+                        $cleanCity,
+                        $cleanEducation,
+                        $cleanProfession,
+                        $managedBy,
+                        false
+                    );
+
+                    $prefsSummary = self::formatPreferencesSummary($profile->preferences);
+                    $similarProfiles = self::fetchSimilarProfiles($profile, 4);
 
                     $payload = [
                         'title' => $title,
@@ -432,6 +465,7 @@ class SeoService
                         'is_homepage' => false,
                         'schema_type' => 'profile',
                         'breadcrumb' => 'Profile ' . $profile->profile_code,
+                        'date_modified' => $profile->updated_at ? $profile->updated_at->toIso8601String() : null,
                         'http_status' => 200,
                         'ssr' => [
                             'type' => 'profile',
@@ -439,16 +473,26 @@ class SeoService
                                 'code' => $profile->profile_code,
                                 'age' => $profile->age,
                                 'gender' => $gender,
+                                'gender_raw' => $profile->gender,
                                 'city' => $profile->city,
+                                'clean_city' => $cleanCity,
                                 'religion' => $profile->religion,
-                                'sect' => $sect,
+                                'sect' => $cleanSect,
                                 'education' => $profile->education,
+                                'clean_education' => $cleanEducation,
                                 'profession' => $profile->profession,
-                                'marital_status' => $profile->marital_status ? ucwords(str_replace('_', ' ', $profile->marital_status)) : null,
-                                'managed_by' => $profile->managed_by ? ucwords(str_replace('_', ' ', $profile->managed_by)) : null,
+                                'clean_profession' => $cleanProfession,
+                                'marital_status' => $maritalStatus,
+                                'height_formatted' => $profile->height_formatted,
+                                'managed_by' => $managedBy,
+                                'summary' => $summary,
                                 'about' => $profile->isAboutApproved() ? $profile->about : null,
+                                'preferences' => $prefsSummary,
+                                'similar_profiles' => $similarProfiles,
                                 'city_slug' => $citySlug,
                                 'profession_slug' => $professionSlug,
+                                'sect_slug' => $sectSlug,
+                                'is_assisted' => false,
                             ],
                         ],
                     ];
@@ -472,20 +516,56 @@ class SeoService
                     ->first();
 
                 if ($listing) {
-                    $age = $listing->date_of_birth ? "{$listing->date_of_birth->age} Yrs" : null;
-                    $gender = $listing->gender ? ucfirst($listing->gender) : 'Proposal';
-                    $profession = $listing->profession ? ucwords(str_replace('_', ' ', $listing->profession)) : null;
-                    $city = $listing->city ? ucwords($listing->city) : null;
-                    $sect = ($listing->religion === 'Islam' && $listing->sect) ? $listing->sect : null;
+                    $ageInt = $listing->date_of_birth ? $listing->date_of_birth->age : null;
+                    $age = $ageInt ? "{$ageInt} Yrs" : null;
+                    $gender = $listing->gender ? ucfirst($listing->gender) : 'Candidate';
+                    $cleanProfession = self::cleanDisplayValue($listing->profession ? ucwords(str_replace('_', ' ', $listing->profession)) : null);
+                    $cleanCity = self::cleanDisplayValue($listing->city ? ucwords($listing->city) : null);
+                    $cleanSect = ($listing->religion === 'Islam') ? self::cleanDisplayValue($listing->sect) : null;
+                    $cleanEducation = self::cleanDisplayValue($listing->education);
+                    $maritalStatus = $listing->marital_status ? ucwords(str_replace('_', ' ', $listing->marital_status)) : null;
+                    $managedBy = self::formatManagedBy($listing->managed_by);
 
-                    $titleParts = array_filter([$age, $sect, $gender, $profession ? "($profession)" : null, $city ? "in $city" : null]);
-                    $titleDesc = implode(' ', $titleParts);
+                    $titleParts = array_filter([
+                        $age,
+                        $cleanSect,
+                        $gender,
+                        $cleanProfession ? "({$cleanProfession})" : null,
+                        $cleanCity ? "in {$cleanCity}" : null,
+                    ]);
+                    $titleDesc = implode(' ', $titleParts) ?: 'Assisted Proposal';
                     $title = "{$titleDesc} | Assisted Listing {$listing->listing_code} | RaabtaNow";
 
-                    $descParts = array_filter([$age, $sect, $gender, $profession, $city ? "in $city" : null]);
-                    $descBio = implode(', ', $descParts);
+                    $descParts = array_filter([
+                        $age,
+                        $cleanSect,
+                        $gender,
+                        $cleanEducation,
+                        $cleanProfession,
+                        $cleanCity ? "in {$cleanCity}" : null,
+                    ]);
+                    $descBio = implode(', ', $descParts) ?: "Listing #{$listing->listing_code}";
                     $description = "Assisted matrimonial proposal for {$descBio}. Managed through RaabtaNow matchmaker support with family privacy.";
                     $canonical = $baseUrl . '/listings/' . $listing->listing_code;
+
+                    $heightFormatted = null;
+                    if ($listing->height) {
+                        $totalInches = round($listing->height / 2.54);
+                        $heightFormatted = sprintf("%d'%d\" (%d cm)", floor($totalInches / 12), $totalInches % 12, $listing->height);
+                    }
+
+                    $summary = self::buildFactualProfileSummary(
+                        $listing->listing_code,
+                        $ageInt,
+                        $gender,
+                        $maritalStatus,
+                        $cleanSect,
+                        $cleanCity,
+                        $cleanEducation,
+                        $cleanProfession,
+                        $managedBy,
+                        true
+                    );
 
                     $payload = [
                         'title' => $title,
@@ -495,23 +575,37 @@ class SeoService
                         'is_homepage' => false,
                         'schema_type' => 'listing',
                         'breadcrumb' => 'Listing ' . $listing->listing_code,
+                        'date_modified' => $listing->updated_at ? $listing->updated_at->toIso8601String() : null,
                         'http_status' => 200,
                         'ssr' => [
                             'type' => 'profile',
                             'profile' => [
                                 'code' => $listing->listing_code,
-                                'age' => $listing->date_of_birth ? $listing->date_of_birth->age : null,
+                                'age' => $ageInt,
                                 'gender' => $gender,
+                                'gender_raw' => $listing->gender,
                                 'city' => $listing->city,
+                                'clean_city' => $cleanCity,
                                 'religion' => $listing->religion,
-                                'sect' => $sect,
+                                'sect' => $cleanSect,
                                 'education' => $listing->education,
+                                'clean_education' => $cleanEducation,
                                 'profession' => $listing->profession,
-                                'marital_status' => $listing->marital_status ? ucwords(str_replace('_', ' ', $listing->marital_status)) : null,
-                                'managed_by' => $listing->managed_by ? ucwords(str_replace('_', ' ', $listing->managed_by)) : null,
+                                'clean_profession' => $cleanProfession,
+                                'marital_status' => $maritalStatus,
+                                'height_formatted' => $heightFormatted,
+                                'managed_by' => $managedBy,
+                                'summary' => $summary,
                                 'about' => $listing->public_about,
+                                'preferences' => [],
+                                'similar_profiles' => self::fetchSampleProfiles(
+                                    array_filter(['city' => $cleanCity, 'gender' => $listing->gender]),
+                                    4
+                                ),
                                 'city_slug' => self::mapCityToLandingSlug($listing->city),
                                 'profession_slug' => self::mapProfessionToLandingSlug($listing->profession),
+                                'sect_slug' => ($listing->religion === 'Islam') ? self::mapSectToLandingSlug($listing->sect) : null,
+                                'is_assisted' => true,
                             ],
                         ],
                     ];
@@ -703,6 +797,206 @@ class SeoService
     }
 
     /**
+     * Map canonical sect value to its SEO landing slug if one exists.
+     */
+    public static function mapSectToLandingSlug(?string $sect): ?string
+    {
+        if (!$sect) {
+            return null;
+        }
+
+        $map = [
+            'Sunni' => 'sunni-rishta-pakistan',
+            'Shia' => 'shia-rishta-pakistan',
+        ];
+
+        return $map[$sect] ?? null;
+    }
+
+    /**
+     * Filter out generic placeholder options ("Other", "Prefer not to say") from SEO titles & summaries.
+     */
+    private static function cleanDisplayValue(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return null;
+        }
+        $ignored = ['other', 'prefer not to say', 'n/a', 'none', 'no religion'];
+        if (in_array(strtolower($trimmed), $ignored, true)) {
+            return null;
+        }
+
+        return $trimmed;
+    }
+
+    /**
+     * Format managed_by slug into human-readable label.
+     */
+    private static function formatManagedBy(?string $managedBy): ?string
+    {
+        if (!$managedBy) {
+            return null;
+        }
+
+        return match (strtolower($managedBy)) {
+            'myself' => 'Candidate (Self)',
+            'parent' => 'Parents',
+            'sibling' => 'Brother / Sister',
+            'guardian' => 'Guardian',
+            'family' => 'Family Member',
+            default => ucwords(str_replace('_', ' ', $managedBy)),
+        };
+    }
+
+    /**
+     * Build a concise, factual 2-sentence summary using only real, non-placeholder fields.
+     */
+    private static function buildFactualProfileSummary(
+        string $code,
+        ?int $age,
+        string $gender,
+        ?string $maritalStatus,
+        ?string $cleanSect,
+        ?string $cleanCity,
+        ?string $cleanEducation,
+        ?string $cleanProfession,
+        ?string $managedBy,
+        bool $isAssisted
+    ): string {
+        $descriptor = implode(' ', array_filter([
+            $age ? "{$age}-year-old" : null,
+            $maritalStatus ? strtolower($maritalStatus) : null,
+            $cleanSect,
+            strtolower($gender),
+        ]));
+
+        $sentence1 = ($isAssisted ? "Assisted listing #{$code}" : "Candidate #{$code}") . ' is ' . ($descriptor ? "a {$descriptor}" : 'an active matrimonial candidate');
+        if ($cleanCity) {
+            $sentence1 .= " based in {$cleanCity}, Pakistan";
+        }
+        if ($cleanEducation && $cleanProfession) {
+            $sentence1 .= " with {$cleanEducation} education working in {$cleanProfession}";
+        } elseif ($cleanEducation) {
+            $sentence1 .= " with {$cleanEducation} education";
+        } elseif ($cleanProfession) {
+            $sentence1 .= " working in {$cleanProfession}";
+        }
+        $sentence1 .= '.';
+
+        $sentence2 = $managedBy
+            ? "This profile is managed by {$managedBy} for serious marriage proposals on RaabtaNow with zero public photos and mutual-consent contact unlock."
+            : 'This profile is open to serious marriage proposals on RaabtaNow with zero public photos and mutual-consent contact unlock.';
+
+        return $sentence1 . ' ' . $sentence2;
+    }
+
+    /**
+     * Extract non-sensitive public partner preference rows for structured HTML display.
+     *
+     * @param \App\Models\ProfilePreference|null $prefs
+     * @return array<string, string>
+     */
+    private static function formatPreferencesSummary($prefs): array
+    {
+        if (!$prefs) {
+            return [];
+        }
+
+        $items = [];
+        if (!empty($prefs->min_age) && !empty($prefs->max_age)) {
+            $items['Preferred Age'] = "{$prefs->min_age} – {$prefs->max_age} years";
+        }
+        if (!empty($prefs->preferred_cities) && is_array($prefs->preferred_cities)) {
+            $cities = array_values(array_filter(array_map([self::class, 'cleanDisplayValue'], $prefs->preferred_cities)));
+            if (!empty($cities)) {
+                $items['Preferred Cities'] = implode(', ', $cities);
+            }
+        }
+        $prefReligion = self::cleanDisplayValue($prefs->preferred_religion);
+        $prefSect = ($prefReligion === 'Islam') ? self::cleanDisplayValue($prefs->preferred_sect) : null;
+        if ($prefReligion) {
+            $items['Preferred Faith'] = $prefSect ? "{$prefReligion} ({$prefSect})" : $prefReligion;
+        }
+        $prefEdu = self::cleanDisplayValue($prefs->preferred_education);
+        if ($prefEdu) {
+            $items['Minimum Education'] = $prefEdu;
+        }
+        if (!empty($prefs->preferred_marital_status) && is_array($prefs->preferred_marital_status)) {
+            $statuses = array_map(
+                fn (string $s) => ucwords(str_replace('_', ' ', $s)),
+                $prefs->preferred_marital_status
+            );
+            if (!empty($statuses)) {
+                $items['Marital Status'] = implode(', ', $statuses);
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * Fetch 4 similar active profiles for internal linking on candidate detail pages.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function fetchSimilarProfiles(Profile $current, int $limit = 4): array
+    {
+        try {
+            $baseQuery = fn () => Profile::query()
+                ->where('id', '!=', $current->id)
+                ->where('profile_status', 'active')
+                ->where('gender', $current->gender)
+                ->whereHas('user', function ($q) {
+                    $q->where('status', '!=', 'suspended')
+                        ->whereNotNull('email_verified_at');
+                });
+
+            $cleanCity = self::cleanDisplayValue($current->city);
+            $rows = collect();
+
+            if ($cleanCity) {
+                $rows = $baseQuery()->where('city', $cleanCity)->latest('updated_at')->limit($limit)->get();
+            }
+
+            if ($rows->count() < $limit) {
+                $excludeIds = $rows->pluck('id')->push($current->id)->all();
+                $more = Profile::query()
+                    ->whereNotIn('id', $excludeIds)
+                    ->where('profile_status', 'active')
+                    ->where('gender', $current->gender)
+                    ->whereHas('user', function ($q) {
+                        $q->where('status', '!=', 'suspended')
+                            ->whereNotNull('email_verified_at');
+                    })
+                    ->latest('updated_at')
+                    ->limit($limit - $rows->count())
+                    ->get();
+                $rows = $rows->concat($more);
+            }
+
+            $result = [];
+            foreach ($rows as $p) {
+                $result[] = [
+                    'code' => $p->profile_code,
+                    'age' => $p->age,
+                    'gender' => $p->gender ? ucfirst($p->gender) : 'Candidate',
+                    'city' => self::cleanDisplayValue($p->city),
+                    'profession' => self::cleanDisplayValue($p->profession),
+                    'education' => self::cleanDisplayValue($p->education),
+                ];
+            }
+
+            return $result;
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    /**
      * Build a valid JSON-LD @graph array (encoded cleanly via json_encode—no HTML entities!).
      *
      * @param array<string, mixed> $seo
@@ -849,17 +1143,48 @@ class SeoService
             ]);
         }
 
-        // Dynamic Profiles & Assisted Listings: ProfilePage + BreadcrumbList
+        // Dynamic Profiles & Assisted Listings: ProfilePage (with required mainEntity Person) + BreadcrumbList
         if (in_array($seo['schema_type'] ?? '', ['profile', 'listing'], true)) {
-            $graph[] = [
+            $profileInfo = $seo['ssr']['profile'] ?? [];
+            $code = $profileInfo['code'] ?? '';
+
+            $mainEntity = [
+                '@type' => 'Person',
+                '@id' => $seo['canonical'] . '#person',
+                'name' => $code ? "Candidate #{$code}" : ($seo['breadcrumb'] ?? 'Matrimonial Candidate'),
+                'description' => $seo['description'],
+            ];
+            if ($code !== '') {
+                $mainEntity['identifier'] = $code;
+            }
+            if (!empty($profileInfo['gender_raw'])) {
+                $mainEntity['gender'] = ucfirst((string) $profileInfo['gender_raw']);
+            }
+            if (!empty($profileInfo['clean_profession'])) {
+                $mainEntity['jobTitle'] = $profileInfo['clean_profession'];
+            }
+            if (!empty($profileInfo['clean_city'])) {
+                $mainEntity['homeLocation'] = [
+                    '@type' => 'Place',
+                    'name' => $profileInfo['clean_city'] . ', Pakistan',
+                ];
+            }
+
+            $profileNode = [
                 '@type' => 'ProfilePage',
                 '@id' => $seo['canonical'] . '#webpage',
                 'url' => $seo['canonical'],
                 'name' => $seo['title'],
                 'description' => $seo['description'],
+                'mainEntity' => $mainEntity,
                 'isPartOf' => ['@id' => $baseUrl . '/#website'],
                 'inLanguage' => 'en-PK',
             ];
+            if (!empty($seo['date_modified'])) {
+                $profileNode['dateModified'] = $seo['date_modified'];
+            }
+
+            $graph[] = $profileNode;
 
             $graph[] = self::buildBreadcrumbSchema([
                 ['name' => 'Home', 'url' => $baseUrl . '/'],

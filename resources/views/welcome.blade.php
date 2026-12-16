@@ -361,30 +361,76 @@
                             <a href="/search" style="color:inherit;">Search Profiles</a> &rsaquo;
                             <span>Candidate #{{ $p['code'] }}</span>
                         </nav>
-                        <h1 style="font-size:28px;font-weight:800;margin:0 0 12px;">
-                            Candidate #{{ $p['code'] }} — {{ $p['age'] ? $p['age'].' Yrs ' : '' }}{{ $p['gender'] }}{{ $p['city'] ? ' in '.$p['city'] : '' }}
-                        </h1>
-                        <ul style="padding-left:20px;margin:0 0 16px;display:grid;gap:6px;">
-                            @if(!empty($p['city']))<li><strong>City:</strong> {{ $p['city'] }}, Pakistan</li>@endif
-                            @if(!empty($p['religion']))<li><strong>Religion:</strong> {{ $p['religion'] }}{{ !empty($p['sect']) ? ' ('.$p['sect'].')' : '' }}</li>@endif
-                            @if(!empty($p['education']))<li><strong>Education:</strong> {{ $p['education'] }}</li>@endif
-                            @if(!empty($p['profession']))<li><strong>Profession:</strong> {{ $p['profession'] }}</li>@endif
-                            @if(!empty($p['marital_status']))<li><strong>Marital Status:</strong> {{ $p['marital_status'] }}</li>@endif
-                            @if(!empty($p['managed_by']))<li><strong>Managed By:</strong> {{ $p['managed_by'] }}</li>@endif
-                        </ul>
-                        @if(!empty($p['about']))
-                        <p style="margin:0 0 18px;opacity:0.9;">{{ $p['about'] }}</p>
-                        @endif
-                        <p style="font-size:14px;opacity:0.85;">
-                            Explore more matches:
-                            @if(!empty($p['city_slug']))
-                            <a href="/{{ $p['city_slug'] }}" style="color:#E11D74;margin-right:12px;">Online Rishta in {{ $p['city'] }}</a>
+                        <article>
+                            <h1 style="font-size:28px;font-weight:800;margin:0 0 10px;">
+                                Candidate #{{ $p['code'] }} — {{ $p['age'] ? $p['age'].' Yrs ' : '' }}{{ !empty($p['sect']) ? $p['sect'].' ' : '' }}{{ $p['gender'] }}{{ !empty($p['clean_city']) ? ' in '.$p['clean_city'] : '' }}
+                            </h1>
+                            @if(!empty($p['summary']))
+                            <p style="font-size:15px;opacity:0.9;max-width:760px;margin:0 0 20px;">{{ $p['summary'] }}</p>
                             @endif
-                            @if(!empty($p['profession_slug']))
-                            <a href="/{{ $p['profession_slug'] }}" style="color:#E11D74;margin-right:12px;">{{ $p['profession'] }} Rishta Pakistan</a>
+
+                            <section style="margin-bottom:22px;">
+                                <h2 style="font-size:19px;font-weight:700;margin:0 0 10px;">Matrimonial Biodata Overview</h2>
+                                <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0;">
+                                    @if(!empty($p['age']))<div><dt style="font-size:12px;opacity:0.7;">Age</dt><dd style="margin:0;font-weight:600;">{{ $p['age'] }} years</dd></div>@endif
+                                    @if(!empty($p['gender']))<div><dt style="font-size:12px;opacity:0.7;">Gender</dt><dd style="margin:0;font-weight:600;">{{ $p['gender'] }}</dd></div>@endif
+                                    @if(!empty($p['marital_status']))<div><dt style="font-size:12px;opacity:0.7;">Marital Status</dt><dd style="margin:0;font-weight:600;">{{ $p['marital_status'] }}</dd></div>@endif
+                                    @if(!empty($p['height_formatted']))<div><dt style="font-size:12px;opacity:0.7;">Height</dt><dd style="margin:0;font-weight:600;">{{ $p['height_formatted'] }}</dd></div>@endif
+                                    @if(!empty($p['clean_city']))<div><dt style="font-size:12px;opacity:0.7;">City</dt><dd style="margin:0;font-weight:600;">{{ $p['clean_city'] }}, Pakistan</dd></div>@endif
+                                    @if(!empty($p['religion']))<div><dt style="font-size:12px;opacity:0.7;">Religion</dt><dd style="margin:0;font-weight:600;">{{ $p['religion'] }}{{ !empty($p['sect']) ? ' ('.$p['sect'].')' : '' }}</dd></div>@endif
+                                    @if(!empty($p['clean_education']))<div><dt style="font-size:12px;opacity:0.7;">Education</dt><dd style="margin:0;font-weight:600;">{{ $p['clean_education'] }}</dd></div>@endif
+                                    @if(!empty($p['clean_profession']))<div><dt style="font-size:12px;opacity:0.7;">Profession</dt><dd style="margin:0;font-weight:600;">{{ $p['clean_profession'] }}</dd></div>@endif
+                                    @if(!empty($p['managed_by']))<div><dt style="font-size:12px;opacity:0.7;">Managed By</dt><dd style="margin:0;font-weight:600;">{{ $p['managed_by'] }}</dd></div>@endif
+                                </dl>
+                            </section>
+
+                            @if(!empty($p['about']))
+                            <section style="margin-bottom:22px;">
+                                <h2 style="font-size:19px;font-weight:700;margin:0 0 8px;">About Candidate #{{ $p['code'] }}</h2>
+                                <p style="margin:0;opacity:0.9;white-space:pre-line;">{{ $p['about'] }}</p>
+                            </section>
                             @endif
-                            <a href="/search" style="color:#E11D74;">All Pakistani Rishta Profiles</a>
-                        </p>
+
+                            @if(!empty($p['preferences']))
+                            <section style="margin-bottom:22px;">
+                                <h2 style="font-size:19px;font-weight:700;margin:0 0 10px;">Partner Preferences</h2>
+                                <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0;">
+                                    @foreach($p['preferences'] as $label => $val)
+                                    <div><dt style="font-size:12px;opacity:0.7;">{{ $label }}</dt><dd style="margin:0;font-weight:600;">{{ $val }}</dd></div>
+                                    @endforeach
+                                </dl>
+                            </section>
+                            @endif
+
+                            @if(!empty($p['similar_profiles']))
+                            <section style="margin-bottom:22px;">
+                                <h2 style="font-size:18px;font-weight:700;margin:0 0 8px;">Similar Active Profiles on RaabtaNow</h2>
+                                <ul style="padding-left:20px;margin:0;display:grid;gap:6px;">
+                                    @foreach($p['similar_profiles'] as $sp)
+                                    <li>
+                                        <a href="/profiles/{{ $sp['code'] }}" style="color:inherit;font-weight:600;">
+                                            Candidate #{{ $sp['code'] }} — {{ $sp['age'] ? $sp['age'].' yrs, ' : '' }}{{ $sp['gender'] }}{{ !empty($sp['profession']) ? ', '.$sp['profession'] : '' }}{{ !empty($sp['city']) ? ' in '.$sp['city'] : '' }}
+                                        </a>
+                                    </li>
+                                    @endforeach
+                                </ul>
+                            </section>
+                            @endif
+
+                            <p style="font-size:14px;opacity:0.85;">
+                                Explore more proposals:
+                                @if(!empty($p['city_slug']))
+                                <a href="/{{ $p['city_slug'] }}" style="color:#E11D74;margin-right:12px;">Online Rishta in {{ $p['clean_city'] }}</a>
+                                @endif
+                                @if(!empty($p['profession_slug']))
+                                <a href="/{{ $p['profession_slug'] }}" style="color:#E11D74;margin-right:12px;">{{ $p['clean_profession'] }} Rishta Pakistan</a>
+                                @endif
+                                @if(!empty($p['sect_slug']))
+                                <a href="/{{ $p['sect_slug'] }}" style="color:#E11D74;margin-right:12px;">{{ $p['sect'] }} Rishta Pakistan</a>
+                                @endif
+                                <a href="/search" style="color:#E11D74;">All Pakistani Rishta Profiles</a>
+                            </p>
+                        </article>
 
                     @else
                         <h1 style="font-size:32px;font-weight:800;line-height:1.2;margin:0 0 12px;">

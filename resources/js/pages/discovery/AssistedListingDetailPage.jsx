@@ -57,15 +57,34 @@ export default function AssistedListingDetailPage() {
 
   const citySlug = getCityLandingSlug(listing.city);
   const professionSlug = getProfessionLandingSlug(listing.profession);
+  const cleanVal = (v) => {
+    if (!v) return null;
+    const lower = String(v).trim().toLowerCase();
+    if (!lower || ['other', 'prefer not to say', 'n/a', 'none', 'no religion'].includes(lower)) return null;
+    return String(v).trim();
+  };
+  const cleanSect = listing.religion === 'Islam' ? cleanVal(listing.sect) : null;
+  const cleanProf = cleanVal(listing.profession);
+  const cleanCity = cleanVal(listing.city);
+  const cleanEdu = cleanVal(listing.education);
+
   const seoTitleParts = [
     listing.age ? `${listing.age} Yrs` : null,
-    listing.religion === 'Islam' && listing.sect ? listing.sect : null,
+    cleanSect,
     listing.gender === 'male' ? 'Male' : 'Female',
-    listing.profession ? `(${listing.profession})` : null,
-    listing.city ? `in ${listing.city}` : null,
+    cleanProf ? `(${cleanProf})` : null,
+    cleanCity ? `in ${cleanCity}` : null,
   ].filter(Boolean);
-  const seoTitle = `${seoTitleParts.join(' ')} | Assisted Listing ${listing.listing_code} | RaabtaNow`;
-  const seoDesc = `Assisted matrimonial proposal for ${seoTitleParts.join(', ')}. Managed through RaabtaNow matchmaker support with family privacy.`;
+  const seoDescParts = [
+    listing.age ? `${listing.age} Yrs` : null,
+    cleanSect,
+    listing.gender === 'male' ? 'Male' : 'Female',
+    cleanEdu,
+    cleanProf,
+    cleanCity ? `in ${cleanCity}` : null,
+  ].filter(Boolean);
+  const seoTitle = `${seoTitleParts.join(' ') || 'Assisted Proposal'} | Assisted Listing ${listing.listing_code} | RaabtaNow`;
+  const seoDesc = `Assisted matrimonial proposal for ${seoDescParts.join(', ') || `Listing #${listing.listing_code}`}. Managed through RaabtaNow matchmaker support with family privacy.`;
 
   return (
     <div className="min-h-screen pt-8 pb-20 bg-slate-950">
