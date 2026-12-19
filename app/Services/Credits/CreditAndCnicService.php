@@ -26,12 +26,16 @@ class CreditAndCnicService
         ?User $admin = null,
         bool $allowRelinkDeleted = false,
         ?string $notes = null,
-        bool $grantEligibleBonus = true
+        bool $grantEligibleBonus = true,
+        string $holderType = 'candidate',
+        ?string $guardianRelation = null
     ): array {
         $digits = CnicRecord::normalize($rawCnic);
         $hash = CnicRecord::hashDigits($digits);
         $masked = CnicRecord::maskDigits($digits);
         $encrypted = CnicRecord::encryptDigits($digits);
+        $safeHolderType = $holderType === 'guardian' ? 'guardian' : 'candidate';
+        $safeRelation = $safeHolderType === 'guardian' && $guardianRelation ? strtolower(trim($guardianRelation)) : null;
 
         return DB::transaction(function () use (
             $user,
@@ -41,7 +45,9 @@ class CreditAndCnicService
             $admin,
             $allowRelinkDeleted,
             $notes,
-            $grantEligibleBonus
+            $grantEligibleBonus,
+            $safeHolderType,
+            $safeRelation
         ) {
             $lockedUser = User::where('id', $user->id)->with('profile')->lockForUpdate()->firstOrFail();
 
@@ -79,6 +85,8 @@ class CreditAndCnicService
 
                 $existingByHash->update([
                     'user_id' => $lockedUser->id,
+                    'holder_type' => $safeHolderType,
+                    'guardian_relation' => $safeRelation,
                     'cnic_encrypted' => $encrypted,
                     'cnic_masked' => $masked,
                     'added_by_admin_id' => $existingByHash->added_by_admin_id ?? $admin?->id,
@@ -91,6 +99,8 @@ class CreditAndCnicService
                     'cnic_encrypted' => $encrypted,
                     'cnic_masked' => $masked,
                     'user_id' => $lockedUser->id,
+                    'holder_type' => $safeHolderType,
+                    'guardian_relation' => $safeRelation,
                     'added_by_admin_id' => $admin?->id,
                     'notes' => $notes ? trim($notes) : null,
                 ]);

@@ -362,10 +362,27 @@ export default function CandidateDetailPage() {
                 Matrimonial Biodata
               </span>
               {profile.verifications?.identity_verified && (
-                <Badge variant="success" size="sm" className="inline-flex items-center gap-1 text-[11px] bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>ID Submitted</span>
-                </Badge>
+                profile.verifications?.identity_holder_type === 'guardian' ? (
+                  <Badge
+                    variant="info"
+                    size="sm"
+                    title="Parent or Guardian CNIC & live selfie reviewed by Admin for family accountability (candidate photo not collected)."
+                    className="inline-flex items-center gap-1 text-[11px] bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>
+                      Parent / Guardian ID Submitted
+                      {profile.verifications?.guardian_relation
+                        ? ` (${profile.verifications.guardian_relation.charAt(0).toUpperCase()}${profile.verifications.guardian_relation.slice(1)})`
+                        : ''}
+                    </span>
+                  </Badge>
+                ) : (
+                  <Badge variant="success" size="sm" className="inline-flex items-center gap-1 text-[11px] bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>ID Submitted</span>
+                  </Badge>
+                )
               )}
               {profile.verifications?.education_verified && (
                 <Badge variant="success" size="sm" className="inline-flex items-center gap-1 text-[11px] bg-purple-500/20 text-purple-300 border-purple-500/40">

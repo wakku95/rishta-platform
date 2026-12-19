@@ -287,7 +287,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
     if (!verified) {
       Alert.alert(
         'CNIC Verification Required / شناختی کارڈ کی تصدیق لازمی ہے',
-        'To maintain a safe, family-vetted environment and protect candidate privacy, your CNIC (front & back) and live selfie must be verified before you can send a formal Rishta proposal.',
+        'To maintain a safe, family-vetted environment, CNIC (front & back) and live selfie verification is required before sending a proposal.\n\nIf parents or a guardian manage this profile for a daughter/son, the parent/guardian may submit their own CNIC and live selfie (no candidate photo needed).',
         [
           { text: 'Later', style: 'cancel' },
           {
@@ -450,8 +450,15 @@ export default function CandidateDetailScreen({ route, navigation }) {
           <Text style={styles.profileSubtitle}>Managed by {candidate.managed_by || 'Family'}</Text>
 
           <View style={styles.badgesRow}>
-            {candidate.is_identity_verified && (
-              <Badge label="CNIC Verified" variant="success" />
+            {(candidate.is_identity_verified || candidate.verifications?.identity_verified) && (
+              candidate.verifications?.identity_holder_type === 'guardian' ? (
+                <Badge
+                  label={`Parent / Guardian ID${candidate.verifications?.guardian_relation ? ` (${candidate.verifications.guardian_relation})` : ''}`}
+                  variant="info"
+                />
+              ) : (
+                <Badge label="ID Submitted" variant="success" />
+              )
             )}
             <Badge label="Privacy Protected" variant="default" />
           </View>

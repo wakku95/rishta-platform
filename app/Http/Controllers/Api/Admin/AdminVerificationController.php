@@ -33,8 +33,8 @@ class AdminVerificationController extends Controller
         $query = ProfileVerification::query()
             ->with([
                 'user:id,name,email,status,unlock_credits',
-                'user.profile:id,user_id,profile_code,gender,city,date_of_birth,education',
-                'user.cnicRecord:id,user_id,cnic_masked,free_credit_granted_at',
+                'user.profile:id,user_id,profile_code,gender,city,date_of_birth,education,managed_by',
+                'user.cnicRecord:id,user_id,holder_type,guardian_relation,cnic_masked,free_credit_granted_at',
                 'reviewer:id,name,email',
             ]);
 
@@ -141,14 +141,22 @@ class AdminVerificationController extends Controller
         $rawCnic = trim((string) ($validated['cnic_number'] ?? ''));
 
         if ($rawCnic !== '' && $verification->type === ProfileVerification::TYPE_IDENTITY && $verification->user) {
+            $holderType = $verification->holder_type ?: ProfileVerification::HOLDER_CANDIDATE;
+            $guardianRelation = $verification->guardian_relation;
+            $cnicNote = $holderType === ProfileVerification::HOLDER_GUARDIAN
+                ? 'Guardian CNIC (' . ucfirst($guardianRelation ?: 'Family') . ') — saved during identity verification approval'
+                : 'Saved during identity verification approval';
+
             try {
                 $cnicResult = $creditService->saveOrLinkCnic(
                     $verification->user,
                     $rawCnic,
                     $request->user(),
                     (bool) ($validated['allow_relink_deleted'] ?? false),
-                    'Saved during identity verification approval',
-                    true
+                    $cnicNote,
+                    true,
+                    $holderType,
+                    $guardianRelation
                 );
             } catch (InvalidArgumentException $e) {
                 return $this->errorResponse($e->getMessage(), [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INVALID_CNIC');
@@ -163,6 +171,21 @@ class AdminVerificationController extends Controller
         }
 
         $this->service->approve($verification, $request->user());
+
+        // Ensure Guardian-verified profiles cannot remain marked as managed_by = 'myself'
+        if (
+            $verification->type === ProfileVerification::TYPE_IDENTITY &&
+            $verification->isGuardianHolder() &&
+            $verification->user?->profile &&
+            $verification->user->profile->managed_by === 'myself'
+        ) {
+            $mappedManagedBy = match ($verification->guardian_relation) {
+                'father', 'mother' => 'parent',
+                'brother', 'sister' => 'sibling',
+                default => 'guardian',
+            };
+            $verification->user->profile->update(['managed_by' => $mappedManagedBy]);
+        }
 
         $bonusNote = ($cnicResult && $cnicResult['bonus_granted'])
             ? " CNIC saved & +{$cnicResult['bonus_amount']} free credit granted."

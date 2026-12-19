@@ -66,6 +66,9 @@ export default function AdminVerificationsTab() {
   const [allowRelinkDeleted, setAllowRelinkDeleted] = useState(false);
   const [approveError, setApproveError] = useState('');
 
+  // Guardian CNIC DOB plausibility helper (Admin review aid only)
+  const [guardianDobInput, setGuardianDobInput] = useState('');
+
   const calculateAge = (dobString) => {
     if (!dobString) return null;
     const dob = new Date(dobString);
@@ -77,6 +80,127 @@ export default function AdminVerificationsTab() {
       age--;
     }
     return age;
+  };
+
+  const evaluateGuardianAgeGap = (guardianDobStr, candidateDobStr, relationRaw) => {
+    if (!guardianDobStr) return null;
+    const guardianAge = calculateAge(guardianDobStr);
+    const candidateAge = calculateAge(candidateDobStr);
+    if (guardianAge === null) return null;
+    if (candidateAge === null) {
+      return {
+        level: 'warning',
+        badge: 'Candidate DOB Missing',
+        guardianAge,
+        candidateAge: null,
+        diff: null,
+        detail: `Guardian age is ${guardianAge} yrs, but candidate profile DOB is missing.`,
+      };
+    }
+
+    const diff = guardianAge - candidateAge;
+    const relation = (relationRaw || 'guardian').toLowerCase();
+
+    if (guardianAge < 18) {
+      return {
+        level: 'danger',
+        badge: 'Unrealistic / Underage Guardian',
+        guardianAge,
+        candidateAge,
+        diff,
+        detail: `Guardian on CNIC is ${guardianAge} yrs old (must be 18+). Reject or re-check CNIC.`,
+      };
+    }
+
+    if (relation === 'father' || relation === 'mother') {
+      const label = relation === 'father' ? 'Father' : 'Mother';
+      if (diff >= 18 && diff <= 60) {
+        return {
+          level: 'ok',
+          badge: 'Realistic',
+          guardianAge,
+          candidateAge,
+          diff,
+          detail: `${label} (${guardianAge} yrs) is ${diff} yrs older than candidate (${candidateAge} yrs).`,
+        };
+      }
+      if (diff >= 15 && diff < 18) {
+        return {
+          level: 'warning',
+          badge: 'Borderline — Double Check',
+          guardianAge,
+          candidateAge,
+          diff,
+          detail: `${label} (${guardianAge} yrs) is only ${diff} yrs older than candidate (${candidateAge} yrs).`,
+        };
+      }
+      if (diff > 60) {
+        return {
+          level: 'warning',
+          badge: 'Unusual Gap — Double Check',
+          guardianAge,
+          candidateAge,
+          diff,
+          detail: `${label} (${guardianAge} yrs) is ${diff} yrs older than candidate (${candidateAge} yrs). Verify CNIC DOB carefully.`,
+        };
+      }
+      return {
+        level: 'danger',
+        badge: 'Unrealistic / Red Flag',
+        guardianAge,
+        candidateAge,
+        diff,
+        detail:
+          diff < 0
+            ? `${label} (${guardianAge} yrs) is ${Math.abs(diff)} yrs YOUNGER than candidate (${candidateAge} yrs)!`
+            : `${label} (${guardianAge} yrs) is only ${diff} yrs older than candidate (${candidateAge} yrs) — unrealistic parent-child gap.`,
+      };
+    }
+
+    if (relation === 'brother' || relation === 'sister') {
+      const absDiff = Math.abs(diff);
+      const label = relation === 'brother' ? 'Brother' : 'Sister';
+      if (absDiff <= 25) {
+        return {
+          level: 'ok',
+          badge: 'Realistic Sibling Gap',
+          guardianAge,
+          candidateAge,
+          diff,
+          detail: `${label} (${guardianAge} yrs) and candidate (${candidateAge} yrs) have a ${absDiff} yr difference.`,
+        };
+      }
+      return {
+        level: 'warning',
+        badge: 'Large Sibling Gap — Double Check',
+        guardianAge,
+        candidateAge,
+        diff,
+        detail: `${label} (${guardianAge} yrs) and candidate (${candidateAge} yrs) have a ${absDiff} yr difference. Verify manually.`,
+      };
+    }
+
+    if (diff >= 10) {
+      return {
+        level: 'ok',
+        badge: 'Realistic',
+        guardianAge,
+        candidateAge,
+        diff,
+        detail: `Guardian (${guardianAge} yrs) is ${diff} yrs older than candidate (${candidateAge} yrs).`,
+      };
+    }
+    return {
+      level: 'warning',
+      badge: 'Close / Reverse Age — Double Check',
+      guardianAge,
+      candidateAge,
+      diff,
+      detail:
+        diff >= 0
+          ? `Guardian (${guardianAge} yrs) is only ${diff} yrs older than candidate (${candidateAge} yrs).`
+          : `Guardian (${guardianAge} yrs) is ${Math.abs(diff)} yrs younger than candidate (${candidateAge} yrs).`,
+    };
   };
 
   const closeReviewModal = () => {
@@ -102,6 +226,7 @@ export default function AdminVerificationsTab() {
     setCnicInput('');
     setAllowRelinkDeleted(false);
     setApproveError('');
+    setGuardianDobInput('');
   };
 
   const handleSaveVerificationDob = async () => {
@@ -202,6 +327,7 @@ export default function AdminVerificationsTab() {
     setModalType(type);
     setShowRejectForm(false);
     setRejectReason('');
+    setGuardianDobInput('');
     setIsCompareMode(false);
     if (compareDocs.front?.url) URL.revokeObjectURL(compareDocs.front.url);
     if (compareDocs.selfie?.url) URL.revokeObjectURL(compareDocs.selfie.url);
@@ -569,6 +695,11 @@ export default function AdminVerificationsTab() {
                       <td className="px-5 py-3.5 capitalize font-semibold text-white">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span>{v.type === 'identity' ? 'Identity (CNIC)' : 'Education'}</span>
+                          {v.type === 'identity' && v.holder_type === 'guardian' && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                              Guardian ID{v.guardian_relation ? ` (${v.guardian_relation})` : ''}
+                            </span>
+                          )}
                           {(v.live_selfie_path || v.has_live_selfie) && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-magenta-500/20 text-magenta-300 border border-magenta-500/30">
                               <Camera className="w-2.5 h-2.5" /> Live Selfie
@@ -946,8 +1077,85 @@ export default function AdminVerificationsTab() {
                         Gender: {selectedItem.user.profile.gender}
                       </span>
                     )}
+                    {selectedItem.user?.profile?.managed_by && (
+                      <span className="capitalize text-slate-300">
+                        Managed by: {selectedItem.user.profile.managed_by}
+                      </span>
+                    )}
                   </p>
                 )}
+                {modalType === 'registered' && selectedItem.type === 'identity' && selectedItem.holder_type === 'guardian' && (() => {
+                  const candidateDob = selectedItem.user?.profile?.date_of_birth
+                    ? String(selectedItem.user.profile.date_of_birth).substring(0, 10)
+                    : '';
+                  const candidateAgeNow = calculateAge(candidateDob);
+                  const ageCheck = evaluateGuardianAgeGap(
+                    guardianDobInput,
+                    candidateDob,
+                    selectedItem.guardian_relation
+                  );
+
+                  return (
+                    <div className="mt-2 p-3 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-xs text-cyan-200 space-y-2.5">
+                      <div className="space-y-0.5">
+                        <div className="font-bold text-cyan-300">
+                          🛡️ Parent / Guardian ID Submission ({selectedItem.guardian_relation ? selectedItem.guardian_relation.toUpperCase() : 'GUARDIAN'}
+                          {selectedItem.guardian_name ? ` — ${selectedItem.guardian_name}` : ''})
+                        </div>
+                        <p className="text-[11px] text-slate-200 leading-relaxed">
+                          Match the live selfie against the <strong>Parent/Guardian&apos;s CNIC</strong> (candidate photo was intentionally not collected). Approving will display the <strong>Parent / Guardian ID Submitted</strong> badge and lock Managed By to family/guardian.
+                        </p>
+                      </div>
+
+                      {/* Guardian vs Candidate Age Gap Plausibility Helper */}
+                      <div className="p-2.5 rounded-lg bg-navy-950/80 border border-cyan-500/30 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="text-[11px] font-bold text-white">
+                            Parent / Child Age Gap Check (Enter Guardian DOB from CNIC):
+                          </label>
+                          <span className="text-[11px] font-mono text-slate-300">
+                            Candidate: {candidateAgeNow !== null ? `${candidateAgeNow} yrs (${candidateDob})` : 'DOB N/A'}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="date"
+                            value={guardianDobInput}
+                            onChange={(e) => setGuardianDobInput(e.target.value)}
+                            className="px-2.5 py-1.5 rounded-lg bg-navy-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-cyan-400"
+                          />
+                          {guardianDobInput && (
+                            <button
+                              type="button"
+                              onClick={() => setGuardianDobInput('')}
+                              className="text-[11px] text-slate-400 hover:text-white underline"
+                            >
+                              Clear
+                            </button>
+                          )}
+                        </div>
+
+                        {ageCheck && (
+                          <div
+                            className={`p-2 rounded-lg border text-[11px] flex flex-wrap items-center justify-between gap-2 ${
+                              ageCheck.level === 'ok'
+                                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+                                : ageCheck.level === 'warning'
+                                ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+                                : 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+                            }`}
+                          >
+                            <span className="font-bold">
+                              {ageCheck.level === 'ok' ? '🟢 ' : ageCheck.level === 'warning' ? '🟡 ' : '🔴 '}
+                              {ageCheck.badge}
+                            </span>
+                            <span className="text-slate-200">{ageCheck.detail}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               <button 

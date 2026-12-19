@@ -110,6 +110,7 @@ export default function EditProfileScreen({ navigation }) {
 
   const [isExistingProfile, setIsExistingProfile] = useState(false);
   const [isIdentityVerified, setIsIdentityVerified] = useState(false);
+  const [isGuardianIdentityVerified, setIsGuardianIdentityVerified] = useState(false);
   const [isEducationVerified, setIsEducationVerified] = useState(false);
 
   // Form State
@@ -145,6 +146,7 @@ export default function EditProfileScreen({ navigation }) {
         if (d && (d.id || d.profile_code)) {
           setIsExistingProfile(true);
           setIsIdentityVerified(Boolean(d.verifications?.identity_verified || d.identity_verified || user?.is_identity_verified));
+          setIsGuardianIdentityVerified(d.verifications?.identity_holder_type === 'guardian');
           setIsEducationVerified(Boolean(d.verifications?.education_verified || d.education_verified));
 
           setGender(d.gender || 'male');
@@ -586,13 +588,19 @@ export default function EditProfileScreen({ navigation }) {
 
           {/* Managed By */}
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>Profile Managed By / پروفائل کون چلا رہا ہے</Text>
+            <View style={styles.labelRow}>
+              <Text style={styles.fieldLabel}>Profile Managed By / پروفائل کون چلا رہا ہے</Text>
+              {isGuardianIdentityVerified && <Text style={styles.lockedBadge}>🔒 Guardian ID</Text>}
+            </View>
             <TouchableOpacity
               style={styles.pickerTrigger}
               onPress={() =>
                 openPicker(
                   'Profile Managed By',
-                  MANAGED_BY.map((m) => ({ key: m.value, label: m.label })),
+                  (isGuardianIdentityVerified
+                    ? MANAGED_BY.filter((m) => m.value !== 'myself')
+                    : MANAGED_BY
+                  ).map((m) => ({ key: m.value, label: m.label })),
                   managedBy,
                   (val) => setManagedBy(val)
                 )

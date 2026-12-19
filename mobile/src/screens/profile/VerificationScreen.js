@@ -31,10 +31,21 @@ export default function VerificationScreen({ navigation }) {
   const [submitting, setSubmitting] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
 
-  // Identity files
+  // Identity files & holder selection
+  const [holderType, setHolderType] = useState('candidate'); // 'candidate' | 'guardian'
+  const [guardianRelation, setGuardianRelation] = useState('father');
+  const [guardianName, setGuardianName] = useState('');
   const [frontImage, setFrontImage] = useState(null);
   const [backImage, setBackImage] = useState(null);
   const [selfieImage, setSelfieImage] = useState(null);
+
+  const GUARDIAN_RELATIONS = [
+    { key: 'father', label: 'Father / والد' },
+    { key: 'mother', label: 'Mother / والدہ' },
+    { key: 'brother', label: 'Brother / بھائی' },
+    { key: 'sister', label: 'Sister / بہن' },
+    { key: 'guardian', label: 'Guardian / سرپرست' },
+  ];
 
   // Education state
   const [eduDoc, setEduDoc] = useState(null);
@@ -46,6 +57,22 @@ export default function VerificationScreen({ navigation }) {
       const statusData = res.data || res;
       setData(statusData);
       setSessionExpired(false);
+      const managedBy = statusData?.summary?.managed_by;
+      if (statusData?.identity?.holder_type === 'guardian' || (managedBy && managedBy !== 'myself')) {
+        setHolderType('guardian');
+        if (statusData?.identity?.guardian_relation) {
+          setGuardianRelation(statusData.identity.guardian_relation);
+        } else if (managedBy === 'sibling') {
+          setGuardianRelation('brother');
+        } else if (managedBy === 'guardian') {
+          setGuardianRelation('guardian');
+        } else {
+          setGuardianRelation('father');
+        }
+        if (statusData?.identity?.guardian_name) {
+          setGuardianName(statusData.identity.guardian_name);
+        }
+      }
       if (
         statusData?.identity?.status === 'approved' ||
         statusData?.education?.status === 'approved' ||
@@ -183,12 +210,21 @@ export default function VerificationScreen({ navigation }) {
       appendFile(formData, 'front', frontImage, 'front.jpg');
       appendFile(formData, 'back', backImage, 'back.jpg');
       appendFile(formData, 'live_selfie', selfieImage, 'live_selfie.jpg');
+      formData.append('holder_type', holderType);
+      if (holderType === 'guardian') {
+        formData.append('guardian_relation', guardianRelation);
+        if (guardianName.trim()) {
+          formData.append('guardian_name', guardianName.trim());
+        }
+      }
 
       await verificationApi.submitIdentity(formData);
       await refreshUser();
       Alert.alert(
         'Submission Received / دستاویزات موصول ہوگئیں',
-        'Your CNIC documents have been submitted and are in the admin audit queue. Once approved, the Green Verified Trust Badge will be active on your account.'
+        holderType === 'guardian'
+          ? 'Your Parent/Guardian CNIC and live selfie have been submitted for admin review. Once approved, the Parent / Guardian ID Submitted badge will appear on your profile.'
+          : 'Your CNIC documents have been submitted and are in the admin audit queue. Once approved, the ID Submitted badge will be active on your account.'
       );
       setFrontImage(null);
       setBackImage(null);
@@ -449,11 +485,111 @@ export default function VerificationScreen({ navigation }) {
                   </View>
                 </Card>
 
-                <Text style={styles.sectionTitle}>CNIC Documents / شناختی کارڈ</Text>
+                {/* Whose CNIC Selector (Candidate vs Parent/Guardian) */}
+                <Card style={styles.holderSelectorCard}>
+                  <Text style={styles.holderSelectorTitle}>
+                    Whose CNIC &amp; Live Selfie? / آپ کس کا شناختی کارڈ جمع کروا رہے ہیں؟
+                  </Text>
+                  <View style={styles.holderToggleRow}>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => setHolderType('candidate')}
+                      style={[
+                        styles.holderOptionBtn,
+                        holderType === 'candidate' && styles.holderOptionBtnActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.holderOptionTitle,
+                          holderType === 'candidate' && styles.holderOptionTitleActive,
+                        ]}
+                      >
+                        Candidate (Self)
+                      </Text>
+                      <Text style={styles.holderOptionSub}>امیدوار خود</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => setHolderType('guardian')}
+                      style={[
+                        styles.holderOptionBtn,
+                        holderType === 'guardian' && styles.holderOptionBtnGuardianActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.holderOptionTitle,
+                          holderType === 'guardian' && styles.holderOptionTitleGuardianActive,
+                        ]}
+                      >
+                        Parent / Guardian
+                      </Text>
+                      <Text style={styles.holderOptionSub}>والد یا سرپرست</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {holderType === 'guardian' && (
+                    <View style={styles.guardianDetailsBox}>
+                      <View style={styles.guardianInfoBanner}>
+                        <Text style={styles.guardianInfoText}>
+                          بیٹی یا امیدوار کی تصویر یا شناختی کارڈ کی ضرورت نہیں۔ والد یا سرپرست اپنا شناختی کارڈ اور اپنی لائیو سیلفی اپ لوڈ کریں۔ منظوری کے بعد Parent / Guardian ID Submitted بیج ظاہر ہوگا۔
+                        </Text>
+                      </View>
+
+                      <Text style={styles.guardianFieldLabel}>Relationship / رشتہ *</Text>
+                      <View style={styles.relationChipsRow}>
+                        {GUARDIAN_RELATIONS.map((rel) => {
+                          const selected = guardianRelation === rel.key;
+                          return (
+                            <TouchableOpacity
+                              key={rel.key}
+                              activeOpacity={0.8}
+                              onPress={() => setGuardianRelation(rel.key)}
+                              style={[
+                                styles.relationChip,
+                                selected && styles.relationChipActive,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.relationChipText,
+                                  selected && styles.relationChipTextActive,
+                                ]}
+                              >
+                                {rel.label}
+                              </Text>
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+
+                      <Text style={styles.guardianFieldLabel}>Guardian Name (Optional)</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        value={guardianName}
+                        onChangeText={setGuardianName}
+                        maxLength={120}
+                        placeholder="e.g. Muhammad Tariq"
+                        placeholderTextColor={Colors.slate[500]}
+                      />
+                    </View>
+                  )}
+                </Card>
+
+                <Text style={styles.sectionTitle}>
+                  {holderType === 'guardian'
+                    ? 'Parent / Guardian CNIC Documents'
+                    : 'CNIC Documents / شناختی کارڈ'}
+                </Text>
 
                 {/* 1. CNIC Front */}
                 <DocumentUploadBox
-                  label="1. CNIC Front / شناختی کارڈ کا سامنے کا رخ *"
+                  label={
+                    holderType === 'guardian'
+                      ? '1. Guardian CNIC Front / سرپرست شناختی کارڈ فرنٹ *'
+                      : '1. CNIC Front / شناختی کارڈ کا سامنے کا رخ *'
+                  }
                   hint="Select a clear photo from gallery or camera"
                   icon="card-outline"
                   buttonText="Select CNIC Front (Gallery / Camera)"
@@ -464,7 +600,11 @@ export default function VerificationScreen({ navigation }) {
 
                 {/* 2. CNIC Back */}
                 <DocumentUploadBox
-                  label="2. CNIC Back / شناختی کارڈ کی پشت *"
+                  label={
+                    holderType === 'guardian'
+                      ? '2. Guardian CNIC Back / سرپرست شناختی کارڈ بیک *'
+                      : '2. CNIC Back / شناختی کارڈ کی پشت *'
+                  }
                   hint="Select a clear photo from gallery or camera"
                   icon="card-outline"
                   buttonText="Select CNIC Back (Gallery / Camera)"
@@ -475,7 +615,11 @@ export default function VerificationScreen({ navigation }) {
 
                 {/* 3. Live Selfie */}
                 <DocumentUploadBox
-                  label="3. Live Selfie / لائیو سیلفی (Clear Face) *"
+                  label={
+                    holderType === 'guardian'
+                      ? '3. Guardian Live Selfie / سرپرست کی لائیو سیلفی *'
+                      : '3. Live Selfie / لائیو سیلفی (Clear Face) *'
+                  }
                   hint="Direct camera capture only. To guarantee identity safety and prevent duplicate accounts."
                   icon="camera"
                   buttonText="Open Camera & Take Live Selfie"
@@ -961,5 +1105,109 @@ const styles = StyleSheet.create({
     color: Colors.amber[200],
     fontWeight: '600',
     lineHeight: 16,
+  },
+  holderSelectorCard: {
+    padding: 14,
+    marginBottom: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.slate[700],
+  },
+  holderSelectorTitle: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: Colors.white,
+    marginBottom: 10,
+  },
+  holderToggleRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  holderOptionBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.slate[700],
+    backgroundColor: Colors.navy[900],
+    alignItems: 'center',
+  },
+  holderOptionBtnActive: {
+    borderColor: Colors.magenta[500],
+    backgroundColor: 'rgba(225, 29, 116, 0.16)',
+  },
+  holderOptionBtnGuardianActive: {
+    borderColor: '#06B6D4',
+    backgroundColor: 'rgba(6, 182, 212, 0.16)',
+  },
+  holderOptionTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.slate[300],
+  },
+  holderOptionTitleActive: {
+    color: Colors.white,
+  },
+  holderOptionTitleGuardianActive: {
+    color: '#67E8F9',
+  },
+  holderOptionSub: {
+    fontSize: 10.5,
+    color: Colors.slate[400],
+    marginTop: 2,
+  },
+  guardianDetailsBox: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: Colors.slate[800],
+  },
+  guardianInfoBanner: {
+    backgroundColor: 'rgba(6, 182, 212, 0.10)',
+    borderColor: 'rgba(6, 182, 212, 0.35)',
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 12,
+  },
+  guardianInfoText: {
+    fontSize: 11.5,
+    color: '#A5F3FC',
+    lineHeight: 19,
+  },
+  guardianFieldLabel: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: Colors.slate[300],
+    marginBottom: 6,
+    marginTop: 4,
+  },
+  relationChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 10,
+  },
+  relationChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.slate[700],
+    backgroundColor: Colors.navy[900],
+  },
+  relationChipActive: {
+    borderColor: '#06B6D4',
+    backgroundColor: 'rgba(6, 182, 212, 0.2)',
+  },
+  relationChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.slate[300],
+  },
+  relationChipTextActive: {
+    color: '#67E8F9',
+    fontWeight: '700',
   },
 });

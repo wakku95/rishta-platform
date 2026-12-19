@@ -24,6 +24,8 @@ export default function CandidateCard({
   const isIdentityVerified =
     !!candidate.is_identity_verified ||
     !!candidate.verifications?.identity_verified;
+  const isGuardianVerified =
+    candidate.verifications?.identity_holder_type === 'guardian';
 
   const targetCode = candidate.profile_code || candidate.listing_code;
   const [copied, setCopied] = useState(false);
@@ -65,7 +67,11 @@ export default function CandidateCard({
               />
             </TouchableOpacity>
             {isIdentityVerified && (
-              <Badge label="Verified" variant="success" size="sm" />
+              isGuardianVerified ? (
+                <Badge label="Guardian ID" variant="info" size="sm" />
+              ) : (
+                <Badge label="ID Submitted" variant="success" size="sm" />
+              )
             )}
             {isAssisted && (
               <Badge label="Assisted" variant="gold" size="sm" />

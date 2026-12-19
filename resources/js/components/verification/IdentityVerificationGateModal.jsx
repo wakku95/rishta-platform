@@ -17,6 +17,9 @@ export default function IdentityVerificationGateModal({
   const [verificationData, setVerificationData] = useState(null);
 
   // Form states
+  const [holderType, setHolderType] = useState('candidate'); // 'candidate' | 'guardian'
+  const [guardianRelation, setGuardianRelation] = useState('father');
+  const [guardianName, setGuardianName] = useState('');
   const [frontFile, setFrontFile] = useState(null);
   const [frontPreview, setFrontPreview] = useState(null);
   const [backFile, setBackFile] = useState(null);
@@ -39,6 +42,22 @@ export default function IdentityVerificationGateModal({
     try {
       const data = await verificationApi.getStatus();
       setVerificationData(data);
+      const managedBy = data?.summary?.managed_by;
+      if (data?.identity?.holder_type === 'guardian' || (managedBy && managedBy !== 'myself')) {
+        setHolderType('guardian');
+        if (data?.identity?.guardian_relation) {
+          setGuardianRelation(data.identity.guardian_relation);
+        } else if (managedBy === 'sibling') {
+          setGuardianRelation('brother');
+        } else if (managedBy === 'guardian') {
+          setGuardianRelation('guardian');
+        } else {
+          setGuardianRelation('father');
+        }
+        if (data?.identity?.guardian_name) {
+          setGuardianName(data.identity.guardian_name);
+        }
+      }
       if (data?.identity?.status === 'approved' || data?.summary?.identity_verified) {
         if (refreshUser) refreshUser();
         if (onVerified) onVerified();
@@ -82,6 +101,13 @@ export default function IdentityVerificationGateModal({
     formData.append('front', frontFile);
     formData.append('back', backFile);
     formData.append('live_selfie', selfieBlob, 'live_selfie.jpg');
+    formData.append('holder_type', holderType);
+    if (holderType === 'guardian') {
+      formData.append('guardian_relation', guardianRelation);
+      if (guardianName.trim()) {
+        formData.append('guardian_name', guardianName.trim());
+      }
+    }
 
     try {
       await verificationApi.submitIdentity(formData);
@@ -125,8 +151,8 @@ export default function IdentityVerificationGateModal({
               : 'پروپوزل بھیجنے سے پہلے تصدیق لازمی ہے:'}
           </p>
           <p className="leading-relaxed text-slate-400">
-            پلیٹ فارم پر سنجیدہ اور اصلی خاندانوں کے تحفظ کے لیے ہر ممبر کا نادرا شناختی کارڈ (فرنٹ و بیک) اور لائیو سیلفی تصدیق ہونا لازمی ہے۔
-            آپ کی دستاویزات صرف ایڈمن کی جانچ کے لیے ہیں اور محفوظ رکھی جاتی ہیں۔
+            پلیٹ فارم پر سنجیدہ اور اصلی خاندانوں کے تحفظ کے لیے شناختی کارڈ (فرنٹ و بیک) اور لائیو سیلفی تصدیق ضروری ہے۔
+            اگر والدین یا سرپرست بیٹی/امیدوار کے لیے پروفائل چلا رہے ہیں تو <strong className="text-cyan-300">والد یا سرپرست اپنا شناختی کارڈ اور اپنی لائیو سیلفی</strong> جمع کروا سکتے ہیں — بیٹی کی تصویر یا شناختی کارڈ کی ضرورت نہیں۔
           </p>
         </div>
 
@@ -190,13 +216,85 @@ export default function IdentityVerificationGateModal({
               </div>
             )}
 
+            {/* Whose CNIC Selector (Candidate vs Parent/Guardian) */}
+            <div className="p-3.5 bg-navy-950/70 border border-slate-750 rounded-xl space-y-3">
+              <label className="block text-xs font-bold text-slate-200">
+                Whose CNIC &amp; Live Selfie are you submitting? / آپ کس کا شناختی کارڈ جمع کروا رہے ہیں؟
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHolderType('candidate')}
+                  className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                    holderType === 'candidate'
+                      ? 'bg-magenta-500/15 border-magenta-500 text-white'
+                      : 'bg-navy-900 border-slate-700 text-slate-400 hover:border-slate-600'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Candidate (Self) / امیدوار خود</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">Submitting my own CNIC &amp; selfie</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHolderType('guardian')}
+                  className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                    holderType === 'guardian'
+                      ? 'bg-cyan-500/15 border-cyan-500 text-white'
+                      : 'bg-navy-900 border-slate-700 text-slate-400 hover:border-slate-600'
+                  }`}
+                >
+                  <div className="text-xs font-bold">Parent / Guardian / والد یا سرپرست</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">No candidate photo needed — Guardian ID</div>
+                </button>
+              </div>
+
+              {holderType === 'guardian' && (
+                <div className="space-y-2.5 pt-1 border-t border-slate-800">
+                  <div className="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-[11px] text-cyan-200 leading-relaxed">
+                    <strong>Parent / Guardian Privacy Option:</strong> No photo or CNIC of your daughter/son is needed. The parent or guardian managing this profile can submit their own CNIC and live selfie. Your profile will display the <strong>Parent / Guardian ID Submitted</strong> badge.
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        Relationship / رشتہ *
+                      </label>
+                      <select
+                        value={guardianRelation}
+                        onChange={(e) => setGuardianRelation(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg bg-navy-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500"
+                      >
+                        <option value="father">Father / والد</option>
+                        <option value="mother">Mother / والدہ</option>
+                        <option value="brother">Brother / بھائی</option>
+                        <option value="sister">Sister / بہن</option>
+                        <option value="guardian">Legal Guardian / سرپرست</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                        Guardian Full Name (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={guardianName}
+                        onChange={(e) => setGuardianName(e.target.value)}
+                        maxLength={120}
+                        placeholder="e.g. Muhammad Tariq"
+                        className="w-full px-3 py-2 rounded-lg bg-navy-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* CNIC Upload Section */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* CNIC Front */}
               <div className="p-3.5 bg-navy-950/60 border border-slate-750 rounded-xl space-y-2">
                 <label className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>CNIC Front / شناختی کارڈ فرنٹ</span>
+                  <span>{holderType === 'guardian' ? 'Guardian CNIC Front / سرپرست شناختی کارڈ فرنٹ' : 'CNIC Front / شناختی کارڈ فرنٹ'}</span>
                   <span className="text-rose-400">*</span>
                 </label>
                 {frontPreview ? (
@@ -268,7 +366,7 @@ export default function IdentityVerificationGateModal({
               <label className="text-xs font-semibold text-slate-200 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Camera className="w-3.5 h-3.5 text-magenta-400" />
-                  <span>Live Selfie Photo / لائیو سیلفی تصویر</span>
+                  <span>{holderType === 'guardian' ? 'Guardian Live Selfie / سرپرست کی لائیو سیلفی' : 'Live Selfie Photo / لائیو سیلفی تصویر'}</span>
                   <span className="text-rose-400">*</span>
                 </span>
                 {selfieBlob && (

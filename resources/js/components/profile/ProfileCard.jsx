@@ -110,10 +110,22 @@ export default function ProfileCard({ profile, isInitiallyShortlisted = false, o
 
           <div className="flex items-center gap-1.5 flex-wrap justify-end">
             {profile.verifications?.identity_verified && (
-              <Badge variant="success" size="sm" className="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-[10px]">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>ID Submitted</span>
-              </Badge>
+              profile.verifications?.identity_holder_type === 'guardian' ? (
+                <Badge
+                  variant="info"
+                  size="sm"
+                  title="Parent or Guardian CNIC & live selfie reviewed by Admin (candidate photo not collected)."
+                  className="inline-flex items-center gap-1 bg-cyan-500/20 text-cyan-300 border-cyan-500/40 text-[10px]"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Parent / Guardian ID</span>
+                </Badge>
+              ) : (
+                <Badge variant="success" size="sm" className="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-[10px]">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>ID Submitted</span>
+                </Badge>
+              )
             )}
 
             {profile.verifications?.education_verified && (

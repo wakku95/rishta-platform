@@ -31,6 +31,8 @@ class PublicProfileResource extends JsonResource
             'verifications' => [
                 'email_verified' => $this->user ? $this->user->hasVerifiedEmail() : false,
                 'identity_verified' => $this->user ? $this->user->isIdentityVerified() : false,
+                'identity_holder_type' => $this->user ? $this->user->getIdentityHolderType() : null,
+                'guardian_relation' => $this->user ? $this->user->getIdentityGuardianRelation() : null,
                 'education_verified' => $this->user ? $this->user->isEducationVerified() : false,
             ],
         ];

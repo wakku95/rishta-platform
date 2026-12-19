@@ -121,6 +121,7 @@ export default function EditProfilePage() {
   const [options, setOptions] = useState(FALLBACK_OPTIONS);
   const [isExistingProfile, setIsExistingProfile] = useState(false);
   const [isIdentityVerified, setIsIdentityVerified] = useState(false);
+  const [isGuardianIdentityVerified, setIsGuardianIdentityVerified] = useState(false);
   const [isEducationVerified, setIsEducationVerified] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -158,6 +159,7 @@ export default function EditProfilePage() {
           const d = profRes.value.data;
           setIsExistingProfile(Boolean(d.id || d.profile_code));
           setIsIdentityVerified(Boolean(d.verifications?.identity_verified || d.identity_verified));
+          setIsGuardianIdentityVerified(d.verifications?.identity_holder_type === 'guardian');
           setIsEducationVerified(Boolean(d.verifications?.education_verified || d.education_verified));
           setFormData({
             gender: d.gender || 'male',
@@ -392,12 +394,21 @@ export default function EditProfilePage() {
             )}
 
             <Select
-              label="Profile Managed By"
+              label={isGuardianIdentityVerified ? "Profile Managed By (Parent / Guardian ID Active)" : "Profile Managed By"}
               name="managed_by"
               value={formData.managed_by}
               onChange={handleChange}
               error={errors.managed_by?.[0]}
-              options={options.managed_by}
+              options={
+                isGuardianIdentityVerified
+                  ? options.managed_by.filter((opt) => opt.value !== 'myself')
+                  : options.managed_by
+              }
+              helperText={
+                isGuardianIdentityVerified
+                  ? "🔒 Locked to Family/Guardian because this profile uses Parent/Guardian ID verification. Contact Support if the candidate wishes to submit their own ID."
+                  : undefined
+              }
               required
             />
           </div>

@@ -184,6 +184,58 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Get the latest approved identity verification record, if any.
+     */
+    public function approvedIdentityVerification(): ?ProfileVerification
+    {
+        return $this->verifications()
+            ->where('type', ProfileVerification::TYPE_IDENTITY)
+            ->where('status', ProfileVerification::STATUS_APPROVED)
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Return 'guardian' or 'candidate' for an identity-verified user (or null if unverified).
+     */
+    public function getIdentityHolderType(): ?string
+    {
+        $approved = $this->approvedIdentityVerification();
+        if ($approved) {
+            return $approved->holder_type === ProfileVerification::HOLDER_GUARDIAN
+                ? ProfileVerification::HOLDER_GUARDIAN
+                : ProfileVerification::HOLDER_CANDIDATE;
+        }
+
+        if ($this->isIdentityVerified()) {
+            return ProfileVerification::HOLDER_CANDIDATE;
+        }
+
+        return null;
+    }
+
+    /**
+     * Return guardian relation (father, mother, brother, sister, guardian) if guardian-verified.
+     */
+    public function getIdentityGuardianRelation(): ?string
+    {
+        $approved = $this->approvedIdentityVerification();
+        if ($approved && $approved->isGuardianHolder()) {
+            return $approved->guardian_relation;
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether the user's approved identity verification was submitted by a parent/guardian.
+     */
+    public function isGuardianIdentityVerified(): bool
+    {
+        return $this->getIdentityHolderType() === ProfileVerification::HOLDER_GUARDIAN;
+    }
+
+    /**
      * Get latest education verification record.
      */
     public function latestEducationVerification(): ?ProfileVerification

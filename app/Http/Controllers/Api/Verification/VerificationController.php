@@ -37,7 +37,10 @@ class VerificationController extends Controller
             'summary' => [
                 'email_verified' => $user->hasVerifiedEmail(),
                 'identity_verified' => $user->isIdentityVerified(),
+                'identity_holder_type' => $user->getIdentityHolderType(),
+                'guardian_relation' => $user->getIdentityGuardianRelation(),
                 'education_verified' => $user->isEducationVerified(),
+                'managed_by' => $user->profile?->managed_by,
             ],
             'identity' => $identity ? new VerificationResource($identity) : null,
             'education' => $education ? new VerificationResource($education) : null,
@@ -53,6 +56,9 @@ class VerificationController extends Controller
             'front' => 'required|file|mimes:jpg,jpeg,png,webp,pdf,heic,heif|max:10240',
             'back' => 'required|file|mimes:jpg,jpeg,png,webp,pdf,heic,heif|max:10240',
             'live_selfie' => 'required|file|mimes:jpg,jpeg,png,webp,heic,heif|max:10240',
+            'holder_type' => 'nullable|in:candidate,guardian',
+            'guardian_relation' => 'nullable|required_if:holder_type,guardian|in:father,mother,brother,sister,guardian',
+            'guardian_name' => 'nullable|string|max:120',
         ], [
             'front.required' => 'CNIC front document image or PDF is required.',
             'front.mimes' => 'CNIC front must be a valid image (JPG, PNG, WebP) or PDF document.',
@@ -63,6 +69,7 @@ class VerificationController extends Controller
             'live_selfie.required' => 'Live selfie or recent face photo is required for identity verification.',
             'live_selfie.mimes' => 'Live selfie must be an image (JPG, PNG, WebP).',
             'live_selfie.max' => 'Live selfie file size may not exceed 10 MB.',
+            'guardian_relation.required_if' => 'Please select the Parent/Guardian relationship (Father, Mother, Brother, Sister, or Guardian).',
         ]);
 
         try {
@@ -70,7 +77,10 @@ class VerificationController extends Controller
                 $request->user(),
                 $request->file('front'),
                 $request->file('back'),
-                $request->file('live_selfie')
+                $request->file('live_selfie'),
+                $request->input('holder_type', ProfileVerification::HOLDER_CANDIDATE),
+                $request->input('guardian_relation'),
+                $request->input('guardian_name')
             );
 
             return $this->successResponse(

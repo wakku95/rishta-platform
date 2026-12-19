@@ -17,6 +17,8 @@ class CnicRecord extends Model
         'cnic_encrypted',
         'cnic_masked',
         'user_id',
+        'holder_type',
+        'guardian_relation',
         'free_credit_granted_at',
         'added_by_admin_id',
         'last_user_deleted_at',

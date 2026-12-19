@@ -22,11 +22,32 @@ class VerificationService
      * - If user has a pending identity verification, safely delete its old private files and update it with the new ones.
      * - If previous submission was rejected, create a fresh pending record (old rejected record remains for audit integrity).
      */
-    public function submitIdentity(User $user, UploadedFile $frontFile, UploadedFile $backFile, ?UploadedFile $liveSelfieFile = null): ProfileVerification
-    {
+    public function submitIdentity(
+        User $user,
+        UploadedFile $frontFile,
+        UploadedFile $backFile,
+        ?UploadedFile $liveSelfieFile = null,
+        string $holderType = ProfileVerification::HOLDER_CANDIDATE,
+        ?string $guardianRelation = null,
+        ?string $guardianName = null
+    ): ProfileVerification {
         if ($user->isIdentityVerified()) {
             throw new InvalidArgumentException('Your identity has already been verified and approved.');
         }
+
+        $safeHolderType = $holderType === ProfileVerification::HOLDER_GUARDIAN
+            ? ProfileVerification::HOLDER_GUARDIAN
+            : ProfileVerification::HOLDER_CANDIDATE;
+        $safeRelation = $safeHolderType === ProfileVerification::HOLDER_GUARDIAN && $guardianRelation
+            ? strtolower(trim($guardianRelation))
+            : null;
+        $safeGuardianName = $safeHolderType === ProfileVerification::HOLDER_GUARDIAN && $guardianName
+            ? Str::limit(trim($guardianName), 120, '')
+            : null;
+
+        $docLabel = $safeHolderType === ProfileVerification::HOLDER_GUARDIAN
+            ? 'Guardian (' . ucfirst($safeRelation ?: 'Family') . ') CNIC Front & Back + Live Selfie'
+            : 'CNIC Front & Back + Live Selfie';
 
         $pending = ProfileVerification::where('user_id', $user->id)
             ->where('type', ProfileVerification::TYPE_IDENTITY)
@@ -42,10 +63,13 @@ class VerificationService
             $backPath = $this->storePrivateFile($backFile, $user->id, 'identity_back');
 
             $pending->update([
+                'holder_type' => $safeHolderType,
+                'guardian_relation' => $safeRelation,
+                'guardian_name' => $safeGuardianName,
                 'document_front_path' => $frontPath,
                 'document_back_path' => $backPath,
                 'live_selfie_path' => $selfiePath,
-                'document_name' => 'CNIC Front & Back + Live Selfie',
+                'document_name' => $docLabel,
                 'rejection_reason' => null,
                 'submitted_at' => now(),
             ]);
@@ -60,11 +84,14 @@ class VerificationService
         return ProfileVerification::create([
             'user_id' => $user->id,
             'type' => ProfileVerification::TYPE_IDENTITY,
+            'holder_type' => $safeHolderType,
+            'guardian_relation' => $safeRelation,
+            'guardian_name' => $safeGuardianName,
             'status' => ProfileVerification::STATUS_PENDING,
             'document_front_path' => $frontPath,
             'document_back_path' => $backPath,
             'live_selfie_path' => $selfiePath,
-            'document_name' => 'CNIC Front & Back + Live Selfie',
+            'document_name' => $docLabel,
             'submitted_at' => now(),
         ]);
     }
@@ -155,10 +182,13 @@ class VerificationService
         ]);
 
         if ($verification->type === ProfileVerification::TYPE_IDENTITY && $verification->user) {
+            $isGuardian = $verification->isGuardianHolder();
             PushNotificationService::sendToUser(
                 $verification->user,
-                'Identity Verified! 🛡️',
-                'Your CNIC has been approved! Your profile now has the Blue Verified Badge.',
+                $isGuardian ? 'Parent / Guardian ID Approved! 🛡️' : 'ID Submission Approved! 🛡️',
+                $isGuardian
+                    ? 'Your Parent/Guardian CNIC verification has been approved! Your profile now displays the Parent / Guardian ID Submitted badge.'
+                    : 'Your CNIC submission has been approved! Your profile now displays the ID Submitted badge.',
                 [
                     'action' => 'cnic_verified',
                     'screen' => 'MyProfile',

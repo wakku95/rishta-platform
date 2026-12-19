@@ -29,6 +29,9 @@ export default function VerificationSection() {
   const [submitting, setSubmitting] = useState(false);
 
   // Form states
+  const [holderType, setHolderType] = useState('candidate'); // 'candidate' | 'guardian'
+  const [guardianRelation, setGuardianRelation] = useState('father');
+  const [guardianName, setGuardianName] = useState('');
   const [frontFile, setFrontFile] = useState(null);
   const [backFile, setBackFile] = useState(null);
   const [selfieFile, setSelfieFile] = useState(null);
@@ -41,6 +44,22 @@ export default function VerificationSection() {
     try {
       const res = await verificationApi.getStatus();
       setData(res);
+      const managedBy = res?.summary?.managed_by;
+      if (res?.identity?.holder_type === 'guardian' || (managedBy && managedBy !== 'myself')) {
+        setHolderType('guardian');
+        if (res?.identity?.guardian_relation) {
+          setGuardianRelation(res.identity.guardian_relation);
+        } else if (managedBy === 'sibling') {
+          setGuardianRelation('brother');
+        } else if (managedBy === 'guardian') {
+          setGuardianRelation('guardian');
+        } else {
+          setGuardianRelation('father');
+        }
+        if (res?.identity?.guardian_name) {
+          setGuardianName(res.identity.guardian_name);
+        }
+      }
       if (res?.identity?.status === 'approved' || res?.summary?.identity_verified) {
         if (refreshUser) refreshUser();
       }
@@ -71,6 +90,13 @@ export default function VerificationSection() {
     formData.append('front', frontFile);
     formData.append('back', backFile);
     formData.append('live_selfie', selfieFile, selfieFile.name || 'live_selfie.jpg');
+    formData.append('holder_type', holderType);
+    if (holderType === 'guardian') {
+      formData.append('guardian_relation', guardianRelation);
+      if (guardianName.trim()) {
+        formData.append('guardian_name', guardianName.trim());
+      }
+    }
 
     setSubmitting(true);
     try {
@@ -340,6 +366,78 @@ export default function VerificationSection() {
               {formError}
             </Alert>
           )}
+
+          {/* Whose CNIC Selector (Candidate vs Parent/Guardian) */}
+          <div className="p-3 bg-navy-950/70 border border-slate-750 rounded-xl space-y-2.5">
+            <label className="block text-xs font-bold text-slate-200">
+              Whose CNIC &amp; Live Selfie are you submitting? / آپ کس کا شناختی کارڈ جمع کروا رہے ہیں؟
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setHolderType('candidate')}
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                  holderType === 'candidate'
+                    ? 'bg-magenta-500/15 border-magenta-500 text-white'
+                    : 'bg-navy-900 border-slate-700 text-slate-400 hover:border-slate-600'
+                }`}
+              >
+                <div className="text-xs font-bold">Candidate (Self) / امیدوار خود</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">Submitting my own CNIC &amp; selfie</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setHolderType('guardian')}
+                className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                  holderType === 'guardian'
+                    ? 'bg-cyan-500/15 border-cyan-500 text-white'
+                    : 'bg-navy-900 border-slate-700 text-slate-400 hover:border-slate-600'
+                }`}
+              >
+                <div className="text-xs font-bold">Parent / Guardian / والد یا سرپرست</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">No daughter/candidate photo needed</div>
+              </button>
+            </div>
+
+            {holderType === 'guardian' && (
+              <div className="space-y-2.5 pt-1 border-t border-slate-800">
+                <div className="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-[11px] text-cyan-200 leading-relaxed">
+                  <strong>والدین / سرپرست کے لیے سہولت:</strong> بیٹی یا امیدوار کی تصویر یا شناختی کارڈ کی ضرورت نہیں۔ والد یا سرپرست اپنا شناختی کارڈ اور اپنی لائیو سیلفی اپ لوڈ کریں۔ منظوری کے بعد پروفائل پر <strong>Parent / Guardian ID Submitted</strong> بیج ظاہر ہوگا۔
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                      Relationship / رشتہ *
+                    </label>
+                    <select
+                      value={guardianRelation}
+                      onChange={(e) => setGuardianRelation(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-navy-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500"
+                    >
+                      <option value="father">Father / والد</option>
+                      <option value="mother">Mother / والدہ</option>
+                      <option value="brother">Brother / بھائی</option>
+                      <option value="sister">Sister / بہن</option>
+                      <option value="guardian">Legal Guardian / سرپرست</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                      Guardian Full Name (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={guardianName}
+                      onChange={(e) => setGuardianName(e.target.value)}
+                      maxLength={120}
+                      placeholder="e.g. Muhammad Tariq"
+                      className="w-full px-3 py-2 rounded-lg bg-navy-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Step 1: Live Selfie / Face Photo */}
           <div className="p-3 bg-navy-950/70 border border-slate-750 rounded-xl space-y-2">

@@ -14,6 +14,17 @@ class ProfileVerification extends Model
     public const TYPE_IDENTITY = 'identity';
     public const TYPE_EDUCATION = 'education';
 
+    public const HOLDER_CANDIDATE = 'candidate';
+    public const HOLDER_GUARDIAN = 'guardian';
+
+    public const GUARDIAN_RELATIONS = [
+        'father',
+        'mother',
+        'brother',
+        'sister',
+        'guardian',
+    ];
+
     public const STATUS_PENDING = 'pending';
     public const STATUS_APPROVED = 'approved';
     public const STATUS_REJECTED = 'rejected';
@@ -21,6 +32,9 @@ class ProfileVerification extends Model
     protected $fillable = [
         'user_id',
         'type',
+        'holder_type',
+        'guardian_relation',
+        'guardian_name',
         'status',
         'document_front_path',
         'document_back_path',
@@ -65,6 +79,11 @@ class ProfileVerification extends Model
     public function isRejected(): bool
     {
         return $this->status === self::STATUS_REJECTED;
+    }
+
+    public function isGuardianHolder(): bool
+    {
+        return ($this->holder_type ?? self::HOLDER_CANDIDATE) === self::HOLDER_GUARDIAN;
     }
 
     /**

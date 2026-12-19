@@ -17,6 +17,12 @@ export default function Badge({
           border: 'rgba(16, 185, 129, 0.4)',
           text: Colors.emerald[400],
         };
+      case 'info':
+        return {
+          bg: 'rgba(6, 182, 212, 0.15)',
+          border: 'rgba(6, 182, 212, 0.4)',
+          text: Colors.cyan ? Colors.cyan[300] || Colors.cyan[400] : '#67E8F9',
+        };
       case 'gold':
         return {
           bg: 'rgba(245, 158, 11, 0.15)',

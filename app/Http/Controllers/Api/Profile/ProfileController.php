@@ -133,6 +133,16 @@ class ProfileController extends Controller
                 }
             }
 
+            // Managed By cannot be switched to 'myself' once Parent/Guardian ID Verification is approved
+            if ($user->isGuardianIdentityVerified() && isset($data['managed_by']) && $data['managed_by'] === 'myself') {
+                return $this->errorResponse(
+                    'This profile is verified with Parent/Guardian ID and cannot be switched to "Myself". Please contact RaabtaNow Support if the candidate wishes to submit their own ID verification.',
+                    ['managed_by' => ['Managed By is locked to family/guardian while Parent/Guardian ID verification is active.']],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                    'MANAGED_BY_LOCKED_GUARDIAN_VERIFICATION'
+                );
+            }
+
             // Education level is locked once Education Verification is approved
             if ($user->isEducationVerified() && isset($data['education']) && $profile->education) {
                 if ($data['education'] !== $profile->education) {

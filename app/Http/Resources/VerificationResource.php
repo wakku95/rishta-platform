@@ -16,6 +16,9 @@ class VerificationResource extends JsonResource
         return [
             'id' => $this->id,
             'type' => $this->type,
+            'holder_type' => $this->holder_type ?: 'candidate',
+            'guardian_relation' => $this->guardian_relation,
+            'guardian_name' => $this->guardian_name,
             'status' => $this->status,
             'document_name' => $this->document_name,
             'has_front_document' => !empty($this->document_front_path),
