@@ -651,12 +651,13 @@ export default function CandidateDetailPage() {
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
               To protect the honor, safety, and privacy of all candidates and their families,
-              confidential personal statements, family backgrounds, phone numbers, and emails are
-              never publicly displayed.
+              phone numbers, email addresses, full date of birth, exact home addresses, and
+              photographs are never publicly displayed.
             </p>
             <p className="text-xs text-slate-400 font-normal">
-              Private information is released only after mutual rishta expression of interest,
-              recipient acceptance, and verified authorization by both parties.
+              Private contact details are released only after mutual rishta expression of interest,
+              recipient acceptance, and explicit consent by both parties. Any About Candidate or
+              Family Background text shown above has been reviewed by Admin.
             </p>
           </div>
         </div>

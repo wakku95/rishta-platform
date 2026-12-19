@@ -416,7 +416,7 @@ export default function ProfilePage() {
 
         <div className="flex flex-wrap gap-4 text-xs text-slate-400 pt-1 font-normal">
           <span>• <strong className="text-slate-300">Basic Biodata:</strong> 60% (10 fields @ 6% each)</span>
-          <span>• <strong className="text-slate-300">Private Info:</strong> 10% (About & Family Background)</span>
+          <span>• <strong className="text-slate-300">About &amp; Family Bio:</strong> 10% (Admin Reviewed)</span>
           <span>• <strong className="text-slate-300">Partner Preferences:</strong> 30% (8 match criteria)</span>
         </div>
       </Card>
@@ -518,23 +518,23 @@ export default function ProfilePage() {
             </div>
           </Card>
 
-          {/* Card: Private Information (Strictly Confidential) */}
+          {/* Card: About Candidate & Family Background (Admin Reviewed) */}
           <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-md space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-750">
               <div className="flex items-center gap-2">
                 <Lock className="w-5 h-5 text-magenta-400" />
                 <h2 className="text-lg font-serif font-extrabold text-white">
-                  Private Information (Protected)
+                  About Candidate &amp; Family Background
                 </h2>
               </div>
-              <span className="text-xs font-bold text-emerald-300 bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-500/30 inline-flex items-center gap-1">
+              <span className="text-xs font-bold text-cyan-300 bg-cyan-950/40 px-2.5 py-1 rounded-full border border-cyan-500/30 inline-flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Confidential
+                Admin Reviewed
               </span>
             </div>
 
             <div className="p-3.5 rounded-xl bg-magenta-950/30 border border-magenta-500/30 text-xs text-magenta-200 font-normal">
-              🔒 <strong className="text-white font-semibold">Privacy Assurance:</strong> Your Contact Details, Phone Number, Full DOB, and Family Background are strictly confidential and never visible publicly (released only after mutual rishta acceptance and unlock). Your "About Candidate" statement is only displayed after Admin review.
+              🔒 <strong className="text-white font-semibold">Privacy Assurance:</strong> Your Contact Details, Phone Number, Email, Full DOB, Exact Address, and Photos are strictly confidential and never visible publicly (contact details are released only after mutual rishta acceptance and unlock). Your &ldquo;About Candidate&rdquo; and &ldquo;Family Background&rdquo; statements are displayed publicly only after Admin review.
             </div>
 
             <div className="space-y-4">
@@ -561,9 +561,22 @@ export default function ProfilePage() {
               </div>
 
               <div className="bg-navy-750 p-4 rounded-xl border border-slate-700 space-y-1.5">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                  Family Background
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                    Family Background
+                  </span>
+                  {profile.family_background && (
+                    profile.is_family_background_approved ? (
+                      <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                        Approved by Admin ✓
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                        Under Admin Review
+                      </span>
+                    )
+                  )}
+                </div>
                 <p className="text-sm text-slate-200 leading-relaxed font-normal whitespace-pre-line">
                   {profile.family_background || <em className="text-slate-500">No family background details entered yet.</em>}
                 </p>
@@ -719,7 +732,7 @@ export default function ProfilePage() {
         isOpen={previewModalOpen}
         onClose={() => setPreviewModalOpen(false)}
         title="Public Profile Preview"
-        subtitle="This preview shows exactly what other verified members will see during search and discovery."
+        subtitle="This preview shows exactly what other members and families will see during search and discovery."
         maxWidth="max-w-xl"
         footer={
           <Button
@@ -745,7 +758,7 @@ export default function ProfilePage() {
                 Privacy Protection Active
               </p>
               <p className="leading-relaxed">
-                Full Date of Birth, Contact Details, Email, Phone Number, and Family Background are strictly <strong>excluded</strong> from public view. About Statement is only shown once approved by Admin.
+                Full Date of Birth, Contact Details, Email, Phone Number, Exact Address, and Photos are strictly <strong>excluded</strong> from public view. Your &ldquo;About Candidate&rdquo; and &ldquo;Family Background&rdquo; statements are only shown publicly once approved by Admin.
               </p>
             </div>
 
@@ -797,6 +810,64 @@ export default function ProfilePage() {
                   <span className="font-extrabold text-white">{getManagedByLabel(previewData.managed_by)}</span>
                 </div>
               </div>
+
+              {/* Approved About Candidate (or pending notice) */}
+              {(previewData.about || profile.about) && (
+                <div className="pt-3 border-t border-slate-700 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                      About Candidate
+                    </span>
+                    {previewData.about ? (
+                      <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                        Visible Publicly ✓
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                        Under Admin Review
+                      </span>
+                    )}
+                  </div>
+                  {previewData.about ? (
+                    <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line">
+                      {previewData.about}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-slate-400 italic">
+                      Currently hidden from public view until approved by Admin.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Approved Family Background (or pending notice) */}
+              {(previewData.family_background || profile.family_background) && (
+                <div className="pt-3 border-t border-slate-700 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                      Family Background
+                    </span>
+                    {previewData.family_background ? (
+                      <span className="text-[10px] font-semibold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full">
+                        Visible Publicly ✓
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                        Under Admin Review
+                      </span>
+                    )}
+                  </div>
+                  {previewData.family_background ? (
+                    <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-line">
+                      {previewData.family_background}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-slate-400 italic">
+                      Currently hidden from public view until approved by Admin.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         ) : null}

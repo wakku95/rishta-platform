@@ -491,7 +491,8 @@ export function PrivacyPolicyPage() {
           <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-400">
             <li><strong className="text-slate-200">Account & Authentication Data:</strong> Legal name, email address, password hash, and active Pakistani mobile number.</li>
             <li><strong className="text-slate-200">Matrimonial Demographics (Public):</strong> Age, gender, faith, sect, city of residence, education, profession, height, and marital status.</li>
-            <li><strong className="text-slate-200">Confidential Statements (Private):</strong> Detailed personal bio, family background, and partner preferences.</li>
+            <li><strong className="text-slate-200">Moderated Profile Statements (Public After Admin Review):</strong> &ldquo;About Candidate&rdquo; and &ldquo;Family Background&rdquo; descriptions, which are reviewed by our moderation team before public display so no phone numbers, social handles, or exact addresses are exposed.</li>
+            <li><strong className="text-slate-200">Private Account &amp; Matching Details (Strictly Private):</strong> Full date of birth, mobile phone number, email address, residential address, partner preferences, and candidate photos.</li>
             <li><strong className="text-slate-200">Optional Verification Credentials (Strictly Private):</strong> National Identity Card (CNIC / Smart Card) front and back images, and educational degree or diploma documents submitted voluntarily by candidates seeking verified trust badges.</li>
             <li><strong className="text-slate-200">Transactional Records:</strong> Payment attempt references, transaction IDs, timestamps, and payment status. We never collect or store credit/debit card numbers or bank PINs on our servers; all payments are processed through State Bank authorized payment gateways (Safepay).</li>
           </ul>
@@ -500,7 +501,7 @@ export function PrivacyPolicyPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">3. Zero Public Exposure Guarantee</h3>
           <p>
-            RaabtaNow does not publicly display candidate photos, phone numbers, home addresses, CNIC details, or full email addresses. Browsing candidates can only review verified educational, professional, and demographic criteria.
+            RaabtaNow does not publicly display candidate photos, phone numbers, home addresses, CNIC details, or full email addresses. Browsing candidates can only review structured educational, professional, demographic, and admin-reviewed biodata criteria.
           </p>
         </div>
 
