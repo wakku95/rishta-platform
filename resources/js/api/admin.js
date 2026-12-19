@@ -16,7 +16,13 @@ export const adminApi = {
   getProfiles: (params) => api.get('/admin/profiles', { params }).then(r => r.data.data),
   getProfile: (id) => api.get(`/admin/profiles/${id}`).then(r => r.data.data),
   updateProfileStatus: (id, status) => api.post(`/admin/profiles/${id}/status`, { profile_status: status }).then(r => r.data),
-  updateAboutApproval: (id, approved) => api.post(`/admin/profiles/${id}/about-approval`, { approved }).then(r => r.data),
+  updateAboutApproval: (id, approved, about = undefined) =>
+    api.post(`/admin/profiles/${id}/about-approval`, about !== undefined ? { approved, about } : { approved }).then(r => r.data),
+  updateFamilyBackgroundApproval: (id, approved, family_background = undefined) =>
+    api.post(
+      `/admin/profiles/${id}/family-background-approval`,
+      family_background !== undefined ? { approved, family_background } : { approved }
+    ).then(r => r.data),
   updateProfileGender: (id, gender) => api.post(`/admin/profiles/${id}/gender`, { gender }).then(r => r.data),
   updateProfileField: (id, field, value) => api.post(`/admin/profiles/${id}/field`, { field, value }).then(r => r.data),
   deleteProfile: (id) => api.delete(`/admin/profiles/${id}`).then(r => r.data),

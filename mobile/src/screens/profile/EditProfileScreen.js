@@ -719,21 +719,27 @@ export default function EditProfileScreen({ navigation }) {
 
           {/* Family Background */}
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>Family Background / خاندانی پس منظر</Text>
+            <View style={styles.labelRow}>
+              <Text style={styles.fieldLabel}>Family Background / خاندانی پس منظر</Text>
+              <View style={styles.publicBadge}>
+                <Ionicons name="globe-outline" size={11} color={Colors.cyan[400]} />
+                <Text style={styles.publicBadgeText}>Admin Reviewed</Text>
+              </View>
+            </View>
             <TextInput
               style={[styles.textArea, { minHeight: 90 }]}
               multiline
               numberOfLines={4}
               value={familyBackground}
               onChangeText={setFamilyBackground}
-              placeholder="Describe parents, siblings, family values, and native origin..."
+              placeholder="Describe parents' profession, siblings, family values, and native origin..."
               placeholderTextColor={Colors.slate[500]}
               textAlignVertical="top"
               maxLength={2000}
             />
             <Text style={styles.charCount}>{familyBackground.length} / 2000</Text>
             <Text style={styles.helperText}>
-              Strictly confidential. Released ONLY after mutual rishta acceptance and contact unlock.
+              Displayed publicly on your profile after Admin review. Do NOT write phone numbers, exact house address, or private names. (ایڈمن کی منظوری کے بعد عوامی طور پر دکھایا جائے گا — فون نمبر یا مکمل پتہ مت لکھیں)
             </Text>
           </View>
         </Card>

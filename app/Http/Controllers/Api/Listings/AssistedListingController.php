@@ -9,6 +9,7 @@ use App\Models\AssistedListing;
 use App\Http\Resources\AssistedListingPublicResource;
 use App\Http\Requests\Listings\SubmitInterestRequest;
 use App\Models\AssistedListingInterest;
+use App\Models\RishtaRequest;
 
 class AssistedListingController extends Controller
 {
@@ -243,19 +244,59 @@ class AssistedListingController extends Controller
         }
 
         $validated = $request->validated();
-        
-        // Anti-abuse: Check if this user or contact has submitted interest for this exact listing in the last 24 hours.
-        $recentInterest = AssistedListingInterest::where('assisted_listing_id', $listing->id)
-            ->where(function ($q) use ($user, $validated) {
-                $q->where('user_id', $user->id)
-                  ->orWhere('submitter_contact', $validated['submitter_contact']);
+        $contactValue = trim((string) ($validated['submitter_contact'] ?? ''));
+
+        // 1. Prevent duplicate interest on the exact same listing (active or sent within last 24h)
+        $alreadyInterested = AssistedListingInterest::where('assisted_listing_id', $listing->id)
+            ->where(function ($q) use ($user, $contactValue) {
+                $q->where('user_id', $user->id);
+                if ($contactValue !== '') {
+                    $q->orWhere('submitter_contact', $contactValue);
+                }
             })
-            ->where('created_at', '>=', now()->subHours(24))
+            ->where(function ($q) {
+                $q->whereIn('status', [
+                    AssistedListingInterest::STATUS_NEW,
+                    AssistedListingInterest::STATUS_CONTACTED,
+                    AssistedListingInterest::STATUS_IN_PROGRESS,
+                    AssistedListingInterest::STATUS_INTRODUCED,
+                ])->orWhere('created_at', '>=', now()->subHours(24));
+            })
             ->exists();
 
-        if ($recentInterest) {
+        if ($alreadyInterested) {
             return response()->json([
-                'message' => 'You have already submitted an interest for this listing recently.'
+                'message' => 'You have already submitted an interest for this listing.',
+                'error_code' => 'DUPLICATE_ASSISTED_INTEREST',
+            ], 429);
+        }
+
+        // 2. Daily Assisted Listing limit: max 1 assisted listing interest per day
+        $todayAssistedCount = AssistedListingInterest::where(function ($q) use ($user, $contactValue) {
+                $q->where('user_id', $user->id);
+                if ($contactValue !== '') {
+                    $q->orWhere('submitter_contact', $contactValue);
+                }
+            })
+            ->where('created_at', '>=', now()->startOfDay())
+            ->count();
+
+        if ($todayAssistedCount >= 1) {
+            return response()->json([
+                'message' => 'You can express interest in up to 1 assisted listing per day. Please try again tomorrow.',
+                'error_code' => 'ASSISTED_DAILY_LIMIT_REACHED',
+            ], 429);
+        }
+
+        // 3. Regular proposals cross-check: block assisted interest if user already sent 3 regular proposals today
+        $todayRegularCount = RishtaRequest::where('sender_id', $user->id)
+            ->where('created_at', '>=', now()->startOfDay())
+            ->count();
+
+        if ($todayRegularCount >= 3) {
+            return response()->json([
+                'message' => 'You have already reached your daily limit of 3 rishta proposals today. Please try again tomorrow.',
+                'error_code' => 'DAILY_PROPOSAL_LIMIT_REACHED',
             ], 429);
         }
 

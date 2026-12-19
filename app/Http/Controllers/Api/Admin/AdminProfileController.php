@@ -54,6 +54,22 @@ class AdminProfileController extends Controller
                 $query->whereNotNull('about')
                     ->where('about', '!=', '')
                     ->whereNull('about_approved_at');
+            } elseif ($aboutStatus === 'family_pending') {
+                $query->whereNotNull('family_background')
+                    ->where('family_background', '!=', '')
+                    ->whereNull('family_background_approved_at');
+            } elseif ($aboutStatus === 'any_pending') {
+                $query->where(function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->whereNotNull('about')
+                            ->where('about', '!=', '')
+                            ->whereNull('about_approved_at');
+                    })->orWhere(function ($sub) {
+                        $sub->whereNotNull('family_background')
+                            ->where('family_background', '!=', '')
+                            ->whereNull('family_background_approved_at');
+                    });
+                });
             } elseif ($aboutStatus === 'approved') {
                 $query->whereNotNull('about_approved_at');
             } elseif ($aboutStatus === 'no_bio') {
@@ -115,12 +131,13 @@ class AdminProfileController extends Controller
     }
 
     /**
-     * Approve or revoke the candidate's about bio text.
+     * Approve, edit, or revoke the candidate's about bio text.
      */
     public function updateAboutApproval(Request $request, int $id): JsonResponse
     {
         $request->validate([
             'approved' => 'required|boolean',
+            'about' => 'nullable|string|max:2000',
         ]);
 
         $profile = Profile::find($id);
@@ -129,16 +146,56 @@ class AdminProfileController extends Controller
             return $this->errorResponse('Profile not found.', [], Response::HTTP_NOT_FOUND, 'PROFILE_NOT_FOUND');
         }
 
+        if ($request->has('about')) {
+            $cleaned = trim((string) $request->input('about'));
+            $profile->about = $cleaned !== '' ? $cleaned : null;
+        }
+
         $approved = $request->boolean('approved');
-        $profile->about_approved_at = $approved ? now() : null;
+        $profile->about_approved_at = ($approved && !empty($profile->about)) ? now() : null;
         $profile->save();
 
         return $this->successResponse([
             'id' => $profile->id,
             'profile_code' => $profile->profile_code,
+            'about' => $profile->about,
             'is_about_approved' => $profile->isAboutApproved(),
             'about_approved_at' => $profile->about_approved_at?->toIso8601String(),
-        ], $approved ? 'Candidate bio has been approved and is now publicly visible.' : 'Candidate bio approval has been revoked.');
+        ], $approved ? 'Candidate bio has been saved and approved for public display.' : 'Candidate bio updated (not publicly visible).');
+    }
+
+    /**
+     * Approve, edit, or revoke the candidate's family background text for public display.
+     */
+    public function updateFamilyBackgroundApproval(Request $request, int $id): JsonResponse
+    {
+        $request->validate([
+            'approved' => 'required|boolean',
+            'family_background' => 'nullable|string|max:2000',
+        ]);
+
+        $profile = Profile::find($id);
+
+        if (!$profile) {
+            return $this->errorResponse('Profile not found.', [], Response::HTTP_NOT_FOUND, 'PROFILE_NOT_FOUND');
+        }
+
+        if ($request->has('family_background')) {
+            $cleaned = trim((string) $request->input('family_background'));
+            $profile->family_background = $cleaned !== '' ? $cleaned : null;
+        }
+
+        $approved = $request->boolean('approved');
+        $profile->family_background_approved_at = ($approved && !empty($profile->family_background)) ? now() : null;
+        $profile->save();
+
+        return $this->successResponse([
+            'id' => $profile->id,
+            'profile_code' => $profile->profile_code,
+            'family_background' => $profile->family_background,
+            'is_family_background_approved' => $profile->isFamilyBackgroundApproved(),
+            'family_background_approved_at' => $profile->family_background_approved_at?->toIso8601String(),
+        ], $approved ? 'Family background has been saved and approved for public display.' : 'Family background updated (hidden from public view).');
     }
 
     /**

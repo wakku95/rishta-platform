@@ -18,6 +18,12 @@ export default function AdminProfilesTab() {
   const [aboutFilter, setAboutFilter] = useState('');
   const [loading, setLoading] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState(null);
+  const [editingAbout, setEditingAbout] = useState(false);
+  const [aboutDraft, setAboutDraft] = useState('');
+  const [savingAbout, setSavingAbout] = useState(false);
+  const [editingFamilyBg, setEditingFamilyBg] = useState(false);
+  const [familyBgDraft, setFamilyBgDraft] = useState('');
+  const [savingFamilyBg, setSavingFamilyBg] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [cardCandidate, setCardCandidate] = useState(null);
   const [commCandidate, setCommCandidate] = useState(null);
@@ -178,7 +184,9 @@ export default function AdminProfilesTab() {
             className="px-3 py-2 bg-navy-800/90 border border-slate-700/80 rounded-xl text-sm text-slate-300 focus:outline-none focus:border-magenta-500"
           >
             <option value="">All Bios</option>
-            <option value="pending">⏳ Bio Pending Review</option>
+            <option value="any_pending">⏳ Any Text Pending Review</option>
+            <option value="pending">⏳ About Bio Pending</option>
+            <option value="family_pending">⏳ Family Background Pending</option>
             <option value="approved">✓ Bio Approved</option>
             <option value="no_bio">No Bio</option>
           </select>
@@ -244,26 +252,55 @@ export default function AdminProfilesTab() {
                     </select>
                   </td>
                   <td className="px-5 py-3.5">
-                    {p.about ? (
-                      p.about_approved_at ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
-                          <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                          Approved
-                        </span>
+                    <div className="flex flex-col gap-1 items-start">
+                      {p.about ? (
+                        p.about_approved_at ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                            <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                            Bio OK
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingAbout(false);
+                              setEditingFamilyBg(false);
+                              handleInspect(p.id);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer"
+                            title="Click to edit and review candidate bio"
+                          >
+                            <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                            Bio Pending
+                          </button>
+                        )
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleInspect(p.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer"
-                          title="Click to inspect and review candidate bio"
-                        >
-                          <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-                          Needs Review
-                        </button>
-                      )
-                    ) : (
-                      <span className="text-xs text-slate-500 italic">No Bio</span>
-                    )}
+                        <span className="text-xs text-slate-500 italic">No Bio</span>
+                      )}
+
+                      {p.family_background && (
+                        p.family_background_approved_at ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+                            <CheckCircle className="w-3 h-3 text-cyan-400" />
+                            Family OK
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingAbout(false);
+                              setEditingFamilyBg(false);
+                              handleInspect(p.id);
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 border border-amber-500/35 text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer"
+                            title="Click to edit and review family background"
+                          >
+                            <Clock className="w-3 h-3 text-amber-400" />
+                            Family Pending
+                          </button>
+                        )
+                      )}
+                    </div>
                   </td>
                   <td className="px-5 py-3.5 text-right">
                     <div className="flex items-center justify-end gap-1.5">
@@ -502,12 +539,13 @@ export default function AdminProfilesTab() {
               </div>
             </div>
 
-            {selectedProfile.about && (
-              <div className="p-4 bg-navy-800/50 rounded-xl border border-white/5 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-300 uppercase tracking-wider">About (Candidate Statement)</span>
-                  <div className="flex items-center gap-2">
-                    {selectedProfile.about_approved_at ? (
+            {/* About (Candidate Statement) — Inline Edit + Approve */}
+            <div className="p-4 bg-navy-800/50 rounded-xl border border-white/5 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-300 uppercase tracking-wider">About (Candidate Statement)</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedProfile.about ? (
+                    selectedProfile.about_approved_at ? (
                       <span className="text-emerald-400 text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
                         Approved ✓
                       </span>
@@ -515,42 +553,283 @@ export default function AdminProfilesTab() {
                       <span className="text-amber-400 text-[11px] font-semibold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
                         Pending Review
                       </span>
-                    )}
+                    )
+                  ) : (
+                    <span className="text-slate-500 text-[11px] italic">Empty</span>
+                  )}
+
+                  {!editingAbout && (
                     <button
+                      type="button"
+                      onClick={() => {
+                        setAboutDraft(selectedProfile.about || '');
+                        setEditingAbout(true);
+                      }}
+                      className="px-2.5 py-1 rounded text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-colors cursor-pointer"
+                    >
+                      Edit Bio
+                    </button>
+                  )}
+
+                  {selectedProfile.about && !editingAbout && (
+                    <button
+                      type="button"
+                      disabled={savingAbout}
                       onClick={async () => {
                         const newApproved = !selectedProfile.about_approved_at;
+                        setSavingAbout(true);
                         try {
-                          await adminApi.updateAboutApproval(selectedProfile.id, newApproved);
+                          const res = await adminApi.updateAboutApproval(selectedProfile.id, newApproved);
                           setSelectedProfile(prev => ({
                             ...prev,
-                            about_approved_at: newApproved ? new Date().toISOString() : null,
+                            about: res.data?.about ?? prev.about,
+                            about_approved_at: res.data?.about_approved_at ?? (newApproved ? new Date().toISOString() : null),
                           }));
                           setMessage({ type: 'success', text: newApproved ? 'Candidate bio approved!' : 'Bio approval revoked.' });
                           fetchProfiles(pagination.current_page);
                         } catch (err) {
                           alert(err.response?.data?.message || 'Failed to update bio approval.');
+                        } finally {
+                          setSavingAbout(false);
                         }
                       }}
-                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors ${
-                        selectedProfile.about_approved_at 
-                          ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30' 
+                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
+                        selectedProfile.about_approved_at
+                          ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'
                           : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm'
                       }`}
                     >
                       {selectedProfile.about_approved_at ? 'Revoke Approval' : 'Approve Bio'}
                     </button>
+                  )}
+                </div>
+              </div>
+
+              {editingAbout ? (
+                <div className="space-y-2">
+                  <textarea
+                    rows={4}
+                    maxLength={2000}
+                    value={aboutDraft}
+                    onChange={(e) => setAboutDraft(e.target.value)}
+                    placeholder="Edit bio to remove phone numbers, WhatsApp, or social handles before approving..."
+                    className="w-full p-2.5 rounded-lg bg-navy-900 border border-cyan-500/40 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={savingAbout}
+                      onClick={() => setEditingAbout(false)}
+                      className="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingAbout}
+                      onClick={async () => {
+                        setSavingAbout(true);
+                        try {
+                          const res = await adminApi.updateAboutApproval(selectedProfile.id, false, aboutDraft);
+                          setSelectedProfile(prev => ({
+                            ...prev,
+                            about: res.data?.about ?? aboutDraft,
+                            about_approved_at: res.data?.about_approved_at ?? null,
+                          }));
+                          setEditingAbout(false);
+                          setMessage({ type: 'success', text: 'Bio edited and saved (not yet approved).' });
+                          fetchProfiles(pagination.current_page);
+                        } catch (err) {
+                          alert(err.response?.data?.message || 'Failed to save bio.');
+                        } finally {
+                          setSavingAbout(false);
+                        }
+                      }}
+                      className="px-2.5 py-1 rounded text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30 hover:bg-amber-500/30 cursor-pointer"
+                    >
+                      Save (Keep Hidden)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingAbout || !aboutDraft.trim()}
+                      onClick={async () => {
+                        setSavingAbout(true);
+                        try {
+                          const res = await adminApi.updateAboutApproval(selectedProfile.id, true, aboutDraft);
+                          setSelectedProfile(prev => ({
+                            ...prev,
+                            about: res.data?.about ?? aboutDraft,
+                            about_approved_at: res.data?.about_approved_at ?? new Date().toISOString(),
+                          }));
+                          setEditingAbout(false);
+                          setMessage({ type: 'success', text: 'Bio edited & approved for public display!' });
+                          fetchProfiles(pagination.current_page);
+                        } catch (err) {
+                          alert(err.response?.data?.message || 'Failed to save & approve bio.');
+                        } finally {
+                          setSavingAbout(false);
+                        }
+                      }}
+                      className="px-3 py-1 rounded text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm cursor-pointer disabled:opacity-50"
+                    >
+                      {savingAbout ? 'Saving...' : 'Save & Approve Bio'}
+                    </button>
                   </div>
                 </div>
-                <p className="text-slate-200 leading-relaxed whitespace-pre-line">{selectedProfile.about}</p>
-              </div>
-            )}
+              ) : (
+                selectedProfile.about ? (
+                  <p className="text-slate-200 leading-relaxed whitespace-pre-line">{selectedProfile.about}</p>
+                ) : (
+                  <p className="text-slate-500 italic">No bio written yet.</p>
+                )
+              )}
+            </div>
 
-            {selectedProfile.family_background && (
-              <div className="p-4 bg-navy-800/50 rounded-xl border border-white/5 space-y-1 text-xs">
-                <span className="font-bold text-slate-300 block uppercase tracking-wider">Family Background</span>
-                <p className="text-slate-200 leading-relaxed">{selectedProfile.family_background}</p>
+            {/* Family Background — Inline Edit + Approve for Public Display */}
+            <div className="p-4 bg-navy-800/50 rounded-xl border border-white/5 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-300 uppercase tracking-wider">Family Background (Public After Approval)</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedProfile.family_background ? (
+                    selectedProfile.family_background_approved_at ? (
+                      <span className="text-cyan-300 text-[11px] font-semibold bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded">
+                        Approved ✓
+                      </span>
+                    ) : (
+                      <span className="text-amber-400 text-[11px] font-semibold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
+                        Hidden / Pending Review
+                      </span>
+                    )
+                  ) : (
+                    <span className="text-slate-500 text-[11px] italic">Empty</span>
+                  )}
+
+                  {!editingFamilyBg && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFamilyBgDraft(selectedProfile.family_background || '');
+                        setEditingFamilyBg(true);
+                      }}
+                      className="px-2.5 py-1 rounded text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-colors cursor-pointer"
+                    >
+                      Edit Family Info
+                    </button>
+                  )}
+
+                  {selectedProfile.family_background && !editingFamilyBg && (
+                    <button
+                      type="button"
+                      disabled={savingFamilyBg}
+                      onClick={async () => {
+                        const newApproved = !selectedProfile.family_background_approved_at;
+                        setSavingFamilyBg(true);
+                        try {
+                          const res = await adminApi.updateFamilyBackgroundApproval(selectedProfile.id, newApproved);
+                          setSelectedProfile(prev => ({
+                            ...prev,
+                            family_background: res.data?.family_background ?? prev.family_background,
+                            family_background_approved_at: res.data?.family_background_approved_at ?? (newApproved ? new Date().toISOString() : null),
+                          }));
+                          setMessage({ type: 'success', text: newApproved ? 'Family background approved for public display!' : 'Family background hidden from public view.' });
+                          fetchProfiles(pagination.current_page);
+                        } catch (err) {
+                          alert(err.response?.data?.message || 'Failed to update family background approval.');
+                        } finally {
+                          setSavingFamilyBg(false);
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
+                        selectedProfile.family_background_approved_at
+                          ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'
+                          : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm'
+                      }`}
+                    >
+                      {selectedProfile.family_background_approved_at ? 'Revoke Approval' : 'Approve Family Info'}
+                    </button>
+                  )}
+                </div>
               </div>
-            )}
+
+              {editingFamilyBg ? (
+                <div className="space-y-2">
+                  <textarea
+                    rows={4}
+                    maxLength={2000}
+                    value={familyBgDraft}
+                    onChange={(e) => setFamilyBgDraft(e.target.value)}
+                    placeholder="Remove any phone numbers, exact house address, or private names before approving for public view..."
+                    className="w-full p-2.5 rounded-lg bg-navy-900 border border-cyan-500/40 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={savingFamilyBg}
+                      onClick={() => setEditingFamilyBg(false)}
+                      className="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingFamilyBg}
+                      onClick={async () => {
+                        setSavingFamilyBg(true);
+                        try {
+                          const res = await adminApi.updateFamilyBackgroundApproval(selectedProfile.id, false, familyBgDraft);
+                          setSelectedProfile(prev => ({
+                            ...prev,
+                            family_background: res.data?.family_background ?? familyBgDraft,
+                            family_background_approved_at: res.data?.family_background_approved_at ?? null,
+                          }));
+                          setEditingFamilyBg(false);
+                          setMessage({ type: 'success', text: 'Family background saved (hidden from public).' });
+                          fetchProfiles(pagination.current_page);
+                        } catch (err) {
+                          alert(err.response?.data?.message || 'Failed to save family background.');
+                        } finally {
+                          setSavingFamilyBg(false);
+                        }
+                      }}
+                      className="px-2.5 py-1 rounded text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30 hover:bg-amber-500/30 cursor-pointer"
+                    >
+                      Save (Keep Hidden)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingFamilyBg || !familyBgDraft.trim()}
+                      onClick={async () => {
+                        setSavingFamilyBg(true);
+                        try {
+                          const res = await adminApi.updateFamilyBackgroundApproval(selectedProfile.id, true, familyBgDraft);
+                          setSelectedProfile(prev => ({
+                            ...prev,
+                            family_background: res.data?.family_background ?? familyBgDraft,
+                            family_background_approved_at: res.data?.family_background_approved_at ?? new Date().toISOString(),
+                          }));
+                          setEditingFamilyBg(false);
+                          setMessage({ type: 'success', text: 'Family background edited & approved for public display!' });
+                          fetchProfiles(pagination.current_page);
+                        } catch (err) {
+                          alert(err.response?.data?.message || 'Failed to save & approve family background.');
+                        } finally {
+                          setSavingFamilyBg(false);
+                        }
+                      }}
+                      className="px-3 py-1 rounded text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm cursor-pointer disabled:opacity-50"
+                    >
+                      {savingFamilyBg ? 'Saving...' : 'Save & Approve Family Info'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                selectedProfile.family_background ? (
+                  <p className="text-slate-200 leading-relaxed whitespace-pre-line">{selectedProfile.family_background}</p>
+                ) : (
+                  <p className="text-slate-500 italic">No family background written yet.</p>
+                )
+              )}
+            </div>
 
             {selectedProfile.preferences && (
               <div className="p-4 bg-navy-800/50 rounded-xl border border-white/5 space-y-2 text-xs">

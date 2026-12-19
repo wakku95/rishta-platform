@@ -7,6 +7,7 @@ import VerificationScreen from '../screens/profile/VerificationScreen';
 import ProposalsScreen from '../screens/requests/ProposalsScreen';
 import EditProfileScreen from '../screens/profile/EditProfileScreen';
 import EditPreferencesScreen from '../screens/profile/EditPreferencesScreen';
+import SettingsScreen from '../screens/profile/SettingsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -25,6 +26,7 @@ export default function AppStack() {
       <Stack.Screen name="Proposals" component={ProposalsScreen} />
       <Stack.Screen name="EditProfile" component={EditProfileScreen} />
       <Stack.Screen name="EditPreferences" component={EditPreferencesScreen} />
+      <Stack.Screen name="Settings" component={SettingsScreen} />
     </Stack.Navigator>
   );
 }

@@ -42,6 +42,11 @@ class PublicProfileResource extends JsonResource
             $data['is_about_approved'] = true;
         }
 
+        if ($this->resource instanceof \App\Models\Profile && $this->resource->isFamilyBackgroundApproved() && !empty($this->family_background)) {
+            $data['family_background'] = $this->family_background;
+            $data['is_family_background_approved'] = true;
+        }
+
         return $data;
     }
 }

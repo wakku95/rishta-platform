@@ -112,10 +112,10 @@ export default function ProfileCard({ profile, isInitiallyShortlisted = false, o
             {profile.verifications?.identity_verified && (
               profile.verifications?.identity_holder_type === 'guardian' ? (
                 <Badge
-                  variant="info"
+                  variant="cyan"
                   size="sm"
                   title="Parent or Guardian CNIC & live selfie reviewed by Admin (candidate photo not collected)."
-                  className="inline-flex items-center gap-1 bg-cyan-500/20 text-cyan-300 border-cyan-500/40 text-[10px]"
+                  className="inline-flex items-center gap-1 !bg-cyan-500/20 !text-cyan-300 !border-cyan-400/50 text-[10px] font-bold"
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Parent / Guardian ID</span>

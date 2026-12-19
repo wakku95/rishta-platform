@@ -39,6 +39,7 @@ class Profile extends Model
         'confirmation_expires_at',
         'confirmed_at',
         'about_approved_at',
+        'family_background_approved_at',
     ];
 
     /**
@@ -74,6 +75,7 @@ class Profile extends Model
             'confirmation_expires_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'about_approved_at' => 'datetime',
+            'family_background_approved_at' => 'datetime',
         ];
     }
 
@@ -94,6 +96,9 @@ class Profile extends Model
             }
             if ($profile->isDirty('about') && !$profile->isDirty('about_approved_at')) {
                 $profile->about_approved_at = null;
+            }
+            if ($profile->isDirty('family_background') && !$profile->isDirty('family_background_approved_at')) {
+                $profile->family_background_approved_at = null;
             }
         });
     }
@@ -296,6 +301,14 @@ class Profile extends Model
     public function isAboutApproved(): bool
     {
         return !empty($this->about_approved_at);
+    }
+
+    /**
+     * Check if the family background text is approved by an administrator for public display.
+     */
+    public function isFamilyBackgroundApproved(): bool
+    {
+        return !empty($this->family_background_approved_at);
     }
 
     /**

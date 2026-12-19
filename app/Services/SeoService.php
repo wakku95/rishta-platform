@@ -487,6 +487,7 @@ class SeoService
                                 'managed_by' => $managedBy,
                                 'summary' => $summary,
                                 'about' => $profile->isAboutApproved() ? $profile->about : null,
+                                'family_background' => $profile->isFamilyBackgroundApproved() ? $profile->family_background : null,
                                 'preferences' => $prefsSummary,
                                 'similar_profiles' => $similarProfiles,
                                 'city_slug' => $citySlug,

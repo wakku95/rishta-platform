@@ -364,10 +364,10 @@ export default function CandidateDetailPage() {
               {profile.verifications?.identity_verified && (
                 profile.verifications?.identity_holder_type === 'guardian' ? (
                   <Badge
-                    variant="info"
+                    variant="cyan"
                     size="sm"
                     title="Parent or Guardian CNIC & live selfie reviewed by Admin for family accountability (candidate photo not collected)."
-                    className="inline-flex items-center gap-1 text-[11px] bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
+                    className="inline-flex items-center gap-1 text-[11px] !bg-cyan-500/20 !text-cyan-300 !border-cyan-400/50 font-bold"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>
@@ -614,11 +614,27 @@ export default function CandidateDetailPage() {
             <span className="w-2 h-2 rounded-full bg-magenta-400"></span>
             <h3 className="font-serif text-base font-bold text-white">About the Candidate</h3>
             <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full ml-auto">
-              Verified Bio ✓
+              Reviewed ✓
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal whitespace-pre-line">
             {profile.about}
+          </p>
+        </Card>
+      )}
+
+      {/* Approved Family Background Statement */}
+      {profile.family_background && (
+        <Card className="p-4 sm:p-6 lg:p-8 bg-navy-850 border border-slate-750 shadow-md rounded-2xl space-y-3">
+          <div className="flex items-center gap-2 pb-2 border-b border-white/5">
+            <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <h3 className="font-serif text-base font-bold text-white">Family Background / خاندانی پس منظر</h3>
+            <span className="text-[10px] font-semibold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full ml-auto">
+              Reviewed ✓
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal whitespace-pre-line">
+            {profile.family_background}
           </p>
         </Card>
       )}

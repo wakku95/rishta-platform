@@ -13,15 +13,12 @@ import {
   ActivityIndicator,
   Modal,
   RefreshControl,
-  TextInput,
-  KeyboardAvoidingView,
 } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Colors } from '../../constants/colors';
 import { Config } from '../../constants/config';
 import Card from '../../components/common/Card';
 import Badge from '../../components/common/Badge';
-import Button from '../../components/common/Button';
 import GenderAvatar from '../../components/common/GenderAvatar';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
 import SocialPublicationModal from './SocialPublicationModal';
@@ -37,7 +34,6 @@ export default function MyProfileScreen({ navigation }) {
   const {
     user,
     logout,
-    deleteAccount,
     refreshUser,
     emailVerified,
     hasProfile,
@@ -54,12 +50,6 @@ export default function MyProfileScreen({ navigation }) {
   const [socialModalOpen, setSocialModalOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [safetyModalOpen, setSafetyModalOpen] = useState(false);
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [deleteConfirmText, setDeleteConfirmText] = useState('');
-  const [deletePassword, setDeletePassword] = useState('');
-  const [deletingAccount, setDeletingAccount] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
-  const isCustomerAccount = Boolean(user && user.role !== 'admin' && user.role !== 'staff');
 
   const {
     data: profile,
@@ -148,36 +138,6 @@ export default function MyProfileScreen({ navigation }) {
     ]);
   };
 
-  const handleConfirmDeleteAccount = async () => {
-    setDeleteError('');
-    if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') {
-      setDeleteError('Please type DELETE to confirm permanent account deletion.');
-      return;
-    }
-    if (!deletePassword) {
-      setDeleteError('Please enter your current password.');
-      return;
-    }
-
-    setDeletingAccount(true);
-    try {
-      await deleteAccount(deletePassword);
-      setDeleteModalOpen(false);
-      Alert.alert(
-        'Account Deleted',
-        'Your account and associated personal data have been permanently deleted.'
-      );
-    } catch (err) {
-      const msg =
-        err.response?.data?.errors?.password?.[0] ||
-        err.response?.data?.message ||
-        'Could not delete account. Please verify your password and try again.';
-      setDeleteError(msg);
-    } finally {
-      setDeletingAccount(false);
-    }
-  };
-
   const isProfileActive = profileStatus === 'active';
   const isProfileHidden = profileStatus === 'hidden';
   const screenTopPadding = Math.max(insets.top, Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 6 : 12);
@@ -202,6 +162,15 @@ export default function MyProfileScreen({ navigation }) {
 
         {/* User Card */}
         <Card style={styles.userCard}>
+          <TouchableOpacity
+            style={styles.settingsGearBtn}
+            onPress={() => navigation.navigate('Settings')}
+            accessibilityLabel="Account Settings"
+            activeOpacity={0.75}
+          >
+            <Ionicons name="settings-outline" size={20} color={Colors.slate[300]} />
+          </TouchableOpacity>
+
           <GenderAvatar
             gender={profile?.gender || user?.gender || 'female'}
             size={76}
@@ -541,9 +510,26 @@ export default function MyProfileScreen({ navigation }) {
             <Ionicons name="open-outline" size={15} color={Colors.slate[500]} />
           </TouchableOpacity>
 
+          {/* Account Settings */}
+          <TouchableOpacity
+            style={styles.menuRow}
+            onPress={() => navigation.navigate('Settings')}
+          >
+            <View style={styles.menuLeft}>
+              <Ionicons name="settings-outline" size={18} color={Colors.slate[300]} />
+              <View style={{ marginLeft: 6 }}>
+                <Text style={styles.menuLabel}>Account Settings / سیٹنگز</Text>
+                <Text style={{ fontSize: 10, color: Colors.slate[400] }}>
+                  Privacy, Policies & Account Management
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={15} color={Colors.slate[500]} />
+          </TouchableOpacity>
+
           {/* Logout */}
           <TouchableOpacity
-            style={[styles.menuRow, !isCustomerAccount && { borderBottomWidth: 0 }]}
+            style={[styles.menuRow, { borderBottomWidth: 0 }]}
             onPress={handleLogout}
           >
             <View style={styles.menuLeft}>
@@ -553,35 +539,9 @@ export default function MyProfileScreen({ navigation }) {
               </Text>
             </View>
           </TouchableOpacity>
-
-          {/* Permanent Account Deletion (Customers Only) */}
-          {isCustomerAccount && (
-            <TouchableOpacity
-              style={[styles.menuRow, { borderBottomWidth: 0 }]}
-              onPress={() => {
-                setDeleteConfirmText('');
-                setDeletePassword('');
-                setDeleteError('');
-                setDeleteModalOpen(true);
-              }}
-            >
-              <View style={styles.menuLeft}>
-                <Ionicons name="trash-outline" size={18} color={Colors.rose[500]} />
-                <View style={{ marginLeft: 6 }}>
-                  <Text style={[styles.menuLabel, { color: Colors.rose[400] }]}>
-                    Delete Account Permanently / اکاؤنٹ حذف کریں
-                  </Text>
-                  <Text style={{ fontSize: 10, color: Colors.slate[400] }}>
-                    Permanently erase your profile, proposals &amp; data
-                  </Text>
-                </View>
-              </View>
-              <Ionicons name="chevron-forward" size={15} color={Colors.rose[400]} />
-            </TouchableOpacity>
-          )}
         </Card>
 
-        <Text style={styles.versionText}>RaabtaNow Matrimonial • Verified Pakistani Rishtey</Text>
+        <Text style={styles.versionText}>RaabtaNow v1.0.9 • Privacy-First Pakistani Matrimonial</Text>
       </ScrollView>
 
       {/* Social Media Publication Modal */}
@@ -669,86 +629,6 @@ export default function MyProfileScreen({ navigation }) {
           </View>
         </View>
       </Modal>
-
-      {/* Permanent Account Deletion Confirmation Modal */}
-      <Modal
-        visible={deleteModalOpen}
-        animationType="fade"
-        transparent={true}
-        onRequestClose={() => !deletingAccount && setDeleteModalOpen(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.deleteModalOverlay}
-        >
-          <View style={styles.deleteModalCard}>
-            <View style={styles.deleteModalHeader}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="warning-outline" size={20} color={Colors.rose[400]} />
-                <Text style={styles.deleteModalTitle}>Delete Account Permanently</Text>
-              </View>
-              <TouchableOpacity
-                onPress={() => !deletingAccount && setDeleteModalOpen(false)}
-                disabled={deletingAccount}
-              >
-                <Ionicons name="close" size={22} color={Colors.slate[400]} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.deleteWarningBox}>
-              <Text style={styles.deleteWarningTitle}>This action cannot be undone.</Text>
-              <Text style={styles.deleteWarningText}>
-                Your account, matrimonial biodata, shortlists, rishta requests, verification documents, and active sessions will be permanently deleted. Use Hide Profile instead if you only want a temporary break.
-              </Text>
-            </View>
-
-            {!!deleteError && (
-              <View style={styles.deleteErrorBox}>
-                <Text style={styles.deleteErrorText}>{deleteError}</Text>
-              </View>
-            )}
-
-            <Text style={styles.deleteFieldLabel}>Type "DELETE" to confirm</Text>
-            <TextInput
-              style={styles.deleteInput}
-              value={deleteConfirmText}
-              onChangeText={setDeleteConfirmText}
-              placeholder="DELETE"
-              placeholderTextColor={Colors.slate[500]}
-              autoCapitalize="characters"
-            />
-
-            <Text style={styles.deleteFieldLabel}>Current Password</Text>
-            <TextInput
-              style={styles.deleteInput}
-              value={deletePassword}
-              onChangeText={setDeletePassword}
-              placeholder="Enter your password"
-              placeholderTextColor={Colors.slate[500]}
-              secureTextEntry={true}
-            />
-
-            <View style={styles.deleteModalActions}>
-              <Button
-                title="Cancel"
-                variant="ghost"
-                size="sm"
-                disabled={deletingAccount}
-                onPress={() => setDeleteModalOpen(false)}
-                style={{ flex: 1 }}
-              />
-              <Button
-                title="Permanently Delete"
-                variant="danger"
-                size="sm"
-                loading={deletingAccount}
-                onPress={handleConfirmDeleteAccount}
-                style={{ flex: 1 }}
-              />
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -779,6 +659,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 18,
     marginBottom: 14,
+    position: 'relative',
+  },
+  settingsGearBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: Colors.navy[850],
+    borderWidth: 1,
+    borderColor: Colors.navy[750],
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
   },
   userName: {
     fontSize: 18,
@@ -1187,87 +1082,5 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     color: Colors.slate[400],
     textAlign: 'center',
-  },
-  deleteModalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
-    justifyContent: 'center',
-    padding: 18,
-  },
-  deleteModalCard: {
-    backgroundColor: Colors.navy[900],
-    borderRadius: 18,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.35)',
-  },
-  deleteModalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
-    marginBottom: 12,
-  },
-  deleteModalTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: Colors.rose[400],
-  },
-  deleteWarningBox: {
-    backgroundColor: 'rgba(244, 63, 94, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.25)',
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 12,
-  },
-  deleteWarningTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: Colors.white,
-    marginBottom: 4,
-  },
-  deleteWarningText: {
-    fontSize: 11,
-    color: Colors.rose[200],
-    lineHeight: 16,
-  },
-  deleteErrorBox: {
-    backgroundColor: 'rgba(244, 63, 94, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.35)',
-    borderRadius: 8,
-    padding: 8,
-    marginBottom: 10,
-  },
-  deleteErrorText: {
-    fontSize: 11,
-    color: Colors.rose[300],
-    fontWeight: '600',
-  },
-  deleteFieldLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.slate[300],
-    marginBottom: 4,
-    marginTop: 4,
-  },
-  deleteInput: {
-    backgroundColor: Colors.navy[850],
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 13,
-    color: Colors.white,
-    marginBottom: 10,
-  },
-  deleteModalActions: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 6,
   },
 });

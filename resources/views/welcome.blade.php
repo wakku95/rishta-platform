@@ -391,6 +391,13 @@
                             </section>
                             @endif
 
+                            @if(!empty($p['family_background']))
+                            <section style="margin-bottom:22px;">
+                                <h2 style="font-size:19px;font-weight:700;margin:0 0 8px;">Family Background</h2>
+                                <p style="margin:0;opacity:0.9;white-space:pre-line;">{{ $p['family_background'] }}</p>
+                            </section>
+                            @endif
+
                             @if(!empty($p['preferences']))
                             <section style="margin-bottom:22px;">
                                 <h2 style="font-size:19px;font-weight:700;margin:0 0 10px;">Partner Preferences</h2>

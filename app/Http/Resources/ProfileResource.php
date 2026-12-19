@@ -32,6 +32,8 @@ class ProfileResource extends JsonResource
             'about_approved_at' => $this->about_approved_at?->toIso8601String(),
             'is_about_approved' => $this->isAboutApproved(),
             'family_background' => $this->family_background,
+            'family_background_approved_at' => $this->family_background_approved_at?->toIso8601String(),
+            'is_family_background_approved' => $this->isFamilyBackgroundApproved(),
             'managed_by' => $this->managed_by,
             'profile_status' => $this->profile_status,
             'completion_percentage' => $this->calculateCompletionPercentage(),

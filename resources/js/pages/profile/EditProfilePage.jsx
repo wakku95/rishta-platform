@@ -278,7 +278,7 @@ export default function EditProfilePage() {
             <p className="leading-relaxed text-slate-400">
               RaabtaNow does not publish photos, exact house addresses, phone numbers, or email addresses publicly.
               Structured fields (age, height, city, education, profession) are visible to prospective matches.
-              "About Candidate" is reviewed and approved by Admin before public display, while "Family Background" is strictly confidential and released ONLY after mutual proposal acceptance and phone verification.
+              "About Candidate" and "Family Background" are reviewed and approved by Admin before public display. Never include phone numbers, exact house addresses, or private names.
             </p>
           </div>
         </div>
@@ -455,25 +455,24 @@ export default function EditProfilePage() {
             <div className="flex items-center gap-2">
               <Lock className="w-5 h-5 text-magenta-400" />
               <h2 className="text-base font-serif font-extrabold text-white">
-                4. Private Information (Protected)
+                4. About Candidate &amp; Family Background (Admin Reviewed)
               </h2>
             </div>
             <span className="text-xs font-bold text-emerald-300 bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-500/30 inline-flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Protected
+              Moderated
             </span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-magenta-950/30 border border-magenta-500/30 text-xs text-magenta-200 font-normal space-y-1">
             <p className="font-bold flex items-center gap-1.5 text-white">
-              🔒 Privacy Protection Guarantee
+              📢 Public Display After Admin Review
             </p>
             <p className="leading-relaxed text-slate-300">
-              These details are <strong>never</strong> shown on public profile discovery or search results.
-              They are only shared after a mutual rishta request is accepted, contact unlock fee is paid, and dual OTP verification is completed.
+              Both <strong>About Candidate</strong> and <strong>Family Background</strong> are shown on your profile only after Admin moderation review so prospective families can assess compatibility.
             </p>
             <p className="text-rose-400 font-bold pt-1">
-              ⚠️ Strict Rule: Do NOT write phone numbers, email addresses, social handles, or street addresses here.
+              ⚠️ Strict Rule: Do NOT write phone numbers, WhatsApp, email addresses, social handles, or exact street/house addresses here.
             </p>
           </div>
 
@@ -491,15 +490,15 @@ export default function EditProfilePage() {
             />
 
             <Textarea
-              label="Family Background (Optional)"
+              label="Family Background / خاندانی پس منظر (Optional — Public After Admin Review)"
               name="family_background"
               rows={4}
               maxLength={2000}
               value={formData.family_background}
               onChange={handleChange}
               error={errors.family_background?.[0]}
-              placeholder="Describe parents, siblings, family traditions, values, and native origin..."
-              helperText="Strictly confidential. Released ONLY after mutual rishta acceptance and unlock. Max 2,000 characters."
+              placeholder="Describe father/mother profession, siblings (married/studying), family values, and native origin..."
+              helperText="📢 خاندانی پس منظر ایڈمن کی منظوری کے بعد آپ کے پروفائل پر عوامی طور پر دکھایا جائے گا۔ فون نمبر، گھر کا مکمل پتہ یا ذاتی نام یہاں مت لکھیں۔ (Max 2,000 characters)."
             />
           </div>
         </Card>
