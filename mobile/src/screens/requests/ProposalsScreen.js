@@ -35,7 +35,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export default function ProposalsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { isIdentityVerified, user, token, refreshUser } = useAuth();
+  const {
+    isIdentityVerified,
+    user,
+    token,
+    refreshUser,
+    contactUnlockFee,
+    contactUnlockOriginalFee,
+  } = useAuth();
   const viewerProfileCode = user?.profile?.profile_code || user?.profile_code || user?.code || 'MEMBER';
   const viewerPhone = user?.phone || user?.profile?.phone || 'CONFIDENTIAL';
   const queryClient = useQueryClient();
@@ -82,6 +89,12 @@ export default function ProposalsScreen({ navigation }) {
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [usingCredit, setUsingCredit] = useState(false);
   const [showPaymentWhenCredited, setShowPaymentWhenCredited] = useState(false);
+
+  const liveUnlockFee = Number(unlockStatus?.unlock_fee ?? contactUnlockFee ?? 1000);
+  const liveOriginalFee = Number(unlockStatus?.unlock_original_fee ?? contactUnlockOriginalFee ?? 2500);
+  const hasUnlockDiscount = liveOriginalFee > liveUnlockFee;
+  const liveFeeFormatted = Math.round(liveUnlockFee).toLocaleString('en-US');
+  const liveOriginalFormatted = Math.round(liveOriginalFee).toLocaleString('en-US');
 
   // Private Photo States
   const [photoTarget, setPhotoTarget] = useState(null);
@@ -1911,7 +1924,7 @@ export default function ProposalsScreen({ navigation }) {
                   <View style={styles.bankDetailRow}>
                     <Text style={styles.bankDetailLabel}>Amount / رقم:</Text>
                     <Text style={[styles.bankDetailVal, { color: Colors.gold[400] }]}>
-                      Rs. {unlockStatus.pending_payment.amount ? Number(unlockStatus.pending_payment.amount).toFixed(0) : '2500'} PKR
+                      Rs. {unlockStatus.pending_payment.amount ? Number(unlockStatus.pending_payment.amount).toFixed(0) : Math.round(liveUnlockFee)} PKR
                     </Text>
                   </View>
                 </View>
@@ -2012,7 +2025,7 @@ export default function ProposalsScreen({ navigation }) {
                   Awaiting Sender's Payment / فیس کی ادائیگی کا انتظار
                 </Text>
                 <Text style={styles.contactLockedDesc}>
-                  The proposal sender is responsible for paying the contact unlock fee (Rs. 2,500 PKR).
+                  The proposal sender is responsible for paying the contact unlock fee (Rs. {liveFeeFormatted} PKR{hasUnlockDiscount ? `, regularly Rs. ${liveOriginalFormatted}` : ''}).
                 </Text>
                 <View style={[styles.contactInstructionBox, { marginTop: 12, width: '100%' }]}>
                   <Ionicons name="checkmark-circle" size={16} color={Colors.emerald[400]} />
@@ -2044,7 +2057,7 @@ export default function ProposalsScreen({ navigation }) {
                   </View>
                 </View>
                 <Text style={styles.creditUnlockDesc}>
-                  Use 1 unlock credit to start SMS OTP verification for this accepted proposal without paying Rs. 2,500.
+                  Use 1 unlock credit to start SMS OTP verification for this accepted proposal without paying Rs. {liveFeeFormatted}.
                 </Text>
                 <Button
                   title="Unlock Contact Using 1 Credit"
@@ -2057,7 +2070,7 @@ export default function ProposalsScreen({ navigation }) {
                   onPress={() => setShowPaymentWhenCredited(true)}
                   style={{ marginTop: 10, alignSelf: 'center' }}
                 >
-                  <Text style={styles.creditAltPayLink}>Or pay Rs. 2,500 instead</Text>
+                  <Text style={styles.creditAltPayLink}>Or pay Rs. {liveFeeFormatted} instead</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -2091,9 +2104,22 @@ export default function ProposalsScreen({ navigation }) {
                 <View style={styles.bankDetailsCard}>
                   <View style={styles.bankDetailRow}>
                     <Text style={styles.bankDetailLabel}>Exact Amount / رقم:</Text>
-                    <Text style={[styles.bankDetailVal, { color: Colors.gold[400], fontSize: 14 }]}>
-                      Rs. 2500 PKR
-                    </Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      {hasUnlockDiscount && (
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            color: Colors.slate[500],
+                            textDecorationLine: 'line-through',
+                          }}
+                        >
+                          Rs. {liveOriginalFormatted}
+                        </Text>
+                      )}
+                      <Text style={[styles.bankDetailVal, { color: Colors.gold[400], fontSize: 14 }]}>
+                        Rs. {liveFeeFormatted} PKR
+                      </Text>
+                    </View>
                   </View>
                   <View style={styles.bankDetailRow}>
                     <Text style={styles.bankDetailLabel}>Account Title / نام:</Text>
@@ -2143,7 +2169,7 @@ export default function ProposalsScreen({ navigation }) {
                   </View>
 
                   <Text style={{ fontSize: 10, color: Colors.slate[400], lineHeight: 14 }}>
-                    💡 Send Rs. 2500 from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, NayaPay, SadaPay, or Raast) to Account Number or IBAN above, then submit TID and screenshot below.
+                    💡 Send Rs. {liveFeeFormatted} from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, NayaPay, SadaPay, or Raast) to Account Number or IBAN above, then submit TID and screenshot below.
                   </Text>
                 </View>
 

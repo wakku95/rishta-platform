@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Crypt;
 use InvalidArgumentException;
 
@@ -41,6 +42,16 @@ class CnicRecord extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * All active user accounts linked to this CNIC (supports Guardian multi-profile linking).
+     */
+    public function linkedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'cnic_record_user')
+            ->withPivot(['holder_type', 'guardian_relation', 'linked_by_admin_id', 'notes'])
+            ->withTimestamps();
     }
 
     public function addedByAdmin(): BelongsTo

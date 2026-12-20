@@ -24,6 +24,7 @@ class UserResource extends JsonResource
                           !empty($preferences->max_age);
 
         $creditConfig = SystemSetting::getFreeCnicCreditConfig();
+        $feeConfig = SystemSetting::getContactUnlockFeeConfig();
 
         return [
             'id' => $this->id,
@@ -35,9 +36,12 @@ class UserResource extends JsonResource
             'role' => $this->role ?? 'user',
             'status' => $this->status ?? 'active',
             'unlock_credits' => (int) ($this->unlock_credits ?? 0),
-            'has_cnic_record' => (bool) $this->cnicRecord()->exists(),
+            'has_cnic_record' => (bool) ($this->cnicRecord()->exists() || $this->cnicRecords()->exists()),
             'free_cnic_credit_mode' => $creditConfig['mode'],
             'free_cnic_credit_amount' => $creditConfig['amount'],
+            'contact_unlock_fee' => $feeConfig['fee'],
+            'contact_unlock_original_fee' => $feeConfig['original_fee'],
+            'contact_unlock_has_discount' => $feeConfig['has_discount'],
             'gender' => $profile?->gender,
             'has_profile' => $hasProfile,
             'has_preferences' => $hasPreferences,

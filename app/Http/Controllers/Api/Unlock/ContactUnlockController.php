@@ -8,6 +8,7 @@ use App\Http\Requests\Unlock\SendOtpRequest;
 use App\Http\Requests\Unlock\VerifyOtpRequest;
 use App\Models\ContactUnlock;
 use App\Models\RishtaRequest;
+use App\Models\SystemSetting;
 use App\Notifications\ContactDetailsUnlockedNotification;
 use App\Services\Credits\CreditAndCnicService;
 use App\Traits\ApiResponse;
@@ -120,12 +121,18 @@ class ContactUnlockController extends Controller
             }
         }
 
+        $feeConfig = SystemSetting::getContactUnlockFeeConfig();
+
         return $this->successResponse([
             'request_code' => $rishtaRequest->request_code,
             'status' => $rishtaRequest->status,
             'is_paid' => $isPaid,
             'unlocked_via_credit' => (bool) ($unlock?->unlocked_via_credit ?? false),
             'my_credits' => (int) ($user->unlock_credits ?? 0),
+            'unlock_fee' => $feeConfig['fee'],
+            'unlock_original_fee' => $feeConfig['original_fee'],
+            'unlock_has_discount' => $feeConfig['has_discount'],
+            'currency' => $feeConfig['currency'],
             'my_role' => $role,
             'my_verified' => $myVerified,
             'other_verified' => $otherVerified,

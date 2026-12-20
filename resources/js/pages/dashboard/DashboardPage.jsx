@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth';
+import { useUnlockPricing } from '../../hooks/useUnlockPricing';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
@@ -12,6 +13,7 @@ import VerificationSection from '../../components/profile/VerificationSection';
 
 export default function DashboardPage() {
   const { user, emailVerified, logout, updateUserPhone, deleteAccount } = useAuth();
+  const { feeLabel } = useUnlockPricing(user?.contact_unlock_fee, user?.contact_unlock_original_fee);
   const navigate = useNavigate();
 
   const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
@@ -256,7 +258,7 @@ export default function DashboardPage() {
                     </span>
                   ) : (
                     <span className="text-[11px] text-slate-400">
-                      1 credit unlocks 1 accepted proposal without paying Rs. 2,500
+                      1 credit unlocks 1 accepted proposal without paying {feeLabel}
                     </span>
                   )}
                 </div>

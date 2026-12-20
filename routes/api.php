@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/health', HealthCheckController::class);
+Route::get('/public/pricing', [\App\Http\Controllers\Api\Admin\AdminCreditController::class, 'publicPricing']);
 
 // In-App Safety Reporting & Feedback (Google Play Child Safety Standards compliant)
 Route::post('/safety/report', [\App\Http\Controllers\Api\SafetyReportController::class, 'store'])

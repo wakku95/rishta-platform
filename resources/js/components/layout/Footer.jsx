@@ -6,8 +6,10 @@ import {
   overseasLandingPages,
   categoryLandingPages,
 } from '../../data/seoLandingPages';
+import { useUnlockPricing } from '../../hooks/useUnlockPricing';
 
 export default function Footer() {
+  const { feeLabel, originalFeeLabel, hasDiscount } = useUnlockPricing();
   return (
     <footer className="bg-navy-950 text-slate-300 border-t border-slate-800">
       {/* Trust & Cultural Values Banner */}
@@ -121,7 +123,11 @@ export default function Footer() {
               <li><Link to="/search" className="hover:text-magenta-400 transition-colors">Find Matches & Search</Link></li>
               <li><Link to="/guides" className="text-magenta-400 hover:text-magenta-300 font-semibold transition-colors flex items-center gap-1"><span>Marriage Guides & Advice (رہنمائی)</span></Link></li>
               <li><Link to="/how-it-works" className="hover:text-magenta-400 transition-colors">How It Works</Link></li>
-              <li><Link to="/pricing" className="hover:text-magenta-400 transition-colors">Pricing & Unlocking (Rs. 2500)</Link></li>
+              <li>
+                <Link to="/pricing" className="hover:text-magenta-400 transition-colors">
+                  Pricing &amp; Unlocking ({hasDiscount ? <><span className="line-through text-slate-500 mr-1">{originalFeeLabel}</span>{feeLabel}</> : feeLabel})
+                </Link>
+              </li>
               <li><Link to="/assisted-profile" className="text-amber-400 hover:text-amber-300 font-semibold transition-colors flex items-center gap-1"><span>Assisted Matchmaker (اسسٹڈ رشتے)</span></Link></li>
               <li><Link to="/about" className="hover:text-magenta-400 transition-colors">About Our Mission</Link></li>
               <li><Link to="/contact" className="hover:text-magenta-400 transition-colors">Contact Us & Services</Link></li>

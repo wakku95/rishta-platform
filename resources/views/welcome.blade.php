@@ -151,7 +151,7 @@
                                 <li><strong>1. Dignified Private Profile (Free):</strong> Register free and create your matrimonial biodata without exposing public photos or public phone numbers.</li>
                                 <li><strong>2. Filter &amp; Shortlist (Free):</strong> Search Pakistani and Overseas Pakistani rishta profiles by city, age, sect, education, and profession.</li>
                                 <li><strong>3. Two-Way Mutual Consent (Free):</strong> Send and receive formal rishta proposals with family involvement.</li>
-                                <li><strong>4. SMS OTP Contact Unlock (Rs. 2,500 Fee):</strong> Only after mutual acceptance, the sender pays Rs. 2,500 PKR and both parties complete SMS OTP confirmation to unlock phone numbers.</li>
+                                <li><strong>4. SMS OTP Contact Unlock ({{ $ssr['unlock_fee_short'] ?? 'Rs. 1,000' }} Fee):</strong> Only after mutual acceptance, the sender pays {{ $ssr['unlock_fee_full'] ?? 'Rs. 1,000 PKR (introductory offer, regularly Rs. 2,500)' }} and both parties complete SMS OTP confirmation to unlock phone numbers.</li>
                             </ul>
                         </section>
 

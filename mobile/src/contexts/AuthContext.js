@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { authApi } from '../api/auth';
+import apiClient from '../api/client';
 import { Config } from '../constants/config';
 import { queryClient } from '../config/queryClient';
 import { registerForPushNotificationsAsync } from '../services/notificationService';
@@ -11,6 +12,25 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [publicPricing, setPublicPricing] = useState({
+    fee: 1000,
+    original_fee: 2500,
+    has_discount: true,
+    currency: 'PKR',
+  });
+
+  // Fetch live Admin-configured pricing on launch (works for both guests & logged-in users)
+  useEffect(() => {
+    apiClient
+      .get('/public/pricing')
+      .then((res) => {
+        const data = res.data?.data;
+        if (data && data.fee) {
+          setPublicPricing(data);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Initialize auth state on app launch from SecureStore
   useEffect(() => {
@@ -194,6 +214,8 @@ export const AuthProvider = ({ children }) => {
         unlockCredits: user?.unlock_credits ?? 0,
         freeCnicCreditMode: user?.free_cnic_credit_mode ?? 'female_only',
         freeCnicCreditAmount: user?.free_cnic_credit_amount ?? 1,
+        contactUnlockFee: Number(user?.contact_unlock_fee ?? publicPricing.fee ?? 1000),
+        contactUnlockOriginalFee: Number(user?.contact_unlock_original_fee ?? publicPricing.original_fee ?? 2500),
         login,
         register,
         logout,

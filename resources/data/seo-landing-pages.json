@@ -24,7 +24,7 @@
     "faqs": [
       {
         "q": "How does online rishta in Karachi work on RaabtaNow?",
-        "a": "Create a free private matrimonial profile, filter Karachi candidates by age, education, profession, sect, and marital status, and send a formal rishta proposal. Phone numbers are only unlocked if both sides mutually accept, the initiator pays the one-time Rs. 2,500 fee, and both complete SMS OTP confirmation."
+        "a": "Create a free private matrimonial profile, filter Karachi candidates by age, education, profession, sect, and marital status, and send a formal rishta proposal. Phone numbers are only unlocked if both sides mutually accept, the initiator pays the one-time Rs. 1,000 fee, and both complete SMS OTP confirmation."
       },
       {
         "q": "Can parents in Karachi register a profile for their son or daughter?",
@@ -116,7 +116,7 @@
       "Discover educated professionals and family-managed rishta profiles in Islamabad",
       "Privacy-first biodata with zero public phone numbers or open photo galleries",
       "Filter by minimum education level, profession, age range, sect, and marital status",
-      "Transparent one-time Rs. 2,500 contact unlock fee only after mutual proposal acceptance"
+      "Transparent one-time Rs. 1,000 contact unlock fee only after mutual proposal acceptance"
     ],
     "filters": {
       "city": "Islamabad"
@@ -132,7 +132,7 @@
       },
       {
         "q": "Are there monthly subscription fees?",
-        "a": "No. Registration, browsing, shortlisting, and sending proposals are free. A one-time Rs. 2,500 fee applies only when a proposal is mutually accepted and ready for SMS OTP contact unlock."
+        "a": "No. Registration, browsing, shortlisting, and sending proposals are free. A one-time Rs. 1,000 fee applies only when a proposal is mutually accepted and ready for SMS OTP contact unlock."
       }
     ],
     "relatedSlugs": [
@@ -224,7 +224,7 @@
     "faqs": [
       {
         "q": "Is RaabtaNow free for Faisalabad families?",
-        "a": "Yes. Registration, searching Faisalabad profiles, shortlisting, and sending or receiving proposals are completely free. You only pay a one-time Rs. 2,500 fee if both sides accept a proposal and proceed to contact unlock."
+        "a": "Yes. Registration, searching Faisalabad profiles, shortlisting, and sending or receiving proposals are completely free. You only pay a one-time Rs. 1,000 fee if both sides accept a proposal and proceed to contact unlock."
       },
       {
         "q": "Can I search for rishtas outside Faisalabad as well?",
@@ -378,7 +378,7 @@
       },
       {
         "q": "How much does RaabtaNow cost?",
-        "a": "Registration, browsing, shortlisting, sending proposals, and private photo exchange are free. A one-time Rs. 2,500 fee applies only when a proposal is mutually accepted and contacts are unlocked."
+        "a": "Registration, browsing, shortlisting, sending proposals, and private photo exchange are free. A one-time Rs. 1,000 fee applies only when a proposal is mutually accepted and contacts are unlocked."
       },
       {
         "q": "Are phone numbers kept private?",
@@ -770,7 +770,7 @@
       },
       {
         "q": "Is there any fee to send a rishta proposal?",
-        "a": "No. Sending and receiving proposals is 100% free. A one-time Rs. 2,500 contact unlock fee only applies if both sides mutually accept."
+        "a": "No. Sending and receiving proposals is 100% free. A one-time Rs. 1,000 contact unlock fee only applies if both sides mutually accept."
       }
     ],
     "relatedSlugs": [
@@ -948,13 +948,13 @@
     "badge": "Free Registration & Search",
     "intro": [
       "Many matrimonial websites and traditional marriage bureaus in Pakistan charge heavy upfront registration fees or recurring monthly subscriptions before you even know whether another family is interested. RaabtaNow flips that model around: registration, biodata creation, searching, shortlisting, sending and receiving rishta proposals, and admin-reviewed private photo viewing after mutual agreement are all completely free.",
-      "You only pay a single, transparent Rs. 2,500 PKR contact unlock fee if—and only if—both sides review each other's biodata, mutually accept the proposal, and choose to unlock phone numbers via SMS OTP."
+      "You only pay a single, transparent Rs. 1,000 PKR contact unlock fee if—and only if—both sides review each other's biodata, mutually accept the proposal, and choose to unlock phone numbers via SMS OTP."
     ],
     "highlights": [
       "Free account creation, biodata setup, filtering, and shortlisting across Pakistan",
       "Free to send and receive formal rishta proposals—zero monthly packages",
       "Free private photo viewing after mutual agreement and moderation approval",
-      "Transparent one-time Rs. 2,500 PKR fee only upon mutual acceptance for contact unlock"
+      "Transparent one-time Rs. 1,000 PKR fee only upon mutual acceptance for contact unlock"
     ],
     "filters": {},
     "faqs": [
@@ -963,8 +963,8 @@
         "a": "Registration, building your biodata, searching all active profiles with demographic filters, shortlisting, sending and receiving rishta proposals, and private photo exchange (after mutual consent and admin approval) are all free."
       },
       {
-        "q": "When is the Rs. 2,500 fee charged?",
-        "a": "Only after Candidate A sends a proposal AND Candidate B explicitly accepts it. At that point, the sender pays a one-time Rs. 2,500 PKR fee and both sides complete SMS OTP confirmation to unlock phone numbers."
+        "q": "When is the Rs. 1,000 fee charged?",
+        "a": "Only after Candidate A sends a proposal AND Candidate B explicitly accepts it. At that point, the sender pays a one-time Rs. 1,000 PKR fee and both sides complete SMS OTP confirmation to unlock phone numbers."
       },
       {
         "q": "Are there any hidden monthly auto-renewals?",

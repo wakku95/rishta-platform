@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactUnlock;
 use App\Models\Payment;
 use App\Models\RishtaRequest;
+use App\Models\SystemSetting;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -79,8 +80,9 @@ class PaymentController extends Controller
             );
         }
 
-        $fee = (float) config('payment.contact_unlock_fee', 2500.00);
-        $currency = config('payment.currency', 'PKR');
+        $feeConfig = SystemSetting::getContactUnlockFeeConfig();
+        $fee = $feeConfig['fee'];
+        $currency = $feeConfig['currency'];
         $gatewayName = config('payment.default', 'fake');
 
         // Create pending payment attempt
@@ -190,7 +192,7 @@ class PaymentController extends Controller
         $isPhotoPayment = ($payment->purpose === 'photo_unlock');
         $expectedFee = $isPhotoPayment 
             ? (float) ($payment->rishtaRequest?->photo_fee ?? 300.00)
-            : (float) config('payment.contact_unlock_fee', 2500.00);
+            : (float) SystemSetting::getContactUnlockFeeConfig()['fee'];
 
         if ((float) $payment->amount !== $expectedFee || $payment->currency !== 'PKR') {
             return $this->errorResponse(
@@ -534,8 +536,9 @@ class PaymentController extends Controller
         // Securely store receipt in private storage disk
         $receiptPath = $request->file('receipt')->store('receipts', 'local');
 
-        $fee = (float) config('payment.contact_unlock_fee', 2500.00);
-        $currency = config('payment.currency', 'PKR');
+        $feeConfig = SystemSetting::getContactUnlockFeeConfig();
+        $fee = $feeConfig['fee'];
+        $currency = $feeConfig['currency'];
 
         $payment = Payment::create([
             'rishta_request_id' => $rishtaRequest->id,

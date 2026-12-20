@@ -17,7 +17,7 @@ RaabtaNow modernizes traditional Pakistani matchmaking while respecting Islamic 
   1. Candidate sends a formal rishta proposal.
   2. Recipient reviews public compatibility biodata and explicitly accepts or declines.
   3. Private photo viewing after mutual agreement and admin moderation review is free (protected with dynamic viewer watermarks and hold-to-view controls).
-  4. Only after mutual acceptance, the sender pays a transparent one-time contact unlock fee of Rs. 2,500 PKR and both parties complete SMS OTP confirmation on their mobile numbers before contacts are revealed.
+  4. Only after mutual acceptance, the sender pays a transparent one-time contact unlock fee of Rs. 1,000 PKR (introductory launch offer, regularly Rs. 2,500 PKR) and both parties complete SMS OTP confirmation on their mobile numbers before contacts are revealed.
 - **Matchmaker Assisted Inquiry ("Inquire via Agent" / ایجنٹ رابطہ):**
   - Users can submit inquiries on candidate profiles with their family background and contact details.
   - RaabtaNow matchmaking agents coordinate between both parties on WhatsApp to facilitate respectful introductions.

@@ -30,6 +30,7 @@ import ScrollReveal from '../components/ui/ScrollReveal';
 import SEOHead from '../components/seo/SEOHead';
 import AppDownloadModal from '../components/ui/AppDownloadModal';
 import useAuth from '../hooks/useAuth';
+import { useUnlockPricing } from '../hooks/useUnlockPricing';
 import {
   cityLandingPages,
   overseasLandingPages,
@@ -39,6 +40,7 @@ import { guidesData } from '../data/guidesData';
 
 export default function HomePage() {
   const { user, authenticated } = useAuth();
+  const { feeLabel, originalFeeLabel, hasDiscount } = useUnlockPricing();
   const navigate = useNavigate();
 
   // Quick Discovery Filter state on Hero
@@ -66,7 +68,7 @@ export default function HomePage() {
     },
     {
       q: 'When and how are contact details shared between families?',
-      a: 'Contact information is never shared automatically. First, Candidate A sends a formal proposal request. If Candidate B reviews the biodata and explicitly accepts, Candidate A pays a one-time fee of Rs. 2,500 PKR. Both parties then complete SMS OTP confirmation on their active mobile numbers before contact details are unlocked.',
+      a: `Contact information is never shared automatically. First, Candidate A sends a formal proposal request. If Candidate B reviews the biodata and explicitly accepts, Candidate A pays a one-time fee of ${feeLabel} PKR${hasDiscount ? ` (introductory offer, regularly ${originalFeeLabel})` : ''}. Both parties then complete SMS OTP confirmation on their active mobile numbers before contact details are unlocked.`,
     },
     {
       q: 'Is RaabtaNow suitable for families and parents searching for their children?',
@@ -115,8 +117,8 @@ export default function HomePage() {
     {
       num: '4',
       title: 'SMS OTP Contact Unlock',
-      desc: 'Once mutually accepted, initiator pays Rs. 2,500 to unlock mobile contacts via SMS OTP confirmation.',
-      badge: 'Rs. 2,500 Fee',
+      desc: `Once mutually accepted, initiator pays ${feeLabel}${hasDiscount ? ` (was ${originalFeeLabel})` : ''} to unlock mobile contacts via SMS OTP confirmation.`,
+      badge: hasDiscount ? `${feeLabel} Offer` : `${feeLabel} Fee`,
       image: '/images/raabtanow/step-contact-unlock.jpg',
       alt: 'Smartphone showing SMS confirmation code and unlocked direct WhatsApp connection',
     },

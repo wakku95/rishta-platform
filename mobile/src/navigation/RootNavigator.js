@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Image,
   Animated,
+  useWindowDimensions,
 } from 'react-native';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
@@ -22,6 +23,7 @@ import {
 export default function RootNavigator() {
   const { user, authenticated, loading } = useAuth();
   const navigationRef = useNavigationContainerRef();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [showIntroOverlay, setShowIntroOverlay] = useState(true);
   const introOpacity = useRef(new Animated.Value(1)).current;
   const introScale = useRef(new Animated.Value(0.96)).current;
@@ -69,19 +71,28 @@ export default function RootNavigator() {
 
   return (
     <View style={styles.rootContainer}>
-      {!loading && (
+      {!loading ? (
         <>
           <NavigationContainer ref={navigationRef} key={navKey}>
             {authenticated ? <AppStack /> : <AuthStack />}
           </NavigationContainer>
           <FloatingSocialChat navigationRef={navigationRef} />
         </>
+      ) : (
+        <View style={styles.loadingSpacer} />
       )}
 
       {showIntroOverlay && (
         <Animated.View
           pointerEvents={loading ? 'auto' : 'none'}
-          style={[styles.splashOverlay, { opacity: introOpacity }]}
+          style={[
+            styles.splashOverlay,
+            {
+              width: screenWidth,
+              height: screenHeight,
+              opacity: introOpacity,
+            },
+          ]}
         >
           <Animated.View style={[styles.brandBlock, { transform: [{ scale: introScale }] }]}>
             <Image
@@ -93,11 +104,12 @@ export default function RootNavigator() {
             <Text style={styles.urduTagline}>
               رشتہ صرف دو دلوں کے نہیں، دو خاندانوں کے ہوتے ہیں
             </Text>
+            <ActivityIndicator
+              size="small"
+              color={Colors.magenta[400]}
+              style={styles.inlineLoader}
+            />
           </Animated.View>
-
-          <View style={styles.footerLoader}>
-            <ActivityIndicator size="small" color={Colors.magenta[400]} />
-          </View>
         </Animated.View>
       )}
     </View>
@@ -107,17 +119,29 @@ export default function RootNavigator() {
 const styles = StyleSheet.create({
   rootContainer: {
     flex: 1,
+    width: '100%',
+    height: '100%',
+    backgroundColor: Colors.navy[900],
+  },
+  loadingSpacer: {
+    flex: 1,
     backgroundColor: Colors.navy[900],
   },
   splashOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: Colors.navy[900],
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 28,
     zIndex: 999,
+    elevation: 20,
   },
   brandBlock: {
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -140,9 +164,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
   },
-  footerLoader: {
-    position: 'absolute',
-    bottom: 52,
-    alignItems: 'center',
+  inlineLoader: {
+    marginTop: 28,
   },
 });

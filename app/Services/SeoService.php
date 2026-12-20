@@ -92,8 +92,26 @@ class SeoService
      *
      * @return array<int, array{q: string, a: string}>
      */
+    public static function getFeeLabel(): string
+    {
+        $cfg = \App\Models\SystemSetting::getContactUnlockFeeConfig();
+        $fee = 'Rs. ' . number_format((float) $cfg['fee'], 0);
+        if (!empty($cfg['has_discount']) && (float) $cfg['original_fee'] > (float) $cfg['fee']) {
+            $orig = 'Rs. ' . number_format((float) $cfg['original_fee'], 0);
+            return "{$fee} PKR (introductory offer, regularly {$orig})";
+        }
+        return "{$fee} PKR";
+    }
+
+    public static function getShortFeeLabel(): string
+    {
+        $cfg = \App\Models\SystemSetting::getContactUnlockFeeConfig();
+        return 'Rs. ' . number_format((float) $cfg['fee'], 0);
+    }
+
     public static function getHomepageFaqs(): array
     {
+        $feeLabel = self::getFeeLabel();
         return [
             [
                 'q' => 'What is RaabtaNow and how does online rishta work in Pakistan?',
@@ -113,7 +131,7 @@ class SeoService
             ],
             [
                 'q' => 'When and how are contact details shared between families?',
-                'a' => 'Contact information is never shared automatically. First, Candidate A sends a formal proposal request. If Candidate B reviews the biodata and explicitly accepts, Candidate A pays a one-time fee of Rs. 2,500 PKR. Both parties then complete SMS OTP confirmation on their active mobile numbers before contact details are unlocked.',
+                'a' => "Contact information is never shared automatically. First, Candidate A sends a formal proposal request. If Candidate B reviews the biodata and explicitly accepts, Candidate A pays a one-time fee of {$feeLabel}. Both parties then complete SMS OTP confirmation on their active mobile numbers before contact details are unlocked.",
             ],
             [
                 'q' => 'Is RaabtaNow suitable for families and parents searching for their children?',
@@ -131,6 +149,9 @@ class SeoService
     {
         $baseUrl = self::BASE_URL;
         $normalizedPath = trim($path, '/');
+
+        $shortFee = self::getShortFeeLabel();
+        $fullFee = self::getFeeLabel();
 
         // 1. Homepage
         if ($normalizedPath === '') {
@@ -152,6 +173,8 @@ class SeoService
                     'h1' => 'Online Rishta in Pakistan. Serious Marriage Proposals. RaabtaNow.',
                     'couplet' => 'رشتہ صرف دو دلوں کے نہیں، دو خاندانوں کے ہوتے ہیں',
                     'intro' => 'Discover serious marriage proposals across Pakistan with RaabtaNow — where family tradition meets modern privacy. Zero public photos, no dating swiping culture, and contact details unlocked strictly with mutual consent.',
+                    'unlock_fee_short' => $shortFee,
+                    'unlock_fee_full' => $fullFee,
                     'faqs' => $faqs,
                     'landing_pages' => self::getLandingPages(),
                     'guides' => array_slice(self::getGuides(), 0, 6),
@@ -174,18 +197,18 @@ class SeoService
                     'Step 1 (Free): Create an account and complete your private matrimonial biodata with zero public photos or phone numbers.',
                     'Step 2 (Free): Filter serious candidates across Pakistan by city, age, sect, education, profession, and marital status.',
                     'Step 3 (Free): Send and receive formal rishta proposals with family involvement and explicit mutual consent.',
-                    'Step 4 (Rs. 2,500 one-time): Only after mutual acceptance, complete the one-time contact unlock fee and two-way SMS OTP confirmation to view phone numbers.',
+                    "Step 4 ({$shortFee} one-time): Only after mutual acceptance, complete the one-time contact unlock fee ({$fullFee}) and two-way SMS OTP confirmation to view phone numbers.",
                 ],
             ],
             'pricing' => [
                 'title' => 'RaabtaNow Pricing | Transparent Online Rishta Service',
-                'description' => 'Free registration, profile browsing, proposals, and admin-reviewed private photo viewing. One-time Rs. 2,500 PKR fee only after mutual acceptance.',
+                'description' => "Free registration, profile browsing, proposals, and admin-reviewed private photo viewing. One-time {$fullFee} fee only after mutual acceptance.",
                 'schema_type' => 'webpage',
                 'breadcrumb' => 'Pricing',
                 'h1' => 'Simple, Transparent Pricing — No Monthly Subscriptions',
                 'summary' => [
                     'Free forever: Account registration, matrimonial biodata setup, candidate search, shortlisting, sending and receiving rishta proposals, and mutually agreed private photo viewing after admin review.',
-                    'One-time contact unlock (Rs. 2,500 PKR): Charged only to the proposal sender after the recipient explicitly accepts the proposal, followed by two-way SMS OTP confirmation.',
+                    "One-time contact unlock ({$fullFee}): Charged only to the proposal sender after the recipient explicitly accepts the proposal, followed by two-way SMS OTP confirmation.",
                 ],
             ],
             'about' => [

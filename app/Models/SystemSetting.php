@@ -11,6 +11,8 @@ class SystemSetting extends Model
 
     public const KEY_FREE_CNIC_CREDIT_MODE = 'free_cnic_credit_mode';
     public const KEY_FREE_CNIC_CREDIT_AMOUNT = 'free_cnic_credit_amount';
+    public const KEY_CONTACT_UNLOCK_FEE = 'contact_unlock_fee';
+    public const KEY_CONTACT_UNLOCK_ORIGINAL_FEE = 'contact_unlock_original_fee';
 
     public const MODE_OFF = 'off';
     public const MODE_FEMALE_ONLY = 'female_only';
@@ -24,8 +26,12 @@ class SystemSetting extends Model
 
     public static function getValue(string $key, mixed $default = null): mixed
     {
-        $record = self::where('key', $key)->first();
-        return $record ? $record->value : $default;
+        try {
+            $record = self::where('key', $key)->first();
+            return $record ? $record->value : $default;
+        } catch (\Throwable) {
+            return $default;
+        }
     }
 
     public static function setValue(string $key, mixed $value, ?int $updatedBy = null): self
@@ -56,6 +62,35 @@ class SystemSetting extends Model
         return [
             'mode' => $mode,
             'amount' => $amount,
+        ];
+    }
+
+    /**
+     * Get the live Admin-configurable Contact Unlock fee & optional original (strike-through) price.
+     *
+     * @return array{fee: float, original_fee: float, has_discount: bool, currency: string}
+     */
+    public static function getContactUnlockFeeConfig(): array
+    {
+        $defaultFee = (float) config('payment.contact_unlock_fee', 1000.00);
+        $defaultOriginal = (float) config('payment.contact_unlock_original_fee', 2500.00);
+
+        $rawFee = self::getValue(self::KEY_CONTACT_UNLOCK_FEE, null);
+        $rawOriginal = self::getValue(self::KEY_CONTACT_UNLOCK_ORIGINAL_FEE, null);
+
+        $fee = ($rawFee !== null && is_numeric($rawFee) && (float) $rawFee > 0)
+            ? round((float) $rawFee, 2)
+            : $defaultFee;
+
+        $originalFee = ($rawOriginal !== null && is_numeric($rawOriginal) && (float) $rawOriginal >= 0)
+            ? round((float) $rawOriginal, 2)
+            : $defaultOriginal;
+
+        return [
+            'fee' => $fee,
+            'original_fee' => $originalFee,
+            'has_discount' => $originalFee > $fee,
+            'currency' => (string) config('payment.currency', 'PKR'),
         ];
     }
 }

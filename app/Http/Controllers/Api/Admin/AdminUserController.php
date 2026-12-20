@@ -21,7 +21,8 @@ class AdminUserController extends Controller
     {
         $query = User::query()->with([
             'profile:id,user_id,profile_code,gender,city,profile_status',
-            'cnicRecord:id,user_id,cnic_masked,free_credit_granted_at',
+            'cnicRecord:id,user_id,cnic_masked,holder_type,guardian_relation,free_credit_granted_at',
+            'cnicRecords:id,user_id,cnic_masked,holder_type,guardian_relation,free_credit_granted_at',
         ]);
 
         // Search name, email, or phone
@@ -50,6 +51,12 @@ class AdminUserController extends Controller
         $perPage = min((int) $request->input('per_page', 15), 50);
         $users = $query->latest()->paginate($perPage);
 
+        $users->getCollection()->each(function (User $u) {
+            if (!$u->cnicRecord && $u->cnicRecords->isNotEmpty()) {
+                $u->setRelation('cnicRecord', $u->cnicRecords->first());
+            }
+        });
+
         return $this->successResponse($users, 'Users list retrieved.');
     }
 
@@ -61,6 +68,7 @@ class AdminUserController extends Controller
         $user = User::with([
             'profile',
             'cnicRecord',
+            'cnicRecords',
             'creditTransactions' => fn ($q) => $q->latest()->limit(15),
             'sentRequests.receiver:id,name,email',
             'receivedRequests.sender:id,name,email',
@@ -71,9 +79,15 @@ class AdminUserController extends Controller
             return $this->errorResponse('User not found.', [], Response::HTTP_NOT_FOUND, 'USER_NOT_FOUND');
         }
 
+        $resolvedCnic = $user->resolvedCnicRecord();
+        if (!$user->cnicRecord && $resolvedCnic) {
+            $user->setRelation('cnicRecord', $resolvedCnic);
+        }
+
         $payload = $user->toArray();
-        if ($user->cnicRecord) {
-            $payload['cnic_record']['cnic_formatted'] = $user->cnicRecord->decryptFormatted();
+        if ($resolvedCnic) {
+            $payload['cnic_record']['cnic_formatted'] = $resolvedCnic->decryptFormatted();
+            $payload['cnic_record']['linked_users_count'] = $resolvedCnic->linkedUsers()->count();
         }
 
         return $this->successResponse($payload, 'User details retrieved.');

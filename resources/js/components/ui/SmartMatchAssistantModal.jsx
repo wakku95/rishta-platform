@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { searchProfiles } from '../../api/discovery';
 import { searchAssistedListings } from '../../api/listings';
+import { useUnlockPricing } from '../../hooks/useUnlockPricing';
 
 const SUPPORTED_CITIES = [
   'Karachi',
@@ -147,7 +148,7 @@ function parseUserText(rawText) {
     if (singleAgeMatch) {
       const ageNum = parseInt(singleAgeMatch[1], 10);
       // Avoid confusing "300" or "2500" with age
-      if (!/\b(300|2500)\b/.test(lower) && ageNum >= 18 && ageNum <= 70) {
+      if (!/\b(300|1000|1500|2500)\b/.test(lower) && ageNum >= 18 && ageNum <= 70) {
         parsedCriteria.min_age = Math.max(18, ageNum - 2);
         parsedCriteria.max_age = Math.min(80, ageNum + 2);
       }
@@ -199,7 +200,7 @@ function parseUserText(rawText) {
   }
 
   // Guidance intents
-  if (/\b(fee|fees|price|pricing|cost|charge|charges|paisa|paise|paisay|2500|300|payment|jazzcash|easypaisa|free)\b/i.test(lower)) {
+  if (/\b(fee|fees|price|pricing|cost|charge|charges|paisa|paise|paisay|1000|1500|2500|300|payment|jazzcash|easypaisa|free)\b/i.test(lower)) {
     return { type: 'faq_fees' };
   }
   if (/\b(privacy|private|photo|photos|pic|pics|tasveer|number|phone|safe|safety|security|cnic|verify|verification|scam|fake)\b/i.test(lower)) {
@@ -219,6 +220,7 @@ function parseUserText(rawText) {
 }
 
 export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanChat }) {
+  const { feeLabel, originalFeeLabel, hasDiscount } = useUnlockPricing();
   const [messages, setMessages] = useState([createWelcomeMessage()]);
   const [flowStep, setFlowStep] = useState('idle'); // 'idle' | 'gender' | 'age' | 'city' | 'results'
   const [draftCriteria, setDraftCriteria] = useState({
@@ -418,7 +420,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
       case 'faq_fees':
         appendMessage({
           sender: 'bot',
-          text: '**RaabtaNow Transparent Pricing:**\n• **Account Registration, Search, Shortlist & Rishta Proposals:** 100% **FREE** (koi monthly subscription nahi).\n• **Private Photo Viewing:** Mutual consent & admin quality approval ke baad **100% FREE** (dynamic watermark & screenshot protection ke sath).\n• **Verified Contact Unlock:** Sirf **Rs. 2,500 PKR** one-time fee (ya eligible Unlock Credit) — aur woh bhi tab jab **dono families mutually accept** kar lein.',
+          text: `**RaabtaNow Transparent Pricing:**\n• **Account Registration, Search, Shortlist & Rishta Proposals:** 100% **FREE** (koi monthly subscription nahi).\n• **Private Photo Viewing:** Mutual consent & admin quality approval ke baad **100% FREE** (dynamic watermark & screenshot protection ke sath).\n• **Contact Unlock:** Sirf **${feeLabel} PKR**${hasDiscount ? ` (Introductory Launch Offer — regular ${originalFeeLabel})` : ''} one-time fee (ya eligible Unlock Credit) — aur woh bhi tab jab **dono families mutually accept** kar lein.`,
           links: [{ label: 'View Full Pricing Details', to: '/pricing' }],
           chips: [
             { id: 'start_match', label: '🔍 Find Free Matches' },

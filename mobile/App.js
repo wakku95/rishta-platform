@@ -18,7 +18,7 @@ export default function App() {
   }, []);
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider style={{ flex: 1, backgroundColor: '#111827' }}>
       <StatusBar style="light" />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>

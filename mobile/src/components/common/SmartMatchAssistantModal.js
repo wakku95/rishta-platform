@@ -117,7 +117,7 @@ function parseUserText(rawText) {
     const singleAgeMatch = lower.match(/\b(1[89]|[2-6]\d)(?:\s*(?:yrs?|years?|saal|age))?\b/i);
     if (singleAgeMatch) {
       const ageNum = parseInt(singleAgeMatch[1], 10);
-      if (!/\b(300|2500)\b/.test(lower) && ageNum >= 18 && ageNum <= 70) {
+      if (!/\b(300|1000|1500|2500)\b/.test(lower) && ageNum >= 18 && ageNum <= 70) {
         parsedCriteria.min_age = Math.max(18, ageNum - 2);
         parsedCriteria.max_age = Math.min(80, ageNum + 2);
       }
@@ -165,7 +165,7 @@ function parseUserText(rawText) {
     return { type: 'match_query', criteria: parsedCriteria };
   }
 
-  if (/\b(fee|fees|price|pricing|cost|charge|charges|paisa|paise|paisay|2500|300|payment|jazzcash|easypaisa|free)\b/i.test(lower)) {
+  if (/\b(fee|fees|price|pricing|cost|charge|charges|paisa|paise|paisay|1000|1500|2500|300|payment|jazzcash|easypaisa|free)\b/i.test(lower)) {
     return { type: 'faq_fees' };
   }
   if (/\b(privacy|private|photo|photos|pic|pics|tasveer|number|phone|safe|safety|security|cnic|verify|verification|scam|fake)\b/i.test(lower)) {
@@ -218,7 +218,7 @@ export default function SmartMatchAssistantModal({
   navigationRef,
 }) {
   const insets = useSafeAreaInsets();
-  const { authenticated } = useAuth();
+  const { authenticated, contactUnlockFee, contactUnlockOriginalFee } = useAuth();
 
   const [messages, setMessages] = useState([createWelcomeMessage()]);
   const [flowStep, setFlowStep] = useState('idle');
@@ -476,10 +476,13 @@ export default function SmartMatchAssistantModal({
 
   const sendFaqResponse = (faqId) => {
     switch (faqId) {
-      case 'faq_fees':
+      case 'faq_fees': {
+        const feeNum = Math.round(Number(contactUnlockFee ?? 1000));
+        const origNum = Math.round(Number(contactUnlockOriginalFee ?? 2500));
+        const feeText = `Rs. ${feeNum.toLocaleString('en-US')} PKR${origNum > feeNum ? ` (Introductory Launch Offer — regular Rs. ${origNum.toLocaleString('en-US')})` : ''}`;
         appendMessage({
           sender: 'bot',
-          text: '**RaabtaNow Transparent Pricing:**\n• **Account Registration, Search, Shortlist & Rishta Proposals:** 100% **FREE** (koi monthly subscription nahi).\n• **Private Photo Viewing:** Mutual consent & admin quality approval ke baad **100% FREE** (dynamic watermark & screenshot protection ke sath).\n• **Verified Contact Unlock:** Sirf **Rs. 2,500 PKR** one-time fee (ya eligible Unlock Credit) — aur woh bhi tab jab **dono families mutually accept** kar lein.',
+          text: `**RaabtaNow Transparent Pricing:**\n• **Account Registration, Search, Shortlist & Rishta Proposals:** 100% **FREE** (koi monthly subscription nahi).\n• **Private Photo Viewing:** Mutual consent & admin quality approval ke baad **100% FREE** (dynamic watermark & screenshot protection ke sath).\n• **Contact Unlock:** Sirf **${feeText}** one-time fee (ya eligible Unlock Credit) — aur woh bhi tab jab **dono families mutually accept** kar lein.`,
           actions: [{ label: 'View Pricing on Website', url: 'https://raabtanow.com/pricing' }],
           chips: [
             { id: 'start_match', label: '🔍 Find Free Matches' },
@@ -488,6 +491,7 @@ export default function SmartMatchAssistantModal({
           ],
         });
         break;
+      }
 
       case 'faq_privacy':
         appendMessage({

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Search, Shield, UserX, UserCheck,
   Trash2, AlertTriangle, RefreshCw, Eye, Ticket, IdCard, Settings, Users
@@ -9,6 +10,7 @@ import useAuth from '../../hooks/useAuth';
 
 export default function AdminUsersTab() {
   const { user: currentAdmin } = useAuth();
+  const queryClient = useQueryClient();
   const isSuperAdmin = currentAdmin?.role === 'admin';
 
   const [users, setUsers] = useState([]);
@@ -23,10 +25,12 @@ export default function AdminUsersTab() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [message, setMessage] = useState(null);
 
-  // Credits & CNIC settings state
+  // Credits, Unlock Fee & CNIC settings state
   const [creditSettings, setCreditSettings] = useState(null);
   const [policyMode, setPolicyMode] = useState('female_only');
   const [policyAmount, setPolicyAmount] = useState(1);
+  const [unlockFeeInput, setUnlockFeeInput] = useState(1000);
+  const [unlockOriginalFeeInput, setUnlockOriginalFeeInput] = useState(2500);
   const [savingPolicy, setSavingPolicy] = useState(false);
   const [bulkLoading, setBulkLoading] = useState(false);
 
@@ -46,6 +50,7 @@ export default function AdminUsersTab() {
   const [cnicModalUser, setCnicModalUser] = useState(null);
   const [cnicNumberInput, setCnicNumberInput] = useState('');
   const [cnicAllowRelink, setCnicAllowRelink] = useState(false);
+  const [cnicAllowGuardianMulti, setCnicAllowGuardianMulti] = useState(false);
   const [cnicGrantBonus, setCnicGrantBonus] = useState(true);
   const [cnicNotesInput, setCnicNotesInput] = useState('');
   const [cnicSaving, setCnicSaving] = useState(false);
@@ -87,6 +92,12 @@ export default function AdminUsersTab() {
       setCreditSettings(data);
       setPolicyMode(data.free_cnic_credit_mode || 'female_only');
       setPolicyAmount(data.free_cnic_credit_amount ?? 1);
+      if (data.contact_unlock_fee !== undefined) {
+        setUnlockFeeInput(data.contact_unlock_fee);
+      }
+      if (data.contact_unlock_original_fee !== undefined) {
+        setUnlockOriginalFeeInput(data.contact_unlock_original_fee);
+      }
     } catch (err) {
       console.error(err);
     }
@@ -201,11 +212,14 @@ export default function AdminUsersTab() {
       const res = await adminApi.updateCreditSettings({
         free_cnic_credit_mode: policyMode,
         free_cnic_credit_amount: Number(policyAmount),
+        contact_unlock_fee: Number(unlockFeeInput),
+        contact_unlock_original_fee: Number(unlockOriginalFeeInput),
       });
-      setMessage({ type: 'success', text: res.message || 'Credit policy updated.' });
+      setMessage({ type: 'success', text: res.message || 'Pricing & credit policy updated.' });
+      queryClient.invalidateQueries({ queryKey: ['public_pricing'] });
       fetchCreditSettings();
     } catch (err) {
-      setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to update credit policy.' });
+      setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to update pricing & credit policy.' });
     } finally {
       setSavingPolicy(false);
     }
@@ -281,11 +295,14 @@ export default function AdminUsersTab() {
       const res = await adminApi.saveUserCnic(cnicModalUser.id, {
         cnic_number: cnicNumberInput.trim(),
         allow_relink_deleted: cnicAllowRelink,
+        allow_guardian_multi_link: cnicAllowGuardianMulti,
+        holder_type: cnicAllowGuardianMulti ? 'guardian' : 'candidate',
         grant_eligible_bonus: cnicGrantBonus,
         notes: cnicNotesInput.trim() || undefined,
       });
       setMessage({ type: 'success', text: res.message });
       setCnicModalUser(null);
+      setCnicAllowGuardianMulti(false);
       fetchUsers(pagination.current_page);
       fetchCreditSettings();
     } catch (err) {
@@ -346,7 +363,7 @@ export default function AdminUsersTab() {
               className="w-16 px-2.5 py-1.5 bg-navy-900 border border-slate-700 rounded-xl text-xs text-white font-mono text-center focus:outline-none"
             />
             <Button size="sm" variant="primary" onClick={handleSavePolicy} isLoading={savingPolicy}>
-              Save Policy
+              Save Settings
             </Button>
             <Button
               size="sm"
@@ -356,6 +373,47 @@ export default function AdminUsersTab() {
             >
               CNIC Registry ({creditSettings?.stats?.total_cnic_records ?? 0})
             </Button>
+          </div>
+        </div>
+
+        {/* Dynamic Contact Unlock Fee Controls (applies live across Website, Backend & Mobile App) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-slate-300 font-semibold">Contact Unlock Fee (PKR):</span>
+              <input
+                type="number"
+                min="100"
+                max="50000"
+                step="50"
+                value={unlockFeeInput}
+                onChange={(e) => setUnlockFeeInput(e.target.value)}
+                className="w-24 px-2.5 py-1.5 bg-navy-900 border border-emerald-500/40 rounded-xl text-xs text-emerald-300 font-mono font-bold text-center focus:outline-none focus:border-emerald-400"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-400">Original / Cut Price (0 = off):</span>
+              <input
+                type="number"
+                min="0"
+                max="50000"
+                step="50"
+                value={unlockOriginalFeeInput}
+                onChange={(e) => setUnlockOriginalFeeInput(e.target.value)}
+                className="w-24 px-2.5 py-1.5 bg-navy-900 border border-slate-700 rounded-xl text-xs text-slate-300 font-mono text-center focus:outline-none focus:border-magenta-500"
+              />
+            </div>
+          </div>
+          <div className="text-xs text-slate-300 bg-navy-900/80 border border-white/10 px-3 py-1.5 rounded-xl">
+            Live Display:{' '}
+            {Number(unlockOriginalFeeInput) > Number(unlockFeeInput) && (
+              <span className="line-through text-slate-500 mr-1.5">
+                Rs. {Number(unlockOriginalFeeInput).toLocaleString('en-US')}
+              </span>
+            )}
+            <strong className="text-emerald-400">
+              Rs. {Number(unlockFeeInput || 0).toLocaleString('en-US')} PKR
+            </strong>
           </div>
         </div>
 
@@ -873,7 +931,7 @@ export default function AdminUsersTab() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Notes (e.g., Advance payment Rs. 2,500)</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Notes (e.g., Advance payment Rs. {Number(unlockFeeInput || 1000).toLocaleString('en-US')})</label>
                 <input
                   type="text"
                   value={creditNotes}
@@ -941,6 +999,15 @@ export default function AdminUsersTab() {
                   className="rounded border-slate-600 bg-navy-800 text-magenta-500"
                 />
                 <span>Allow re-linking if CNIC belonged to a deleted account (0 free credits)</span>
+              </label>
+              <label className="flex items-start gap-2 text-xs text-cyan-200 bg-cyan-500/10 border border-cyan-500/25 rounded-lg p-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cnicAllowGuardianMulti}
+                  onChange={(e) => setCnicAllowGuardianMulti(e.target.checked)}
+                  className="rounded border-cyan-500/50 bg-navy-800 text-cyan-400 mt-0.5"
+                />
+                <span>Allow linking as additional Guardian CNIC (sibling/family profile — max 1 free credit per CNIC)</span>
               </label>
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">Notes</label>
@@ -1016,39 +1083,70 @@ export default function AdminUsersTab() {
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {cnicRecords.length > 0 ? (
-                    cnicRecords.map((rec) => (
-                      <tr key={rec.id}>
-                        <td className="px-4 py-2.5 font-mono text-white">
-                          <div>{rec.cnic_formatted || rec.cnic_masked}</div>
-                          {rec.notes && <div className="text-[10px] text-slate-400 font-sans">{rec.notes}</div>}
-                        </td>
-                        <td className="px-4 py-2.5">
-                          {rec.user ? (
-                            <div>
-                              <span className="text-white font-semibold">{rec.user.name}</span>{' '}
-                              <span className="text-slate-400">({rec.user.email})</span>
-                              {rec.user.profile && (
-                                <span className="ml-1.5 text-purple-300 font-mono">{rec.user.profile.profile_code}</span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-amber-300 font-semibold">
-                              Deleted Account {rec.last_user_deleted_at ? `(${new Date(rec.last_user_deleted_at).toLocaleDateString()})` : ''}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-2.5">
-                          {rec.free_credit_granted_at ? (
-                            <span className="text-emerald-400 font-semibold">Claimed</span>
-                          ) : (
-                            <span className="text-slate-500">Not Claimed</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-2.5 text-slate-400">
-                          {rec.created_at ? new Date(rec.created_at).toLocaleDateString() : '-'}
-                        </td>
-                      </tr>
-                    ))
+                    cnicRecords.map((rec) => {
+                      const linkedList = Array.isArray(rec.linked_users) && rec.linked_users.length > 0
+                        ? rec.linked_users
+                        : (rec.user ? [{
+                            id: rec.user.id,
+                            name: rec.user.name,
+                            email: rec.user.email,
+                            profile_code: rec.user.profile?.profile_code,
+                            holder_type: rec.holder_type || 'candidate',
+                            guardian_relation: rec.guardian_relation,
+                          }] : []);
+
+                      return (
+                        <tr key={rec.id}>
+                          <td className="px-4 py-2.5 font-mono text-white align-top">
+                            <div>{rec.cnic_formatted || rec.cnic_masked}</div>
+                            {linkedList.length > 1 && (
+                              <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-sans font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full">
+                                Guardian Multi-Profile ({linkedList.length})
+                              </div>
+                            )}
+                            {rec.notes && <div className="text-[10px] text-slate-400 font-sans mt-0.5">{rec.notes}</div>}
+                          </td>
+                          <td className="px-4 py-2.5 align-top">
+                            {linkedList.length > 0 ? (
+                              <div className="space-y-1.5">
+                                {linkedList.map((lu) => (
+                                  <div key={lu.id} className="flex flex-wrap items-center gap-1.5">
+                                    <span className="text-white font-semibold">{lu.name}</span>
+                                    <span className="text-slate-400">({lu.email})</span>
+                                    {lu.profile_code && (
+                                      <span className="text-purple-300 font-mono">{lu.profile_code}</span>
+                                    )}
+                                    {lu.holder_type === 'guardian' ? (
+                                      <span className="text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-1.5 py-0.5 rounded capitalize">
+                                        Guardian{lu.guardian_relation ? `: ${lu.guardian_relation}` : ''}
+                                      </span>
+                                    ) : linkedList.length > 1 ? (
+                                      <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
+                                        Self
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-amber-300 font-semibold">
+                                Deleted Account {rec.last_user_deleted_at ? `(${new Date(rec.last_user_deleted_at).toLocaleDateString()})` : ''}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 align-top">
+                            {rec.free_credit_granted_at ? (
+                              <span className="text-emerald-400 font-semibold">Claimed</span>
+                            ) : (
+                              <span className="text-slate-500">Not Claimed</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-slate-400 align-top">
+                            {rec.created_at ? new Date(rec.created_at).toLocaleDateString() : '-'}
+                          </td>
+                        </tr>
+                      );
+                    })
                   ) : (
                     <tr>
                       <td colSpan="4" className="px-4 py-6 text-center text-slate-500">

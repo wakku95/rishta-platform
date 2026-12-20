@@ -15,10 +15,13 @@ use RuntimeException;
 
 class CreditAndCnicService
 {
+    public const MAX_GUARDIAN_PROFILES_PER_CNIC = 4;
+
     /**
      * Save or link a 13-digit CNIC to a user with duplicate prevention across active & deleted accounts.
+     * Supports linking multiple family/sibling accounts under the same Guardian CNIC (max 1 free credit per CNIC).
      *
-     * @return array{record: CnicRecord, bonus_granted: bool, bonus_amount: int, relinked_from_deleted: bool}
+     * @return array{record: CnicRecord, bonus_granted: bool, bonus_amount: int, relinked_from_deleted: bool, guardian_multi_linked: bool, linked_users_count: int}
      */
     public function saveOrLinkCnic(
         User $user,
@@ -28,7 +31,8 @@ class CreditAndCnicService
         ?string $notes = null,
         bool $grantEligibleBonus = true,
         string $holderType = 'candidate',
-        ?string $guardianRelation = null
+        ?string $guardianRelation = null,
+        bool $allowGuardianMultiLink = false
     ): array {
         $digits = CnicRecord::normalize($rawCnic);
         $hash = CnicRecord::hashDigits($digits);
@@ -47,11 +51,15 @@ class CreditAndCnicService
             $notes,
             $grantEligibleBonus,
             $safeHolderType,
-            $safeRelation
+            $safeRelation,
+            $allowGuardianMultiLink
         ) {
             $lockedUser = User::where('id', $user->id)->with('profile')->lockForUpdate()->firstOrFail();
 
-            $existingByUser = CnicRecord::where('user_id', $lockedUser->id)
+            $existingByUser = CnicRecord::where(function ($q) use ($lockedUser) {
+                    $q->where('user_id', $lockedUser->id)
+                      ->orWhereHas('linkedUsers', fn ($lu) => $lu->where('users.id', $lockedUser->id));
+                })
                 ->where('cnic_hash', '!=', $hash)
                 ->lockForUpdate()
                 ->first();
@@ -64,35 +72,134 @@ class CreditAndCnicService
 
             $existingByHash = CnicRecord::where('cnic_hash', $hash)->lockForUpdate()->first();
             $relinkedFromDeleted = false;
+            $guardianMultiLinked = false;
 
             if ($existingByHash) {
-                if ($existingByHash->user_id !== null && $existingByHash->user_id !== $lockedUser->id) {
-                    $owner = User::find($existingByHash->user_id);
-                    $ownerHint = $owner ? "{$owner->name} ({$owner->email})" : "User #{$existingByHash->user_id}";
-                    throw new RuntimeException(
-                        "DUPLICATE_CNIC_ACTIVE_USER: This CNIC is already registered to {$ownerHint}."
-                    );
-                }
+                $pivotUserIds = DB::table('cnic_record_user')
+                    ->where('cnic_record_id', $existingByHash->id)
+                    ->where('user_id', '!=', $lockedUser->id)
+                    ->pluck('user_id')
+                    ->all();
 
-                if ($existingByHash->user_id === null) {
-                    if (!$allowRelinkDeleted) {
+                $otherLinkedIds = array_values(array_unique(array_filter(array_merge(
+                    $pivotUserIds,
+                    ($existingByHash->user_id !== null && $existingByHash->user_id !== $lockedUser->id)
+                        ? [$existingByHash->user_id]
+                        : []
+                ))));
+
+                if (count($otherLinkedIds) > 0) {
+                    $owners = User::with('profile:id,user_id,profile_code')
+                        ->whereIn('id', $otherLinkedIds)
+                        ->get(['id', 'name', 'email']);
+
+                    $ownerHints = $owners->map(function (User $u) {
+                        $code = $u->profile?->profile_code ? " #{$u->profile->profile_code}" : '';
+                        return "{$u->name}{$code} ({$u->email})";
+                    })->implode(', ');
+
+                    if ($ownerHints === '') {
+                        $ownerHints = 'User #' . implode(', #', $otherLinkedIds);
+                    }
+
+                    if ($safeHolderType !== 'guardian') {
+                        $otherHasCandidate = DB::table('cnic_record_user')
+                            ->where('cnic_record_id', $existingByHash->id)
+                            ->where('user_id', '!=', $lockedUser->id)
+                            ->where('holder_type', '!=', 'guardian')
+                            ->exists();
+
+                        if (
+                            !$otherHasCandidate &&
+                            $existingByHash->user_id !== null &&
+                            $existingByHash->user_id !== $lockedUser->id &&
+                            ($existingByHash->holder_type ?: 'candidate') !== 'guardian'
+                        ) {
+                            $otherHasCandidate = true;
+                        }
+
+                        // Strictly enforce max 1 Self/Candidate profile per CNIC
+                        if ($otherHasCandidate) {
+                            throw new RuntimeException(
+                                "DUPLICATE_CNIC_ACTIVE_USER: This CNIC is already registered as a Self profile to {$ownerHints}. Only 1 Self profile per CNIC is allowed."
+                            );
+                        }
+                    }
+
+                    if (count($otherLinkedIds) + 1 > self::MAX_GUARDIAN_PROFILES_PER_CNIC) {
                         throw new RuntimeException(
-                            'DUPLICATE_CNIC_DELETED_USER: This CNIC belongs to a previously deleted account. Enable "Allow re-linking deleted account CNIC" to proceed (no duplicate free credit will be granted).'
+                            'DUPLICATE_CNIC_GUARDIAN_LIMIT: This CNIC already has the maximum ' . self::MAX_GUARDIAN_PROFILES_PER_CNIC . " linked accounts ({$ownerHints})."
                         );
                     }
-                    $relinkedFromDeleted = true;
-                }
 
-                $existingByHash->update([
-                    'user_id' => $lockedUser->id,
-                    'holder_type' => $safeHolderType,
-                    'guardian_relation' => $safeRelation,
-                    'cnic_encrypted' => $encrypted,
-                    'cnic_masked' => $masked,
-                    'added_by_admin_id' => $existingByHash->added_by_admin_id ?? $admin?->id,
-                    'notes' => $notes !== null ? trim($notes) : $existingByHash->notes,
-                ]);
-                $record = $existingByHash->fresh();
+                    if (!$allowGuardianMultiLink) {
+                        if ($safeHolderType === 'candidate') {
+                            throw new RuntimeException(
+                                "DUPLICATE_CNIC_GUARDIAN_LINKABLE: This CNIC is currently linked only as a Guardian for {$ownerHints}. Check \"Allow linking this CNIC to an additional family/own profile\" to also link this person's own Self profile (max 1 Self profile & max 1 free credit per CNIC)."
+                            );
+                        }
+
+                        throw new RuntimeException(
+                            "DUPLICATE_CNIC_GUARDIAN_LINKABLE: This Guardian CNIC is already linked to {$ownerHints}. Check \"Allow linking this CNIC to an additional family/own profile\" to link it (max 1 free credit per CNIC)."
+                        );
+                    }
+
+                    // Ensure primary owner also has a pivot row if missing
+                    if ($existingByHash->user_id !== null) {
+                        DB::table('cnic_record_user')->insertOrIgnore([
+                            'cnic_record_id' => $existingByHash->id,
+                            'user_id' => $existingByHash->user_id,
+                            'holder_type' => $existingByHash->holder_type ?: 'candidate',
+                            'guardian_relation' => $existingByHash->guardian_relation,
+                            'linked_by_admin_id' => $existingByHash->added_by_admin_id,
+                            'notes' => $existingByHash->notes,
+                            'created_at' => $existingByHash->created_at ?? now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+
+                    $this->upsertPivotLink(
+                        $existingByHash->id,
+                        $lockedUser->id,
+                        $safeHolderType,
+                        $safeRelation,
+                        $admin?->id,
+                        $notes
+                    );
+
+                    $guardianMultiLinked = true;
+                    $record = $existingByHash->fresh();
+                } else {
+                    if ($existingByHash->user_id === null) {
+                        if (!$allowRelinkDeleted) {
+                            throw new RuntimeException(
+                                'DUPLICATE_CNIC_DELETED_USER: This CNIC belongs to a previously deleted account. Enable "Allow re-linking deleted account CNIC" to proceed (no duplicate free credit will be granted).'
+                            );
+                        }
+                        $relinkedFromDeleted = true;
+                    }
+
+                    $existingByHash->update([
+                        'user_id' => $lockedUser->id,
+                        'holder_type' => $safeHolderType,
+                        'guardian_relation' => $safeRelation,
+                        'cnic_encrypted' => $encrypted,
+                        'cnic_masked' => $masked,
+                        'added_by_admin_id' => $existingByHash->added_by_admin_id ?? $admin?->id,
+                        'notes' => $notes !== null ? trim($notes) : $existingByHash->notes,
+                    ]);
+
+                    $this->upsertPivotLink(
+                        $existingByHash->id,
+                        $lockedUser->id,
+                        $safeHolderType,
+                        $safeRelation,
+                        $admin?->id,
+                        $notes
+                    );
+
+                    $record = $existingByHash->fresh();
+                }
             } else {
                 $record = CnicRecord::create([
                     'cnic_hash' => $hash,
@@ -104,6 +211,15 @@ class CreditAndCnicService
                     'added_by_admin_id' => $admin?->id,
                     'notes' => $notes ? trim($notes) : null,
                 ]);
+
+                $this->upsertPivotLink(
+                    $record->id,
+                    $lockedUser->id,
+                    $safeHolderType,
+                    $safeRelation,
+                    $admin?->id,
+                    $notes
+                );
             }
 
             $bonusAmount = 0;
@@ -114,13 +230,53 @@ class CreditAndCnicService
                 $bonusGranted = $bonusAmount > 0;
             }
 
+            $linkedUsersCount = DB::table('cnic_record_user')
+                ->where('cnic_record_id', $record->id)
+                ->count();
+
             return [
                 'record' => $record->fresh(),
                 'bonus_granted' => $bonusGranted,
                 'bonus_amount' => $bonusAmount,
                 'relinked_from_deleted' => $relinkedFromDeleted,
+                'guardian_multi_linked' => $guardianMultiLinked,
+                'linked_users_count' => max(1, (int) $linkedUsersCount),
             ];
         });
+    }
+
+    protected function upsertPivotLink(
+        int $cnicRecordId,
+        int $userId,
+        string $holderType,
+        ?string $guardianRelation,
+        ?int $adminId,
+        ?string $notes
+    ): void {
+        $existing = DB::table('cnic_record_user')->where('user_id', $userId)->first();
+        $cleanNotes = $notes !== null ? trim($notes) : null;
+
+        if ($existing) {
+            DB::table('cnic_record_user')->where('id', $existing->id)->update([
+                'cnic_record_id' => $cnicRecordId,
+                'holder_type' => $holderType,
+                'guardian_relation' => $guardianRelation,
+                'linked_by_admin_id' => $adminId ?? $existing->linked_by_admin_id,
+                'notes' => $cleanNotes !== null ? $cleanNotes : $existing->notes,
+                'updated_at' => now(),
+            ]);
+        } else {
+            DB::table('cnic_record_user')->insert([
+                'cnic_record_id' => $cnicRecordId,
+                'user_id' => $userId,
+                'holder_type' => $holderType,
+                'guardian_relation' => $guardianRelation,
+                'linked_by_admin_id' => $adminId,
+                'notes' => $cleanNotes,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 
     /**
@@ -133,7 +289,15 @@ class CreditAndCnicService
             return 0;
         }
 
-        $record = $record ?: CnicRecord::where('user_id', $user->id)->lockForUpdate()->first();
+        if ($record) {
+            $record = CnicRecord::where('id', $record->id)->lockForUpdate()->first();
+        } else {
+            $record = CnicRecord::where('user_id', $user->id)
+                ->orWhereHas('linkedUsers', fn ($q) => $q->where('users.id', $user->id))
+                ->lockForUpdate()
+                ->first();
+        }
+
         if (!$record || $record->free_credit_granted_at !== null) {
             return 0;
         }
@@ -228,8 +392,9 @@ class CreditAndCnicService
                 $query->whereIn('id', $ids);
             } elseif (in_array($mode, ['cnic_zero_female', 'cnic_zero_all'], true)) {
                 $query->where('unlock_credits', 0)
-                    ->whereHas('cnicRecord', function ($q) {
-                        $q->whereNull('free_credit_granted_at');
+                    ->where(function ($w) {
+                        $w->whereHas('cnicRecord', fn ($q) => $q->whereNull('free_credit_granted_at'))
+                          ->orWhereHas('cnicRecords', fn ($q) => $q->whereNull('free_credit_granted_at'));
                     });
 
                 if ($mode === 'cnic_zero_female') {
@@ -241,7 +406,7 @@ class CreditAndCnicService
                 throw new InvalidArgumentException('Invalid bulk grant target mode.');
             }
 
-            $users = $query->with('cnicRecord')->get();
+            $users = $query->with(['cnicRecord', 'cnicRecords'])->get();
             $updated = 0;
             $skipped = 0;
             $totalGranted = 0;
@@ -250,6 +415,17 @@ class CreditAndCnicService
                 $txReason = in_array($mode, ['cnic_zero_female', 'cnic_zero_all'], true)
                     ? CreditTransaction::REASON_CNIC_BONUS
                     : CreditTransaction::REASON_ADMIN_BULK_GRANT;
+
+                $cnicRec = $target->resolvedCnicRecord();
+                if ($cnicRec) {
+                    $cnicRec = CnicRecord::where('id', $cnicRec->id)->lockForUpdate()->first();
+                }
+
+                // Never grant a second CNIC bonus on the same shared Guardian CNIC
+                if ($txReason === CreditTransaction::REASON_CNIC_BONUS && (!$cnicRec || $cnicRec->free_credit_granted_at !== null)) {
+                    $skipped++;
+                    continue;
+                }
 
                 $this->adjustCredits(
                     $target,
@@ -262,8 +438,8 @@ class CreditAndCnicService
                         : 'Bulk credit grant by Admin')
                 );
 
-                if (($markCnicBonusClaimed || $txReason === CreditTransaction::REASON_CNIC_BONUS) && $target->cnicRecord && $target->cnicRecord->free_credit_granted_at === null) {
-                    $target->cnicRecord->update(['free_credit_granted_at' => now()]);
+                if (($markCnicBonusClaimed || $txReason === CreditTransaction::REASON_CNIC_BONUS) && $cnicRec && $cnicRec->free_credit_granted_at === null) {
+                    $cnicRec->update(['free_credit_granted_at' => now()]);
                 }
 
                 $updated++;

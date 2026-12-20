@@ -28,6 +28,7 @@ import Alert from '../ui/Alert';
 import Badge from '../ui/Badge';
 import LoadingState from '../ui/LoadingState';
 import useAuth from '../../hooks/useAuth';
+import { useUnlockPricing } from '../../hooks/useUnlockPricing';
 import {
   getUnlockStatus,
   useUnlockCredit,
@@ -49,6 +50,14 @@ export default function ContactUnlockModal({
   const { refreshUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(null);
+  const {
+    fee: unlockFee,
+    feeFormatted,
+    originalFeeFormatted,
+    feeLabel,
+    originalFeeLabel,
+    hasDiscount,
+  } = useUnlockPricing(status?.unlock_fee, status?.unlock_original_fee);
   const [error, setError] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
@@ -184,7 +193,7 @@ export default function ContactUnlockModal({
 
       setFeedback({
         type: 'success',
-        message: 'Payment of Rs. 2500 PKR verified successfully! You can now verify your mobile phone.',
+        message: `Payment of ${feeLabel} PKR verified successfully! You can now verify your mobile phone.`,
       });
 
       // Reload status
@@ -472,7 +481,7 @@ export default function ContactUnlockModal({
                   <CreditCard className="w-4 h-4 text-magenta-500 shrink-0" />
                 )}
                 <div className="truncate text-left leading-tight">
-                  <div className="font-bold truncate">1. Unlock Fee (Rs. 2500)</div>
+                  <div className="font-bold truncate">1. Unlock Fee ({feeLabel})</div>
                   <div className="text-[10px] opacity-75 font-normal font-urdu" dir="rtl">فیس ادائیگی</div>
                 </div>
               </div>
@@ -511,10 +520,20 @@ export default function ContactUnlockModal({
                           <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ رابطہ انلاک فیس درکار ہے</span>
                         </h4>
                         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                          A fee of <strong className="text-slate-900 dark:text-white">Rs. 2500 PKR</strong> is required to unlock direct contact numbers and initiate two-way phone SMS verification.
+                          A fee of{' '}
+                          {hasDiscount && (
+                            <span className="line-through text-slate-400 mr-1">{originalFeeLabel}</span>
+                          )}
+                          <strong className="text-slate-900 dark:text-white">{feeLabel} PKR</strong>
+                          {hasDiscount && (
+                            <span className="ml-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded-full">
+                              Launch Offer
+                            </span>
+                          )}{' '}
+                          is required to unlock direct contact numbers and initiate two-way phone SMS verification.
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 font-urdu leading-relaxed" dir="rtl">
-                          براہِ راست رابطہ نمبرز حاصل کرنے اور باہمی فون SMS تصدیق شروع کرنے کے لیے 2,500 روپے فیس درکار ہے۔
+                          براہِ راست رابطہ نمبرز حاصل کرنے اور باہمی فون SMS تصدیق شروع کرنے کے لیے {feeFormatted} روپے فیس درکار ہے{hasDiscount ? ` (اصل فیس ${originalFeeFormatted} روپے)` : ''}۔
                         </p>
                       </>
                     ) : (
@@ -564,7 +583,7 @@ export default function ContactUnlockModal({
                           <div className="flex justify-between text-slate-300">
                             <span>Unlock Fee Amount:</span>
                             <span className="font-bold text-amber-300">
-                              Rs. {status.pending_payment.amount ? Number(status.pending_payment.amount).toFixed(0) : '2500'} PKR
+                              Rs. {status.pending_payment.amount ? Number(status.pending_payment.amount).toFixed(0) : Math.round(unlockFee)} PKR
                             </span>
                           </div>
                           {status.pending_payment.created_at && (
@@ -605,7 +624,7 @@ export default function ContactUnlockModal({
                               </Badge>
                             </div>
                             <p className="text-xs text-emerald-200/90 leading-relaxed">
-                              Use <strong>1 unlock credit</strong> to unlock SMS OTP verification for this accepted proposal without paying Rs. 2,500.
+                              Use <strong>1 unlock credit</strong> to unlock SMS OTP verification for this accepted proposal without paying {feeLabel}.
                             </p>
                           </div>
                         </div>
@@ -626,7 +645,7 @@ export default function ContactUnlockModal({
                             onClick={() => setShowPaymentOptionsWhenCredited(true)}
                             className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer self-start sm:self-center"
                           >
-                            Or pay Rs. 2,500 instead
+                            Or pay {feeLabel} instead
                           </button>
                         </div>
                       </div>
@@ -701,7 +720,14 @@ export default function ContactUnlockModal({
                               <div className="w-full bg-navy-950/80 border border-slate-800 rounded-xl p-3 sm:p-3.5 space-y-2.5 text-xs">
                                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
                                   <span className="text-slate-400 font-medium">Exact Amount:</span>
-                                  <span className="font-extrabold text-amber-600 dark:text-amber-300 text-sm">Rs. 2500.00 PKR</span>
+                                  <span className="font-extrabold text-amber-600 dark:text-amber-300 text-sm flex items-center gap-1.5">
+                                    {hasDiscount && (
+                                      <span className="line-through text-slate-500 font-normal text-xs">
+                                        {originalFeeLabel}
+                                      </span>
+                                    )}
+                                    <span>{feeLabel} PKR</span>
+                                  </span>
                                 </div>
 
                                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
@@ -780,7 +806,7 @@ export default function ContactUnlockModal({
 
                                 <div className="p-2.5 rounded-lg bg-navy-900/90 border border-slate-800 text-[11px] text-slate-300 leading-relaxed space-y-1">
                                   <p>
-                                    💡 <strong className="text-white">How to Pay:</strong> Send Rs. 2500 from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, SadaPay, NayaPay, or Raast) to the <strong>Askari Bank Limited</strong> Account Number or IBAN above.
+                                    💡 <strong className="text-white">How to Pay:</strong> Send {feeLabel} from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, SadaPay, NayaPay, or Raast) to the <strong>Askari Bank Limited</strong> Account Number or IBAN above.
                                   </p>
                                 </div>
                               </div>
@@ -898,7 +924,7 @@ export default function ContactUnlockModal({
                               <span>Next Steps / اگلا مرحلہ کیا ہوگا؟</span>
                             </h5>
                             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                              The request sender is responsible for the Rs. 2500 unlock fee. Once they complete payment and it is verified, you will be invited to enter your Pakistani mobile number for a quick 6-digit SMS verification.
+                              The request sender is responsible for the {feeLabel} unlock fee. Once they complete payment and it is verified, you will be invited to enter your Pakistani mobile number for a quick 6-digit SMS verification.
                             </p>
                             <p className="text-xs text-slate-600 dark:text-slate-300 font-urdu leading-relaxed" dir="rtl">
                               رابطہ انلاک فیس ادا کرنے کی ذمہ داری بھیجنے والے کی ہے۔ جیسے ہی وہ فیس ادا کریں گے، آپ کو اپنا موبائل نمبر درج کرنے کا کہا جائے گا جس پر SMS کے ذریعے 6 ہندسوں کا تصدیقی کوڈ موصول ہو گا۔
@@ -914,7 +940,7 @@ export default function ContactUnlockModal({
                           <div className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
                             <div className="flex items-center gap-2">
                               <span className="w-4 h-4 rounded-full bg-magenta-500/20 text-magenta-500 dark:text-magenta-400 font-bold flex items-center justify-center text-[10px] shrink-0">1</span>
-                              <span><strong>Sender Pays Fee:</strong> پروپوزل بھیجنے والا 2,500 روپے فیس ادا کرے گا۔</span>
+                              <span><strong>Sender Pays Fee:</strong> پروپوزل بھیجنے والا {feeFormatted} روپے فیس ادا کرے گا۔</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <span className="w-4 h-4 rounded-full bg-blue-500/20 text-blue-500 dark:text-blue-400 font-bold flex items-center justify-center text-[10px] shrink-0">2</span>

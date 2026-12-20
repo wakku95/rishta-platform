@@ -26,7 +26,7 @@ import SafetyReportModal from '../../components/common/SafetyReportModal';
 import { useAuth } from '../../contexts/AuthContext';
 import { profilesApi } from '../../api/profiles';
 
-const APP_VERSION = '1.0.9';
+const APP_VERSION = '1.0.10';
 
 export default function SettingsScreen({ navigation }) {
   const insets = useSafeAreaInsets();

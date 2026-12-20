@@ -4,8 +4,10 @@ import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import { ShieldCheck, Lock, CheckCircle2, HeartHandshake, PhoneCall, Mail, Clock, MapPin, Eye, Sparkles, MessageCircle, ArrowRight, UserCheck, Search, FileText, Camera } from 'lucide-react';
 import SEOHead from '../components/seo/SEOHead';
+import { useUnlockPricing } from '../hooks/useUnlockPricing';
 
 export function HowItWorksPage() {
+  const { feeLabel, feeFormatted, originalFeeLabel, originalFeeFormatted, hasDiscount } = useUnlockPricing();
   const steps = [
     {
       num: '1',
@@ -89,15 +91,15 @@ export function HowItWorksPage() {
     },
     {
       num: '6',
-      badge: 'Rs. 2,500 PKR Upon Mutual Acceptance',
-      badge_ur: 'باہمی قبولیت پر • 2,500 روپے',
+      badge: hasDiscount ? `${feeLabel} PKR Launch Offer (Was ${originalFeeLabel})` : `${feeLabel} PKR Upon Mutual Acceptance`,
+      badge_ur: `باہمی قبولیت پر • ${feeFormatted} روپے`,
       badgeVariant: 'gold',
       title: 'Dual SMS OTP Verification & Direct Contact Unlock',
       title_ur: 'دوطرفہ ایس ایم ایس او ٹی پی اور براہِ راست رابطہ',
       image: '/images/raabtanow/step-contact-unlock.jpg',
       alt: 'Smartphone showing verified SMS code and unlocked direct WhatsApp connection',
-      desc: 'Once both parties mutually accept the proposal, a one-time fee of Rs. 2,500 PKR is paid via JazzCash (Till / QR / App), IBAN transfer, or Safepay. Both parties complete two-way SMS OTP phone verification. Verified mobile numbers and direct 1-click WhatsApp buttons are instantly unlocked for families to communicate.',
-      desc_ur: 'جب دونوں خاندان رشتہ باہمی طور پر قبول فرما لیں، تو رابطہ ان لاک کرنے کے لیے 2,500 روپے کی یکمشت فیس ادا کی جاتی ہے (جاز کیش، بینک ٹرانسفر یا کارڈ کے ذریعے)۔ دونوں اطراف کے موبائل فون پر 2-way ایس ایم ایس او ٹی پی تصدیق ہوتی ہے، جس کے فوری بعد تصدیق شدہ موبائل نمبرز اور 1-کلک واٹس ایپ بٹن کھل جاتے ہیں تاکہ بزرگ براہِ راست بات چیت کر سکیں۔',
+      desc: `Once both parties mutually accept the proposal, a one-time fee of ${feeLabel} PKR${hasDiscount ? ` (introductory offer, regularly ${originalFeeLabel})` : ''} is paid via JazzCash (Till / QR / App), IBAN transfer, or Safepay. Both parties complete two-way SMS OTP phone verification. Mobile numbers and direct 1-click WhatsApp buttons are instantly unlocked for families to communicate.`,
+      desc_ur: `جب دونوں خاندان رشتہ باہمی طور پر قبول فرما لیں، تو رابطہ ان لاک کرنے کے لیے ${feeFormatted} روپے${hasDiscount ? ` (اصل فیس ${originalFeeFormatted} روپے)` : ''} کی یکمشت فیس ادا کی جاتی ہے (جاز کیش، بینک ٹرانسفر یا کارڈ کے ذریعے)۔ دونوں اطراف کے موبائل فون پر 2-way ایس ایم ایس او ٹی پی تصدیق ہوتی ہے، جس کے فوری بعد موبائل نمبرز اور 1-کلک واٹس ایپ بٹن کھل جاتے ہیں تاکہ بزرگ براہِ راست بات چیت کر سکیں۔`,
       points: [
         { en: 'Two-way cellular PTA SMS OTP verification', ur: 'دوطرفہ پی ٹی اے تصدیق شدہ ایس ایم ایس او ٹی پی' },
         { en: 'Direct WhatsApp link & phone numbers for parents', ur: 'والدین کے لیے براہِ راست فون نمبر اور واٹس ایپ' },
@@ -354,11 +356,12 @@ export function HowItWorksPage() {
 }
 
 export function PricingPage() {
+  const { feeLabel, originalFeeLabel, hasDiscount } = useUnlockPricing();
   return (
     <div className="max-w-3xl mx-auto space-y-8 py-6 px-4">
       <SEOHead
         title="RaabtaNow Pricing | Transparent Pakistani Online Rishta & Matrimonial Service"
-        description="Free registration, profile browsing, proposals, and admin-reviewed private photo viewing. One-time Rs. 2,500 PKR fee charged only upon mutual acceptance to unlock phone contacts via SMS OTP."
+        description={`Free registration, profile browsing, proposals, and admin-reviewed private photo viewing. One-time ${feeLabel} PKR fee${hasDiscount ? ` (introductory offer, regularly ${originalFeeLabel})` : ''} charged only upon mutual acceptance to unlock phone contacts via SMS OTP.`}
         canonicalPath="/pricing"
         isIndexable={true}
       />
@@ -371,9 +374,23 @@ export function PricingPage() {
       {/* Contact Unlock Card */}
       <Card className="text-center p-6 sm:p-8 bg-navy-800 border border-slate-750 flex flex-col justify-between">
         <div>
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Mutual Contact Unlock</div>
-          <div className="font-serif text-4xl sm:text-5xl font-extrabold text-white mb-2">
-            Rs. 2,500 <span className="text-base font-normal text-slate-400">PKR</span>
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Mutual Contact Unlock</span>
+            {hasDiscount && (
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                Introductory Offer
+              </span>
+            )}
+          </div>
+          <div className="flex items-baseline justify-center gap-3 mb-2 flex-wrap">
+            {hasDiscount && (
+              <span className="font-serif text-xl sm:text-2xl font-bold text-slate-500 line-through">
+                {originalFeeLabel}
+              </span>
+            )}
+            <span className="font-serif text-4xl sm:text-5xl font-extrabold text-white">
+              {feeLabel} <span className="text-base font-normal text-slate-400">PKR</span>
+            </span>
           </div>
           <p className="text-xs text-slate-400 mb-6">One-time fee per mutually accepted proposal (or redeem 1 eligible Unlock Credit).</p>
 
@@ -464,6 +481,7 @@ export function AboutPage() {
 }
 
 export function PrivacyPolicyPage() {
+  const { feeLabel, originalFeeLabel, hasDiscount } = useUnlockPricing();
   return (
     <div className="max-w-4xl mx-auto space-y-6 py-6 px-4">
       <SEOHead
@@ -526,7 +544,7 @@ export function PrivacyPolicyPage() {
           <ol className="list-decimal pl-5 space-y-1 text-xs text-slate-400 mt-1">
             <li>A candidate sends a formal Rishta expression of interest.</li>
             <li>The recipient explicitly reviews and accepts the proposal.</li>
-            <li>The initiator completes the standard contact unlock fee (Rs. 2,500 PKR) or redeems an eligible Unlock Credit.</li>
+            <li>The initiator completes the contact unlock fee ({feeLabel} PKR{hasDiscount ? `, regularly ${originalFeeLabel}` : ''}) or redeems an eligible Unlock Credit.</li>
             <li>Both parties successfully verify their phone numbers via a 6-digit SMS OTP code.</li>
           </ol>
         </div>
@@ -570,6 +588,7 @@ export function PrivacyPolicyPage() {
 }
 
 export function TermsPage() {
+  const { feeLabel, originalFeeLabel, hasDiscount } = useUnlockPricing();
   return (
     <div className="max-w-4xl mx-auto space-y-6 py-6 px-4">
       <SEOHead
@@ -609,7 +628,7 @@ export function TermsPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">4. Fees, Unlock Credits & Payment Terms</h3>
           <p>
-            Registration, browsing, profile creation, receiving connection requests, and admin-approved private photo viewing (with anti-leak watermark protection) are completely free of charge. A standard one-time fee of <strong className="text-white">Rs. 2,500 PKR</strong> (or redemption of 1 eligible Unlock Credit) is levied only on the proposal initiator upon mutual proposal acceptance to unlock verified contact details and finance two-way SMS OTP infrastructure. All electronic payments are processed securely via Safepay, JazzCash, or official bank transfer. For Admin Assisted services, service charges may vary depending on the type and level of assistance required. Payment arrangements for Assisted services are handled separately with RaabtaNow and do not use the standard Rs. 2,500 flow.
+            Registration, browsing, profile creation, receiving connection requests, and admin-approved private photo viewing (with anti-leak watermark protection) are completely free of charge. A one-time contact unlock fee of <strong className="text-white">{feeLabel} PKR</strong>{hasDiscount ? ` (introductory offer, regularly ${originalFeeLabel} PKR)` : ''} (or redemption of 1 eligible Unlock Credit) is levied only on the proposal initiator upon mutual proposal acceptance to unlock contact details and support two-way SMS OTP confirmation. All electronic payments are processed securely via Safepay, JazzCash, or official bank transfer. For Admin Assisted services, service charges may vary depending on the type and level of assistance required. Payment arrangements for Assisted services are handled separately with RaabtaNow and do not use the standard {feeLabel} flow.
           </p>
           <p className="mt-2 text-xs text-slate-400">
             <strong className="text-slate-200">Promotional &amp; Unlock Credits:</strong> Any complimentary or promotional Unlock Credits (such as free credits awarded upon eligible CNIC verification) are non-transferable, carry no monetary or cash redemption value, and are strictly limited to a single claim per unique CNIC (including if an account is deleted and re-created). RaabtaNow reserves the right to modify, limit, or discontinue promotional credit programs at any time.
@@ -660,6 +679,7 @@ export function TermsPage() {
 }
 
 export function RefundPolicyPage() {
+  const { feeLabel, originalFeeLabel, hasDiscount } = useUnlockPricing();
   return (
     <div className="max-w-4xl mx-auto space-y-6 py-6 px-4">
       <SEOHead
@@ -678,7 +698,7 @@ export function RefundPolicyPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">1. Overview of Digital Services</h3>
           <p>
-            RaabtaNow provides online matrimonial discovery services. Browsing, shortlisting, proposal exchange, and admin-approved private photo viewing are free. The chargeable self-service offering is the <strong className="text-white">Contact Unlock Fee (Rs. 2,500 PKR)</strong>, charged only after mutual acceptance to initiate phone verification and contact release (unless covered by an eligible Unlock Credit).
+            RaabtaNow provides online matrimonial discovery services. Browsing, shortlisting, proposal exchange, and admin-approved private photo viewing are free. The chargeable self-service offering is the <strong className="text-white">Contact Unlock Fee ({feeLabel} PKR{hasDiscount ? `, regularly ${originalFeeLabel}` : ''})</strong>, charged only after mutual acceptance to initiate phone verification and contact release (unless covered by an eligible Unlock Credit).
           </p>
         </div>
 
@@ -716,6 +736,7 @@ export function RefundPolicyPage() {
 }
 
 export function DeliveryPolicyPage() {
+  const { feeLabel } = useUnlockPricing();
   return (
     <div className="max-w-4xl mx-auto space-y-6 py-6 px-4">
       <SEOHead
@@ -744,7 +765,7 @@ export function DeliveryPolicyPage() {
             All paid or credit-redeemed services—namely the Contact Unlock feature—are delivered electronically and immediately:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-400 mt-1">
-            <li>Upon confirmed payment gateway checkout (Rs. 2,500 PKR) or applying 1 eligible Unlock Credit, the SMS OTP verification interface is instantly enabled for both candidates within 0 to 60 seconds.</li>
+            <li>Upon confirmed payment ({feeLabel} PKR) or applying 1 eligible Unlock Credit, the SMS OTP verification interface is instantly enabled for both candidates within 0 to 60 seconds.</li>
             <li>Upon valid completion of SMS OTP verification, the counterpart's phone number, email address, and direct WhatsApp contact link are displayed immediately on the screen and archived in the user's dashboard.</li>
             <li>An immediate email confirmation with connection details is dispatched simultaneously to the user's registered inbox.</li>
           </ul>
@@ -769,6 +790,7 @@ export function DeliveryPolicyPage() {
 }
 
 export function ContactUsPage() {
+  const { feeLabel } = useUnlockPricing();
   return (
     <div className="max-w-3xl mx-auto space-y-6 py-6 px-4">
       <SEOHead
@@ -843,7 +865,7 @@ export function ContactUsPage() {
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Verified Pakistani Matrimonial Profiles</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Confidential & Private Biodata Discovery</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Two-Way Mutual Consent Proposal Requests</li>
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Secure Dual SMS OTP Verification (Rs. 2,500)</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Secure Dual SMS OTP Verification ({feeLabel})</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Direct Family WhatsApp & Mobile Release</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Dedicated Matchmaking Assistance</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Overseas Pakistani Matrimonial Search</li>

@@ -64,7 +64,9 @@ export default function AdminVerificationsTab() {
   // CNIC entry & duplicate override state during verification approval
   const [cnicInput, setCnicInput] = useState('');
   const [allowRelinkDeleted, setAllowRelinkDeleted] = useState(false);
+  const [allowGuardianMultiLink, setAllowGuardianMultiLink] = useState(false);
   const [approveError, setApproveError] = useState('');
+  const [approveErrorCode, setApproveErrorCode] = useState('');
 
   // Guardian CNIC DOB plausibility helper (Admin review aid only)
   const [guardianDobInput, setGuardianDobInput] = useState('');
@@ -225,7 +227,9 @@ export default function AdminVerificationsTab() {
     setDobInput('');
     setCnicInput('');
     setAllowRelinkDeleted(false);
+    setAllowGuardianMultiLink(false);
     setApproveError('');
+    setApproveErrorCode('');
     setGuardianDobInput('');
   };
 
@@ -434,10 +438,12 @@ export default function AdminVerificationsTab() {
     setActionLoadingId(id);
     setMessage(null);
     setApproveError('');
+    setApproveErrorCode('');
     const payload = {};
     if (cnicInput.trim()) {
       payload.cnic_number = cnicInput.trim();
       payload.allow_relink_deleted = allowRelinkDeleted;
+      payload.allow_guardian_multi_link = allowGuardianMultiLink;
     }
     try {
       if (modalType === 'magic_link') {
@@ -454,6 +460,7 @@ export default function AdminVerificationsTab() {
     } catch (err) {
       const errMsg = err.response?.data?.message || 'Approval failed.';
       setApproveError(errMsg);
+      setApproveErrorCode(err.response?.data?.error_code || '');
       setMessage({ type: 'error', text: errMsg });
     } finally {
       setActionLoadingId(null);
@@ -1471,6 +1478,22 @@ export default function AdminVerificationsTab() {
                   />
                   <span>Allow re-linking if CNIC belonged to a deleted account (0 free credits granted)</span>
                 </label>
+                {modalType === 'registered' &&
+                  (selectedItem.holder_type === 'guardian' ||
+                    approveErrorCode === 'DUPLICATE_CNIC_GUARDIAN_LINKABLE' ||
+                    allowGuardianMultiLink) && (
+                  <label className="flex items-start gap-2 text-[11px] text-cyan-200 bg-cyan-500/10 border border-cyan-500/25 rounded-lg p-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={allowGuardianMultiLink}
+                      onChange={(e) => setAllowGuardianMultiLink(e.target.checked)}
+                      className="rounded border-cyan-500/50 bg-navy-900 text-cyan-400 mt-0.5"
+                    />
+                    <span>
+                      <strong>Allow linking this CNIC to an additional family/own profile</strong> (links accounts to the same CNIC record; max 1 Self profile &amp; max 1 free credit per CNIC)
+                    </span>
+                  </label>
+                )}
                 <p className="text-[11px] text-slate-400 leading-relaxed">
                   Entering the CNIC blocks duplicate profiles and automatically grants a free unlock credit if eligible under current Admin Credit Settings.
                 </p>

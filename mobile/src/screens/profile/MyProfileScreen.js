@@ -42,6 +42,7 @@ export default function MyProfileScreen({ navigation }) {
     isIdentityVerified,
     isEducationVerified,
     unlockCredits,
+    contactUnlockFee,
   } = useAuth();
 
   const queryClient = useQueryClient();
@@ -237,7 +238,7 @@ export default function MyProfileScreen({ navigation }) {
             </View>
             <Text style={styles.creditsHintText}>
               {unlockCredits > 0
-                ? '1 credit unlocks 1 accepted proposal without paying Rs. 2,500'
+                ? `1 credit unlocks 1 accepted proposal without paying Rs. ${Math.round(contactUnlockFee ?? 1000).toLocaleString('en-US')}`
                 : 'Credits let you unlock accepted proposals'}
             </Text>
           </View>
@@ -541,7 +542,7 @@ export default function MyProfileScreen({ navigation }) {
           </TouchableOpacity>
         </Card>
 
-        <Text style={styles.versionText}>RaabtaNow v1.0.9 • Privacy-First Pakistani Matrimonial</Text>
+        <Text style={styles.versionText}>RaabtaNow v1.0.10 • Privacy-First Pakistani Matrimonial</Text>
       </ScrollView>
 
       {/* Social Media Publication Modal */}

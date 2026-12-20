@@ -263,11 +263,35 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Get the user's stored CNIC record.
+     * Get the user's primary stored CNIC record (legacy/direct user_id link).
      */
     public function cnicRecord(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(CnicRecord::class);
+    }
+
+    /**
+     * Get CNIC record(s) linked to this user via pivot table (supports Guardian multi-profile linking).
+     */
+    public function cnicRecords(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(CnicRecord::class, 'cnic_record_user')
+            ->withPivot(['holder_type', 'guardian_relation', 'linked_by_admin_id', 'notes'])
+            ->withTimestamps();
+    }
+
+    /**
+     * Resolve the user's active CNIC record whether linked directly or via guardian multi-profile pivot.
+     */
+    public function resolvedCnicRecord(): ?CnicRecord
+    {
+        if ($this->relationLoaded('cnicRecord') && $this->cnicRecord) {
+            return $this->cnicRecord;
+        }
+        if ($this->relationLoaded('cnicRecords') && $this->cnicRecords->isNotEmpty()) {
+            return $this->cnicRecords->first();
+        }
+        return $this->cnicRecord()->first() ?? $this->cnicRecords()->first();
     }
 
     /**

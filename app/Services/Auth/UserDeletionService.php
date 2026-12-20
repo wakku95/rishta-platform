@@ -85,10 +85,42 @@ class UserDeletionService
         }
 
         DB::transaction(function () use ($user, $candidateVerificationIds) {
-            // Preserve CNIC record (user_id becomes null via nullOnDelete) to prevent duplicate profiles & repeat bonuses
-            CnicRecord::where('user_id', $user->id)->update([
-                'last_user_deleted_at' => now(),
-            ]);
+            // Preserve CNIC record(s) to prevent duplicate profiles & repeat bonuses.
+            // If this CNIC is also linked to other active guardian-managed sibling accounts,
+            // promote one of the remaining linked users to cnic_records.user_id instead of orphaning it.
+            $linkedCnicIds = DB::table('cnic_record_user')
+                ->where('user_id', $user->id)
+                ->pluck('cnic_record_id')
+                ->all();
+
+            DB::table('cnic_record_user')->where('user_id', $user->id)->delete();
+
+            $directCnicRecords = CnicRecord::where('user_id', $user->id)
+                ->orWhereIn('id', $linkedCnicIds)
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($directCnicRecords as $cnicRec) {
+                $remainingLink = DB::table('cnic_record_user')
+                    ->where('cnic_record_id', $cnicRec->id)
+                    ->where('user_id', '!=', $user->id)
+                    ->orderBy('id')
+                    ->first();
+
+                if ($remainingLink) {
+                    $cnicRec->update([
+                        'user_id' => $remainingLink->user_id,
+                        'holder_type' => $remainingLink->holder_type ?: $cnicRec->holder_type,
+                        'guardian_relation' => $remainingLink->guardian_relation,
+                        'last_user_deleted_at' => now(),
+                    ]);
+                } else {
+                    $cnicRec->update([
+                        'user_id' => null,
+                        'last_user_deleted_at' => now(),
+                    ]);
+                }
+            }
 
             if (!empty($candidateVerificationIds)) {
                 CandidateVerificationRequest::whereIn('id', $candidateVerificationIds)->delete();
