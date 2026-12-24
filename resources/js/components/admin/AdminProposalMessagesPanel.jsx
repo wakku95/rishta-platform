@@ -8,17 +8,42 @@ import {
   AlertTriangle,
   Search,
   Edit3,
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  MapPin,
 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import Button from '../ui/Button';
+
+function formatShortTime(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString('en-PK', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function capitalize(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
 
 export default function AdminProposalMessagesPanel({ onCountsChange }) {
   const [messages, setMessages] = useState([]);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
   const [statusFilter, setStatusFilter] = useState('pending_review');
+  const [flaggedOnly, setFlaggedOnly] = useState(false);
   const [search, setSearch] = useState('');
   const [moderationMode, setModerationMode] = useState('smart_filter');
-  const [counts, setCounts] = useState({ pending_review: 0, approved: 0, rejected: 0 });
+  const [counts, setCounts] = useState({ pending_review: 0, flagged_pending: 0, approved: 0, rejected: 0 });
   const [loading, setLoading] = useState(false);
   const [savingMode, setSavingMode] = useState(false);
   const [actionId, setActionId] = useState(null);
@@ -32,12 +57,16 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
   const [rejectingId, setRejectingId] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
 
+  // Collapsible initial proposal question context
+  const [expandedContextId, setExpandedContextId] = useState(null);
+
   const fetchMessages = async (page = 1) => {
     setLoading(true);
     try {
       const data = await adminApi.getProposalMessages({
         page,
         status: statusFilter,
+        flagged_only: flaggedOnly ? 1 : undefined,
         search: search.trim() || undefined,
       });
       const paginator = data.messages || {};
@@ -61,7 +90,7 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
 
   useEffect(() => {
     fetchMessages(1);
-  }, [statusFilter]);
+  }, [statusFilter, flaggedOnly]);
 
   const handleToggleMode = async (newMode) => {
     if (newMode === moderationMode || savingMode) return;
@@ -110,18 +139,57 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
     }
   };
 
+  const getStatusPill = (status) => {
+    if (status === 'approved') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <CheckCircle className="w-2.5 h-2.5" /> Approved
+        </span>
+      );
+    }
+    if (status === 'rejected') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/15 text-rose-300 border border-rose-500/30">
+          <XCircle className="w-2.5 h-2.5" /> Rejected
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">
+        <Clock className="w-2.5 h-2.5" /> Pending Review
+      </span>
+    );
+  };
+
+  const getProposalStatusColor = (status) => {
+    if (status === 'accepted') return 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25';
+    if (status === 'declined' || status === 'cancelled') return 'text-rose-300 bg-rose-500/10 border-rose-500/25';
+    return 'text-amber-300 bg-amber-500/10 border-amber-500/25';
+  };
+
   return (
     <div className="space-y-4">
-      {/* Moderation Mode Toggle Card */}
-      <div className="p-4 rounded-2xl bg-navy-800/90 border border-cyan-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
+      {/* Compact Moderation Mode Bar */}
+      <div className="px-4 py-3 rounded-2xl bg-navy-800/90 border border-cyan-500/25 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0 mt-0.5">
             <ShieldCheck className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-bold text-white">Proposal Q&amp;A Message Moderation Mode</h3>
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
-            <strong>Smart Filter (Default):</strong> Clean messages deliver instantly; any message with phone digits (<code>03xx</code>, 5+ digits), spelled numbers (<code>zero three</code>, <code>sifar teen</code>), emails, or social handles (WhatsApp/Insta) is automatically held here for your review.
-          </p>
+          <div className="min-w-0">
+            <h3 className="text-xs font-bold text-white flex items-center gap-2 flex-wrap">
+              <span>Q&amp;A Moderation Mode</span>
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                moderationMode === 'smart_filter'
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+              }`}>
+                {moderationMode === 'smart_filter' ? 'Active: Smart Filter' : 'Active: Review All'}
+              </span>
+            </h3>
+            <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+              Smart Filter auto-delivers clean replies and holds phone digits (<code className="text-slate-300">03xx</code>), spelled numbers (<code className="text-slate-300">zero three / sifar</code>), emails, &amp; social handles for review.
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -129,32 +197,32 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
             type="button"
             disabled={savingMode}
             onClick={() => handleToggleMode('smart_filter')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
               moderationMode === 'smart_filter'
-                ? 'bg-emerald-600 text-white border-emerald-400 shadow-md shadow-emerald-600/20'
+                ? 'bg-emerald-600 text-white border-emerald-400 shadow-sm shadow-emerald-600/25'
                 : 'bg-navy-900 text-slate-300 border-slate-700 hover:text-white'
             }`}
           >
-            🛡️ Smart Filter (Flagged Only)
+            🛡️ Smart Filter
           </button>
           <button
             type="button"
             disabled={savingMode}
             onClick={() => handleToggleMode('review_all')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
               moderationMode === 'review_all'
-                ? 'bg-amber-600 text-white border-amber-400 shadow-md shadow-amber-600/20'
+                ? 'bg-amber-600 text-white border-amber-400 shadow-sm shadow-amber-600/25'
                 : 'bg-navy-900 text-slate-300 border-slate-700 hover:text-white'
             }`}
           >
-            🔒 Review ALL Messages
+            🔒 Review ALL
           </button>
         </div>
       </div>
 
       {feedback && (
         <div
-          className={`p-3 rounded-xl text-xs font-semibold border ${
+          className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold border flex items-center justify-between ${
             feedback.type === 'error'
               ? 'bg-rose-500/15 border-rose-500/35 text-rose-200'
               : feedback.type === 'success'
@@ -162,18 +230,21 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
               : 'bg-cyan-500/15 border-cyan-500/35 text-cyan-200'
           }`}
         >
-          {feedback.text}
+          <span>{feedback.text}</span>
+          <button type="button" onClick={() => setFeedback(null)} className="text-[11px] opacity-70 hover:opacity-100 ml-3 cursor-pointer">
+            ✕
+          </button>
         </div>
       )}
 
-      {/* Status Filter Pills + Search */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Compact Filter Tabs + Flagged Toggle + Search */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { key: 'pending_review', label: 'Pending Review', count: counts.pending_review, color: 'amber' },
-            { key: 'approved', label: 'Approved / Delivered', count: counts.approved, color: 'emerald' },
-            { key: 'rejected', label: 'Rejected', count: counts.rejected, color: 'rose' },
-            { key: 'all', label: 'All Messages', count: counts.pending_review + counts.approved + counts.rejected, color: 'slate' },
+            { key: 'pending_review', label: 'Pending Review', count: counts.pending_review },
+            { key: 'approved', label: 'Approved', count: counts.approved },
+            { key: 'rejected', label: 'Rejected', count: counts.rejected },
+            { key: 'all', label: 'All', count: (counts.pending_review || 0) + (counts.approved || 0) + (counts.rejected || 0) },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -181,14 +252,38 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
               onClick={() => setStatusFilter(tab.key)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
                 statusFilter === tab.key
-                  ? 'bg-magenta-600 text-white border-magenta-400'
-                  : 'bg-navy-800 text-slate-300 border-slate-700 hover:text-white'
+                  ? 'bg-magenta-600 text-white border-magenta-400 shadow-sm'
+                  : 'bg-navy-800 text-slate-300 border-slate-700/80 hover:text-white'
               }`}
             >
               <span>{tab.label}</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/30 font-mono">{tab.count}</span>
+              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                tab.key === 'pending_review' && tab.count > 0
+                  ? 'bg-amber-400 text-slate-950 font-black'
+                  : 'bg-black/30'
+              }`}>
+                {tab.count}
+              </span>
             </button>
           ))}
+
+          <button
+            type="button"
+            onClick={() => setFlaggedOnly((prev) => !prev)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
+              flaggedOnly
+                ? 'bg-rose-600 text-white border-rose-400 shadow-sm'
+                : 'bg-navy-800 text-rose-300 border-rose-500/30 hover:bg-rose-500/10'
+            }`}
+          >
+            <AlertTriangle className="w-3 h-3" />
+            <span>Auto-Flagged Only</span>
+            {counts.flagged_pending > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-black/30">
+                {counts.flagged_pending}
+              </span>
+            )}
+          </button>
         </div>
 
         <form
@@ -198,14 +293,14 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
           }}
           className="flex items-center gap-2"
         >
-          <div className="relative">
+          <div className="relative flex-1 sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search message, REQ code, user..."
-              className="pl-8 pr-3 py-1.5 bg-navy-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+              placeholder="Search #REQ, #RK, name, text..."
+              className="w-full pl-8 pr-3 py-1.5 bg-navy-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
             />
           </div>
           <Button type="submit" size="sm" variant="secondary">
@@ -217,183 +312,341 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
         </form>
       </div>
 
-      {/* Messages List */}
-      <div className="space-y-3">
+      {/* Compact Structured Moderation List */}
+      <div className="rounded-2xl border border-white/10 bg-navy-900/60 overflow-hidden divide-y divide-white/10">
+        {/* Desktop Table-Style Header Bar */}
+        <div className="hidden lg:grid lg:grid-cols-[290px_1fr_195px] gap-4 px-4 py-2.5 bg-navy-950/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div>Conversation &amp; Parties (From → To)</div>
+          <div>Message &amp; Moderation Flags</div>
+          <div className="text-right">Actions</div>
+        </div>
+
         {loading ? (
-          <div className="p-8 text-center text-xs text-slate-400">Loading proposal messages...</div>
+          <div className="p-10 text-center text-xs text-slate-400">
+            <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-cyan-400" />
+            Loading proposal messages...
+          </div>
         ) : messages.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl bg-navy-800/50 border border-white/10 space-y-1">
+          <div className="p-10 text-center space-y-1.5">
             <MessageSquare className="w-7 h-7 text-slate-600 mx-auto" />
             <p className="text-sm font-bold text-slate-300">No messages in this queue</p>
-            <p className="text-xs text-slate-500">Flagged or pending Q&amp;A messages will appear here.</p>
+            <p className="text-xs text-slate-500">
+              {statusFilter === 'pending_review'
+                ? 'All caught up! Any flagged or pending Q&A replies will appear here.'
+                : 'No messages matched your current filters.'}
+            </p>
           </div>
         ) : (
           messages.map((m) => {
             const req = m.rishta_request;
             const sender = m.sender;
+            const isProposalSender = req && Number(m.sender_id) === Number(req.sender_id);
+            const recipient = req ? (isProposalSender ? req.receiver : req.sender) : null;
+            const senderProfile = sender?.profile;
+            const recipientProfile = recipient?.profile;
             const isEditing = editingId === m.id;
             const isRejecting = rejectingId === m.id;
+            const isExpanded = expandedContextId === m.id;
+            const isFlagged = Boolean(m.flag_reason);
+            const isPending = m.moderation_status === 'pending_review';
 
             return (
               <div
                 key={m.id}
-                className="p-4 rounded-2xl bg-navy-800/90 border border-slate-750 space-y-3"
+                className={`p-3.5 sm:px-4 sm:py-3.5 transition-colors ${
+                  isPending && isFlagged
+                    ? 'bg-rose-500/[0.04] hover:bg-rose-500/[0.07]'
+                    : isPending
+                    ? 'bg-amber-500/[0.03] hover:bg-amber-500/[0.06]'
+                    : 'hover:bg-navy-800/50'
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono font-bold text-magenta-300 bg-navy-950 px-2 py-0.5 rounded border border-slate-700">
-                      #{req?.request_code || m.rishta_request_id}
-                    </span>
-                    <span className="text-white font-semibold">
-                      From: {sender?.name || 'User'}
-                      {sender?.profile?.profile_code ? ` (#${sender.profile.profile_code})` : ''}
-                    </span>
-                    <span className="text-slate-500">•</span>
-                    <span className="text-slate-400">
-                      {m.created_at ? new Date(m.created_at).toLocaleString() : ''}
-                    </span>
-                  </div>
+                <div className="grid grid-cols-1 lg:grid-cols-[290px_1fr_195px] gap-3.5 items-start">
+                  {/* LEFT COLUMN: Clear FROM → TO Identity + Proposal Chip */}
+                  <div className="space-y-2 lg:pr-3 lg:border-r lg:border-white/5">
+                    {/* Proposal Code + Status + Time */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[11px] font-bold text-magenta-300 bg-navy-950 px-2 py-0.5 rounded-md border border-magenta-500/25">
+                          #{req?.request_code || m.rishta_request_id}
+                        </span>
+                        {req?.status && (
+                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border ${getProposalStatusColor(req.status)}`}>
+                            {req.status}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[10px] text-slate-500 font-medium">
+                        {formatShortTime(m.created_at)}
+                      </span>
+                    </div>
 
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
-                      m.moderation_status === 'approved'
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                        : m.moderation_status === 'rejected'
-                        ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                        : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                    }`}
-                  >
-                    {m.moderation_status}
-                  </span>
-                </div>
+                    {/* FROM → TO Compact Identity Card */}
+                    <div className="rounded-xl bg-navy-950/75 border border-white/5 p-2.5 space-y-2">
+                      {/* FROM */}
+                      <div className="flex items-start gap-2">
+                        <span className="mt-0.5 px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wide bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shrink-0">
+                          From
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-xs font-bold text-white truncate">
+                              {sender?.name || 'Unknown User'}
+                            </span>
+                            {senderProfile?.profile_code && (
+                              <span className="text-[10px] font-mono text-cyan-300/90">
+                                #{senderProfile.profile_code}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5 flex-wrap">
+                            <span className={`font-semibold ${isProposalSender ? 'text-purple-300' : 'text-emerald-300'}`}>
+                              {isProposalSender ? 'Proposal Sender' : 'Proposal Receiver'}
+                            </span>
+                            {(senderProfile?.gender || senderProfile?.city) && (
+                              <>
+                                <span className="text-slate-600">•</span>
+                                <span className="inline-flex items-center gap-0.5 truncate">
+                                  {senderProfile?.gender ? capitalize(senderProfile.gender) : ''}
+                                  {senderProfile?.gender && senderProfile?.city ? ', ' : ''}
+                                  {senderProfile?.city ? capitalize(senderProfile.city) : ''}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
 
-                {m.flag_reason && (
-                  <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-300 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                    <span>
-                      <strong>Auto-Flagged:</strong> {m.flag_reason}
-                    </span>
-                  </div>
-                )}
+                      <div className="border-t border-white/5" />
 
-                {isEditing ? (
-                  <div className="space-y-2">
-                    <textarea
-                      rows={3}
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                      maxLength={500}
-                      className="w-full p-2.5 rounded-xl bg-navy-950 border border-cyan-500/50 text-xs text-white focus:outline-none"
-                    />
-                    <div className="flex items-center gap-2">
-                      <Button
-                        size="sm"
-                        variant="success"
-                        icon={CheckCircle}
-                        isLoading={actionId === m.id}
-                        onClick={() => handleApprove(m.id, editText)}
-                      >
-                        Save &amp; Approve
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          setEditingId(null);
-                          setEditText('');
-                        }}
-                      >
-                        Cancel
-                      </Button>
+                      {/* TO */}
+                      <div className="flex items-start gap-2">
+                        <span className="mt-0.5 px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wide bg-slate-700/80 text-slate-300 border border-slate-600/60 shrink-0 inline-flex items-center gap-0.5">
+                          <ArrowRight className="w-2.5 h-2.5" /> To
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-xs font-semibold text-slate-200 truncate">
+                              {recipient?.name || 'Recipient'}
+                            </span>
+                            {recipientProfile?.profile_code && (
+                              <span className="text-[10px] font-mono text-slate-400">
+                                #{recipientProfile.profile_code}
+                              </span>
+                            )}
+                          </div>
+                          {(recipientProfile?.gender || recipientProfile?.city) && (
+                            <div className="text-[10px] text-slate-500 mt-0.5 truncate inline-flex items-center gap-1">
+                              <MapPin className="w-2.5 h-2.5 shrink-0" />
+                              <span>
+                                {recipientProfile?.gender ? capitalize(recipientProfile.gender) : ''}
+                                {recipientProfile?.gender && recipientProfile?.city ? ', ' : ''}
+                                {recipientProfile?.city ? capitalize(recipientProfile.city) : ''}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                ) : (
-                  <div className="p-3 rounded-xl bg-navy-950/80 border border-slate-800 text-xs text-slate-100 whitespace-pre-line leading-relaxed">
-                    {m.message}
-                  </div>
-                )}
 
-                {m.rejection_reason && (
-                  <p className="text-[11px] text-rose-300 italic">
-                    <strong>Rejection note:</strong> {m.rejection_reason}
-                  </p>
-                )}
+                  {/* CENTER COLUMN: Compact Status Badges + Message Bubble + Inline Edit/Reject */}
+                  <div className="min-w-0 space-y-2">
+                    {/* Status & Auto-Flagged Inline Row */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {getStatusPill(m.moderation_status)}
 
-                {isRejecting && (
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-                    <input
-                      type="text"
-                      value={rejectReason}
-                      onChange={(e) => setRejectReason(e.target.value)}
-                      placeholder="Optional rejection reason (e.g. Phone numbers not allowed before unlock)"
-                      className="flex-1 px-3 py-1.5 rounded-xl bg-navy-950 border border-rose-500/40 text-xs text-white"
-                    />
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      isLoading={actionId === m.id}
-                      onClick={() => handleReject(m.id)}
-                    >
-                      Confirm Reject
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        setRejectingId(null);
-                        setRejectReason('');
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                )}
+                      {isFlagged && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-200 border border-rose-500/40">
+                          <AlertTriangle className="w-3 h-3 text-rose-400 shrink-0" />
+                          <span>Flagged: {m.flag_reason}</span>
+                        </span>
+                      )}
 
-                {!isEditing && !isRejecting && m.moderation_status !== 'approved' && (
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Button
-                      size="sm"
-                      variant="success"
-                      icon={CheckCircle}
-                      isLoading={actionId === m.id}
-                      onClick={() => handleApprove(m.id)}
-                    >
-                      Approve &amp; Deliver
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      icon={Edit3}
-                      onClick={() => {
-                        setEditingId(m.id);
-                        setEditText(m.message || '');
-                      }}
-                    >
-                      Edit &amp; Approve
-                    </Button>
-                    {m.moderation_status !== 'rejected' && (
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        icon={XCircle}
-                        onClick={() => {
-                          setRejectingId(m.id);
-                          setRejectReason('');
-                        }}
+                      {req?.sender_questions && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedContextId(isExpanded ? null : m.id)}
+                          className="ml-auto inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 hover:text-cyan-300 transition cursor-pointer"
+                        >
+                          <span>{isExpanded ? 'Hide initial question' : 'Proposal question'}</span>
+                          {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Optional Expanded Initial Proposal Question */}
+                    {isExpanded && req?.sender_questions && (
+                      <div className="px-3 py-2 rounded-lg bg-navy-950/60 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+                        <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 block mb-0.5">
+                          Initial Proposal Question:
+                        </span>
+                        {req.sender_questions}
+                      </div>
+                    )}
+
+                    {/* Message Body OR Inline Edit Box */}
+                    {isEditing ? (
+                      <div className="space-y-2">
+                        <textarea
+                          rows={3}
+                          value={editText}
+                          onChange={(e) => setEditText(e.target.value)}
+                          maxLength={500}
+                          className="w-full p-2.5 rounded-xl bg-navy-950 border border-cyan-500/60 text-xs text-white focus:outline-none leading-relaxed"
+                          placeholder="Remove phone number/contact info before approving..."
+                        />
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="success"
+                            icon={CheckCircle}
+                            isLoading={actionId === m.id}
+                            onClick={() => handleApprove(m.id, editText)}
+                          >
+                            Save &amp; Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              setEditingId(null);
+                              setEditText('');
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className={`px-3.5 py-2.5 rounded-xl bg-navy-950/90 border border-white/10 border-l-[3px] text-[13px] text-slate-100 whitespace-pre-line leading-relaxed break-words ${
+                          isPending && isFlagged
+                            ? 'border-l-rose-500'
+                            : isPending
+                            ? 'border-l-amber-400'
+                            : m.moderation_status === 'approved'
+                            ? 'border-l-emerald-500'
+                            : 'border-l-slate-600'
+                        }`}
                       >
-                        Reject (Restore Slot)
-                      </Button>
+                        {m.message}
+                      </div>
+                    )}
+
+                    {/* Rejection Reason Note */}
+                    {m.rejection_reason && (
+                      <p className="text-[11px] text-rose-300/90 bg-rose-500/10 border border-rose-500/20 rounded-lg px-2.5 py-1.5">
+                        <strong>Rejection note:</strong> {m.rejection_reason}
+                      </p>
+                    )}
+
+                    {/* Inline Reject Form */}
+                    {isRejecting && (
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                        <input
+                          type="text"
+                          value={rejectReason}
+                          onChange={(e) => setRejectReason(e.target.value)}
+                          placeholder="Optional reason (default: contact info not allowed)"
+                          className="flex-1 px-3 py-1.5 rounded-xl bg-navy-950 border border-rose-500/40 text-xs text-white focus:outline-none focus:border-rose-400"
+                        />
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            isLoading={actionId === m.id}
+                            onClick={() => handleReject(m.id)}
+                          >
+                            Confirm Reject
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              setRejectingId(null);
+                              setRejectReason('');
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
                     )}
                   </div>
-                )}
+
+                  {/* RIGHT COLUMN: Compact Stacked Action Buttons */}
+                  <div className="flex flex-wrap lg:flex-col items-stretch justify-end gap-1.5 pt-1 lg:pt-0">
+                    {!isEditing && !isRejecting && m.moderation_status !== 'approved' ? (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="success"
+                          icon={CheckCircle}
+                          isLoading={actionId === m.id}
+                          onClick={() => handleApprove(m.id)}
+                          className="justify-center text-[11px] py-1.5"
+                        >
+                          Approve &amp; Deliver
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={Edit3}
+                          onClick={() => {
+                            setEditingId(m.id);
+                            setEditText(m.message || '');
+                            setRejectingId(null);
+                          }}
+                          className="justify-center text-[11px] py-1.5"
+                        >
+                          Edit &amp; Approve
+                        </Button>
+                        {m.moderation_status !== 'rejected' && (
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            icon={XCircle}
+                            onClick={() => {
+                              setRejectingId(m.id);
+                              setRejectReason('');
+                              setEditingId(null);
+                            }}
+                            className="justify-center text-[11px] py-1.5"
+                          >
+                            Reject (Restore Slot)
+                          </Button>
+                        )}
+                      </>
+                    ) : (
+                      <div className="text-[11px] text-slate-500 lg:text-right space-y-0.5 py-1">
+                        {m.reviewer?.name ? (
+                          <span className="block text-slate-400 font-medium">
+                            By {m.reviewer.name}
+                          </span>
+                        ) : (
+                          <span className="block text-emerald-400/80 font-medium">
+                            Auto-Delivered
+                          </span>
+                        )}
+                        {m.reviewed_at && (
+                          <span className="block text-[10px] text-slate-500">
+                            {formatShortTime(m.reviewed_at)}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             );
           })
         )}
       </div>
 
+      {/* Pagination */}
       {pagination.last_page > 1 && (
-        <div className="flex items-center justify-between text-xs text-slate-400 pt-2">
+        <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
           <span>
             Page {pagination.current_page} of {pagination.last_page} ({pagination.total} total)
           </span>

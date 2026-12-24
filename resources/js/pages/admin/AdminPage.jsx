@@ -30,8 +30,12 @@ export default function AdminPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') || 'overview';
 
-  const setTab = (tab) => {
-    setSearchParams({ tab });
+  const setTab = (tab, sub = null) => {
+    if (sub) {
+      setSearchParams({ tab, sub });
+    } else {
+      setSearchParams({ tab });
+    }
   };
 
   const tabs = [

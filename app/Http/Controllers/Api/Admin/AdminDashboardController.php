@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\Profile;
 use App\Models\ProfileInquiry;
 use App\Models\ProfileVerification;
+use App\Models\ProposalMessage;
 use App\Models\RishtaRequest;
 use App\Models\User;
 use App\Traits\ApiResponse;
@@ -138,10 +139,22 @@ class AdminDashboardController extends Controller
             ->whereHas('assistedListing')
             ->count();
 
+        $pendingProposalMessages = 0;
+        $flaggedProposalMessages = 0;
+        try {
+            $pendingProposalMessages = ProposalMessage::where('moderation_status', ProposalMessage::STATUS_PENDING)->count();
+            $flaggedProposalMessages = ProposalMessage::where('moderation_status', ProposalMessage::STATUS_PENDING)
+                ->whereNotNull('flag_reason')
+                ->count();
+        } catch (\Throwable $e) {
+            // Safe fallback if proposal_messages table is not yet migrated
+        }
+
         $totalPendingActions = $pendingBioApprovals 
             + $pendingDirectInquiries 
             + $totalPendingVerifications 
             + $totalPendingRequests 
+            + $pendingProposalMessages
             + $pendingFinancialUnlocks 
             + $pendingAssistedSubmissions 
             + $newAssistedInterests
@@ -162,6 +175,8 @@ class AdminDashboardController extends Controller
                     'proposals' => $pendingProposals,
                     'photos' => $pendingPhotos,
                 ],
+                'proposal_messages' => $pendingProposalMessages,
+                'flagged_proposal_messages' => $flaggedProposalMessages,
                 'financial_unlocks' => $pendingFinancialUnlocks,
                 'assisted_submissions' => $pendingAssistedSubmissions,
                 'assisted_interests' => $newAssistedInterests,

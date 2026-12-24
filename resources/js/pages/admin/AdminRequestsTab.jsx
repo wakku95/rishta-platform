@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { 
   Search, RefreshCw, XCircle, CheckCircle, Eye, MessageSquare, 
   Phone, ArrowRight, ShieldCheck, AlertCircle, HelpCircle, User, Sparkles,
@@ -11,6 +12,7 @@ import AdminPhotoWatermarkModal from '../../components/admin/AdminPhotoWatermark
 import AdminProposalMessagesPanel from '../../components/admin/AdminProposalMessagesPanel';
 
 export default function AdminRequestsTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [requests, setRequests] = useState([]);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
   const [search, setSearch] = useState('');
@@ -18,8 +20,25 @@ export default function AdminRequestsTab() {
   const [adminStatusFilter, setAdminStatusFilter] = useState('');
   const [photoStatusFilter, setPhotoStatusFilter] = useState('');
   const [quickFilter, setQuickFilter] = useState('all');
-  const [showMessagesPanel, setShowMessagesPanel] = useState(false);
+  const [showMessagesPanel, setShowMessagesPanel] = useState(() => searchParams.get('sub') === 'messages');
   const [pendingMessagesCount, setPendingMessagesCount] = useState(0);
+
+  useEffect(() => {
+    if (searchParams.get('sub') === 'messages') {
+      setShowMessagesPanel(true);
+    }
+  }, [searchParams]);
+
+  const openMessagesPanel = (open) => {
+    setShowMessagesPanel(open);
+    const next = new URLSearchParams(searchParams);
+    if (open) {
+      next.set('sub', 'messages');
+    } else {
+      next.delete('sub');
+    }
+    setSearchParams(next, { replace: true });
+  };
   const [counts, setCounts] = useState({
     all: 0,
     pending_proposals: 0,
@@ -339,7 +358,7 @@ export default function AdminRequestsTab() {
       <div className="flex flex-wrap items-center gap-2 pb-1">
         <button
           type="button"
-          onClick={() => { setShowMessagesPanel(false); setQuickFilter('all'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { openMessagesPanel(false); setQuickFilter('all'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
             !showMessagesPanel && quickFilter === 'all' && !adminStatusFilter && !photoStatusFilter
               ? 'bg-magenta-600 text-white shadow-lg shadow-magenta-600/30 ring-1 ring-magenta-400'
@@ -354,7 +373,7 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => setShowMessagesPanel(true)}
+          onClick={() => openMessagesPanel(true)}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
             showMessagesPanel
               ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 ring-1 ring-emerald-400'
@@ -372,9 +391,9 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => { setShowMessagesPanel(false); setQuickFilter('pending_proposals'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { openMessagesPanel(false); setQuickFilter('pending_proposals'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-            quickFilter === 'pending_proposals'
+            !showMessagesPanel && quickFilter === 'pending_proposals'
               ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30 ring-1 ring-amber-400'
               : 'bg-navy-800/80 text-slate-300 hover:bg-navy-700/80 hover:text-white border border-white/5'
           }`}
@@ -392,9 +411,9 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => { setShowMessagesPanel(false); setQuickFilter('pending_photos'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { openMessagesPanel(false); setQuickFilter('pending_photos'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-            quickFilter === 'pending_photos'
+            !showMessagesPanel && quickFilter === 'pending_photos'
               ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 ring-1 ring-cyan-400'
               : 'bg-navy-800/80 text-slate-300 hover:bg-navy-700/80 hover:text-white border border-white/5'
           }`}
@@ -412,9 +431,9 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => { setShowMessagesPanel(false); setQuickFilter('needs_revision'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { openMessagesPanel(false); setQuickFilter('needs_revision'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-            quickFilter === 'needs_revision'
+            !showMessagesPanel && quickFilter === 'needs_revision'
               ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/30 ring-1 ring-orange-400'
               : 'bg-navy-800/80 text-slate-300 hover:bg-navy-700/80 hover:text-white border border-white/5'
           }`}

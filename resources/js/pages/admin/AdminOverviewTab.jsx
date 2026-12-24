@@ -16,11 +16,11 @@ export default function AdminOverviewTab({ onNavigateTab }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const handleNavigate = (tabId) => {
+  const handleNavigate = (tabId, sub = null) => {
     if (onNavigateTab) {
-      onNavigateTab(tabId);
+      onNavigateTab(tabId, sub);
     } else {
-      setSearchParams({ tab: tabId });
+      setSearchParams(sub ? { tab: tabId, sub } : { tab: tabId });
     }
   };
 
@@ -70,6 +70,8 @@ export default function AdminOverviewTab({ onNavigateTab }) {
     direct_inquiries: 0,
     verifications: { total: 0, registered: 0, magic_links: 0 },
     requests: { total: 0, proposals: 0, photos: 0 },
+    proposal_messages: 0,
+    flagged_proposal_messages: 0,
     financial_unlocks: 0,
     assisted_submissions: 0,
     assisted_interests: 0,
@@ -118,6 +120,19 @@ export default function AdminOverviewTab({ onNavigateTab }) {
       tab: 'requests',
       icon: Layers,
       accent: 'purple',
+    },
+    {
+      id: 'proposal_messages',
+      title: 'Flagged Messages',
+      description: 'Proposal Q&A review',
+      count: pendingActions.proposal_messages || 0,
+      subDetail: pendingActions.flagged_proposal_messages > 0
+        ? `${pendingActions.flagged_proposal_messages} auto-flagged`
+        : (pendingActions.proposal_messages > 0 ? 'Awaiting approval' : null),
+      tab: 'requests',
+      sub: 'messages',
+      icon: MessageSquare,
+      accent: 'rose',
     },
     {
       id: 'financial_unlocks',
@@ -208,8 +223,8 @@ export default function AdminOverviewTab({ onNavigateTab }) {
           </div>
         </div>
 
-        {/* 7 Counter Action Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+        {/* 8 Counter Action Cards Grid (2 balanced rows of 4 on desktop) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-3">
           {actionCards.map((card) => {
             const Icon = card.icon;
             const hasPending = card.count > 0;
@@ -217,7 +232,7 @@ export default function AdminOverviewTab({ onNavigateTab }) {
               <button
                 key={card.id}
                 type="button"
-                onClick={() => handleNavigate(card.tab)}
+                onClick={() => handleNavigate(card.tab, card.sub)}
                 className={`group relative p-3.5 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between hover:scale-[1.02] cursor-pointer ${
                   hasPending
                     ? 'bg-gradient-to-b from-amber-500/15 via-navy-900 to-navy-950 border-amber-500/50 hover:border-amber-400 shadow-md shadow-amber-500/10'
