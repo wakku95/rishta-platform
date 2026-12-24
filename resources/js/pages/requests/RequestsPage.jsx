@@ -18,6 +18,8 @@ import {
   Sparkles,
   ShieldCheck,
   Camera,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   getReceivedRequests,
@@ -54,6 +56,11 @@ export default function RequestsPage() {
   const [activeTab, setActiveTab] = useState('received'); // 'received' | 'sent' | 'chats' | 'assisted'
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
+  const [expandedCode, setExpandedCode] = useState(null);
+
+  useEffect(() => {
+    setExpandedCode(null);
+  }, [activeTab, statusFilter, page]);
 
   // TanStack React Query for counts & requests feed
   const { data: countsData } = useQuery({
@@ -428,22 +435,6 @@ export default function RequestsPage() {
               </span>
             )}
           </button>
-          <button
-            onClick={() => { setActiveTab('assisted'); setPage(1); }}
-            className={`flex-1 min-w-[145px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'assisted'
-                ? 'bg-gradient-to-r from-magenta-500 to-purple-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
-            <span>Assisted Inquiries</span>
-            {counts.assisted_inquiries > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-navy-900/80 font-bold border border-white/20">
-                {counts.assisted_inquiries}
-              </span>
-            )}
-          </button>
         </div>
 
         {/* Status Filter (Received & Sent tabs only) */}
@@ -789,41 +780,97 @@ export default function RequestsPage() {
           ) : (
             requests.map((req) => {
             const candidate = req.candidate_profile;
+            const isExpanded = expandedCode === req.request_code;
+            const toggleExpand = () =>
+              setExpandedCode((prev) => (prev === req.request_code ? null : req.request_code));
+            const unreadMsgs = Number(req.chat_summary?.unread_count || 0);
+
             return (
               <Card
                 key={req.request_code}
-                className="p-3.5 sm:p-5 bg-navy-800 border border-slate-750 shadow-md hover:border-magenta-500/40 transition-colors rounded-2xl flex flex-col gap-3 sm:gap-4"
+                className={`bg-navy-800 border shadow-md transition-all rounded-2xl overflow-hidden ${
+                  isExpanded
+                    ? 'border-magenta-500/45 p-3.5 sm:p-5 flex flex-col gap-3 sm:gap-4'
+                    : 'border-slate-750 hover:border-magenta-500/35 p-3.5 sm:px-5 sm:py-3.5'
+                }`}
               >
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-                  {/* Left: Request info & Candidate summary */}
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold text-slate-500">
-                        {req.request_code}
+                {/* Clickable Compact Accordion Header (Always Visible) */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={toggleExpand}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleExpand();
+                    }
+                  }}
+                  className="flex items-center justify-between gap-3 cursor-pointer select-none"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-serif text-base sm:text-lg font-bold text-white truncate">
+                        {candidate ? `Candidate #${candidate.profile_code}` : `Proposal #${req.request_code}`}
                       </span>
                       {getStatusBadge(req.status, req.admin_status, req.is_sender)}
-                      <span className="text-xs text-slate-400">
-                        {req.created_at ? new Date(req.created_at).toLocaleDateString() : ''}
-                      </span>
+                      {req.is_contact_unlocked && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                          ✓ Unlocked
+                        </span>
+                      )}
+                      {unreadMsgs > 0 && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
+                          {unreadMsgs} new msg
+                        </span>
+                      )}
                     </div>
 
-                    {candidate ? (
-                      <div>
-                        <div className="flex items-baseline gap-2">
-                          <Link
-                            to={`/profiles/${candidate.profile_code}`}
-                            className="font-serif text-lg font-bold text-white hover:text-magenta-400 transition-colors"
-                          >
-                            Candidate #{candidate.profile_code}
-                          </Link>
-                          <span className="text-xs font-bold text-slate-400">
-                            ({candidate.age} yrs • {candidate.gender} • {candidate.city})
+                    <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
+                      {candidate && (
+                        <span>
+                          {candidate.age} yrs • {candidate.gender} • {candidate.city}
+                        </span>
+                      )}
+                      <span className="text-slate-600">•</span>
+                      <span className="font-mono text-[11px] text-slate-500">#{req.request_code}</span>
+                      {req.created_at && (
+                        <>
+                          <span className="text-slate-600">•</span>
+                          <span className="text-[11px] text-slate-500">
+                            {new Date(req.created_at).toLocaleDateString()}
                           </span>
-                        </div>
-                        <p className="text-xs text-slate-400 mt-0.5">
-                          {candidate.education} • {candidate.profession} • {candidate.religion}
-                        </p>
-                      </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                      isExpanded
+                        ? 'bg-magenta-500/20 border-magenta-500/40 text-magenta-300'
+                        : 'bg-navy-900/80 border-slate-700 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                  </div>
+                </div>
+
+                {/* Expanded Complete Proposal Body (Only 1 open at a time) */}
+                {isExpanded && (
+                  <div className="pt-3 border-t border-slate-750/70 flex flex-col gap-3 sm:gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+                  {/* Left: Candidate education/profession details */}
+                  <div className="space-y-1">
+                    {candidate ? (
+                      <p className="text-xs text-slate-300">
+                        <Link
+                          to={`/profiles/${candidate.profile_code}`}
+                          className="font-bold text-magenta-300 hover:text-magenta-200 underline mr-2"
+                        >
+                          #{candidate.profile_code}
+                        </Link>
+                        {candidate.education} • {candidate.profession} • {candidate.religion}
+                      </p>
                     ) : (
                       <p className="text-xs text-slate-500 italic">Candidate profile unavailable</p>
                     )}
@@ -988,7 +1035,7 @@ export default function RequestsPage() {
                           ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                           : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                       }`}>
-                        1. Q&amp;A Chat
+                        {req.status === 'accepted' ? '✓ ' : ''}1. Q&amp;A Chat
                       </span>
                       <span className="text-slate-600">→</span>
                       <span className={`px-2 py-0.5 rounded-full font-bold ${
@@ -996,15 +1043,27 @@ export default function RequestsPage() {
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                           : 'bg-slate-800/80 text-slate-400 border border-slate-700'
                       }`}>
-                        2. Mutual Accept
+                        {req.status === 'accepted' ? '✓ ' : ''}2. Mutual Accept
                       </span>
                       <span className="text-slate-600">→</span>
                       <span className={`px-2 py-0.5 rounded-full font-bold ${
-                        req.status === 'accepted' && req.admin_status === 'approved'
+                        req.is_contact_unlocked
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          : req.is_contact_paid
+                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                          : req.is_payment_pending
+                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                          : req.status === 'accepted' && req.admin_status === 'approved'
                           ? 'bg-magenta-500/20 text-magenta-300 border border-magenta-500/40'
                           : 'bg-slate-800/80 text-slate-400 border border-slate-700'
                       }`}>
-                        3. Unlock Contact
+                        {req.is_contact_unlocked
+                          ? '✓ 3. Contact Unlocked'
+                          : req.is_contact_paid
+                          ? '3. Verify OTP'
+                          : req.is_payment_pending
+                          ? '3. Payment Pending'
+                          : '3. Unlock Contact'}
                       </span>
                     </div>
 
@@ -1017,10 +1076,24 @@ export default function RequestsPage() {
                           : '💬 Q&A chat is open — up to 5 messages per side.'}
                       </span>
                     )}
-                    {req.status === 'accepted' && req.admin_status === 'approved' && !req.is_sender && (
-                      <span className="text-[10.5px] text-amber-300/90">
-                        ⏳ Waiting for sender&apos;s payment — or click Unlock Contact to pay yourself.
-                      </span>
+                    {req.status === 'accepted' && req.admin_status === 'approved' && (
+                      req.is_contact_unlocked ? (
+                        <span className="text-[10.5px] text-emerald-300 font-semibold">
+                          ✅ Contact unlocked — click Unlock Contact to view phone &amp; WhatsApp.
+                        </span>
+                      ) : req.is_contact_paid ? (
+                        <span className="text-[10.5px] text-cyan-300 font-semibold">
+                          📱 Fee paid — complete SMS OTP to view contact numbers.
+                        </span>
+                      ) : req.is_payment_pending ? (
+                        <span className="text-[10.5px] text-amber-300 font-semibold">
+                          ⏳ Payment proof submitted — awaiting admin verification.
+                        </span>
+                      ) : !req.is_sender ? (
+                        <span className="text-[10.5px] text-amber-300/90">
+                          ⏳ Waiting for sender&apos;s payment — or click Unlock Contact to pay yourself.
+                        </span>
+                      ) : null
                     )}
                   </div>
                 )}
@@ -1281,6 +1354,8 @@ export default function RequestsPage() {
                   <div className="w-full p-2.5 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-300 text-xs">
                     <strong className="block text-[11px] uppercase text-rose-400">Admin Review Note:</strong>
                     <span>{req.admin_notes}</span>
+                  </div>
+                )}
                   </div>
                 )}
               </Card>

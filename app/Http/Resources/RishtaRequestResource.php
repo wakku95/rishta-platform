@@ -59,6 +59,28 @@ class RishtaRequestResource extends JsonResource
         $hasReceiverResponse = !empty($this->receiver_intro) || !empty($this->receiver_answers) || !empty($this->receiver_questions);
         $hasSenderAnswers = !empty($this->sender_answers);
 
+        $isContactPaid = false;
+        $isContactUnlocked = false;
+        $isPaymentPending = false;
+        if ($this->status === \App\Models\RishtaRequest::STATUS_ACCEPTED) {
+            try {
+                $unlock = $this->contactUnlock;
+                $isContactUnlocked = (bool) ($unlock && $unlock->isUnlocked());
+                $isContactPaid = $isContactUnlocked || (bool) ($unlock && $unlock->isPaidOrCredited());
+                if (!$isContactPaid) {
+                    $isPaymentPending = \App\Models\Payment::where('rishta_request_id', $this->id)
+                        ->where('gateway', 'jazzcash_qr')
+                        ->where('status', \App\Models\Payment::STATUS_PENDING)
+                        ->where(function ($q) {
+                            $q->whereNull('purpose')->orWhere('purpose', 'contact_unlock');
+                        })
+                        ->exists();
+                }
+            } catch (\Throwable) {
+                // Safe fallback
+            }
+        }
+
         // Safe field values
         $senderIntro = $this->sender_intro;
         $senderQuestions = $this->sender_questions;
@@ -149,6 +171,9 @@ class RishtaRequestResource extends JsonResource
             'i_am_identity_verified' => $request->user() ? $request->user()->isIdentityVerified() : false,
             'admin_notes' => $this->admin_notes,
             'is_sender' => $isSender,
+            'is_contact_paid' => $isContactPaid,
+            'is_contact_unlocked' => $isContactUnlocked,
+            'is_payment_pending' => $isPaymentPending,
             'is_admin_initiated' => !empty($this->initiated_by_admin_id),
             'candidate_profile' => $targetProfile ? new PublicProfileResource($targetProfile) : null,
             'chat_summary' => (function () use ($currentUserId) {

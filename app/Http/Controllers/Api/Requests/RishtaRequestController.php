@@ -314,7 +314,7 @@ class RishtaRequestController extends Controller
                            });
                   });
             })
-            ->with(['sender.profile', 'receiver.profile', 'messages']);
+            ->with(['sender.profile', 'receiver.profile', 'messages', 'contactUnlock.payment']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -362,7 +362,7 @@ class RishtaRequestController extends Controller
                 // Once accepted or interacted with, keep visible even if pending_review or needs_revision
                 ->orWhere('status', '!=', RishtaRequest::STATUS_PENDING);
             })
-            ->with(['sender.profile', 'receiver.profile', 'messages']);
+            ->with(['sender.profile', 'receiver.profile', 'messages', 'contactUnlock.payment']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -402,7 +402,7 @@ class RishtaRequestController extends Controller
 
         $query = RishtaRequest::query()
             ->where('sender_id', $user->id)
-            ->with(['sender.profile', 'receiver.profile', 'messages']);
+            ->with(['sender.profile', 'receiver.profile', 'messages', 'contactUnlock.payment']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));

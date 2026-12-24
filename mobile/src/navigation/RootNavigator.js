@@ -4,8 +4,8 @@ import {
   Text,
   ActivityIndicator,
   StyleSheet,
-  Image,
   Animated,
+  Platform,
   useWindowDimensions,
 } from 'react-native';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
@@ -95,11 +95,13 @@ export default function RootNavigator() {
           ]}
         >
           <Animated.View style={[styles.brandBlock, { transform: [{ scale: introScale }] }]}>
-            <Image
-              source={require('../../assets/raabtanow-logo-white-transparent.png')}
-              style={styles.wordmarkLogo}
-              resizeMode="contain"
-            />
+            <View style={styles.wordmarkContainer}>
+              <Text style={styles.wordmarkTitle}>
+                <Text style={styles.wordmarkWhite}>Raabta</Text>
+                <Text style={styles.wordmarkAccent}>Now</Text>
+              </Text>
+              <Text style={styles.wordmarkSubtitle}>PRIVACY-FIRST MATRIMONIAL</Text>
+            </View>
             <View style={styles.accentDivider} />
             <Text style={styles.urduTagline}>
               رشتہ صرف دو دلوں کے نہیں، دو خاندانوں کے ہوتے ہیں
@@ -145,10 +147,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  wordmarkLogo: {
-    width: 268,
-    height: 76,
-    marginBottom: 14,
+  wordmarkContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  wordmarkTitle: {
+    fontSize: 38,
+    fontWeight: '800',
+    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
+    letterSpacing: 0.4,
+    textAlign: 'center',
+  },
+  wordmarkWhite: {
+    color: Colors.white,
+  },
+  wordmarkAccent: {
+    color: Colors.magenta[400],
+  },
+  wordmarkSubtitle: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: Colors.slate[400],
+    letterSpacing: 3,
+    textAlign: 'center',
+    marginTop: 4,
   },
   accentDivider: {
     width: 48,

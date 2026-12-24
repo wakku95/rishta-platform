@@ -48,9 +48,14 @@ export default function ProposalsScreen({ navigation, route }) {
   const viewerProfileCode = user?.profile?.profile_code || user?.profile_code || user?.code || 'MEMBER';
   const viewerPhone = user?.phone || user?.profile?.phone || 'CONFIDENTIAL';
   const queryClient = useQueryClient();
-  const [typeTab, setTypeTab] = useState('received'); // 'received' | 'sent' | 'assisted'
+  const [typeTab, setTypeTab] = useState('received'); // 'received' | 'sent' | 'chats'
   const [statusFilter, setStatusFilter] = useState(''); // '' (all), 'pending', 'accepted', 'declined', 'cancelled', 'expired'
   const [copiedCode, setCopiedCode] = useState(null);
+  const [expandedCode, setExpandedCode] = useState(null);
+
+  useEffect(() => {
+    setExpandedCode(null);
+  }, [typeTab, statusFilter]);
 
   // Accept Proposal Modal States
   const [acceptModalOpen, setAcceptModalOpen] = useState(false);
@@ -683,7 +688,7 @@ export default function ProposalsScreen({ navigation, route }) {
   };
 
   const handleSubmitPaymentProof = async () => {
-    if (!contactTarget) return;
+    if (!contactTarget || submittingProof) return;
     const cleanTid = manualTid.trim();
     if (cleanTid.length < 6) {
       Alert.alert('Required', 'Please enter a valid Transaction ID / Reference (minimum 6 characters).');
@@ -890,22 +895,6 @@ export default function ProposalsScreen({ navigation, route }) {
                   <Text style={styles.tabCountText}>
                     {counts.unread_messages > 0 ? counts.unread_messages : counts.active_chats}
                   </Text>
-                </View>
-              )}
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.tabPill, typeTab === 'assisted' && styles.tabPillActive]}
-            onPress={() => { setTypeTab('assisted'); setStatusFilter(''); }}
-          >
-            <View style={styles.tabPillInner}>
-              <Text style={[styles.tabPillText, typeTab === 'assisted' && styles.tabPillTextActive]}>
-                Assisted
-              </Text>
-              {counts.assisted_inquiries > 0 && (
-                <View style={styles.tabCountBadge}>
-                  <Text style={styles.tabCountText}>{counts.assisted_inquiries}</Text>
                 </View>
               )}
             </View>
@@ -1238,17 +1227,73 @@ export default function ProposalsScreen({ navigation, route }) {
             const candCode = candidate?.profile_code;
             const isSender = item.is_sender !== undefined ? Boolean(item.is_sender) : !isReceived;
             const badgeInfo = getBadgeInfo(item, isSender);
+            const itemKey = String(item.request_code || item.id);
+            const isExpanded = expandedCode === itemKey;
+            const toggleExpand = () =>
+              setExpandedCode((prev) => (prev === itemKey ? null : itemKey));
+            const unreadMsgs = Number(item.chat_summary?.unread_count || 0);
 
             return (
-              <Card style={styles.requestCard}>
-                {/* Header: Top Row (Proposal Code + Status Badge), then Full-Width Candidate Summary */}
-                <View style={styles.requestHeaderTop}>
-                  <Text style={styles.candidateCode}>
-                    Proposal #{item.request_code || item.id}
-                  </Text>
-                  <Badge label={badgeInfo.label} variant={badgeInfo.variant} />
-                </View>
+              <Card
+                style={[
+                  styles.requestCard,
+                  isExpanded && { borderColor: 'rgba(225, 29, 116, 0.45)' },
+                ]}
+              >
+                {/* Compact Collapsible Header (Always Visible — Tap to Expand/Collapse) */}
+                <TouchableOpacity
+                  activeOpacity={0.78}
+                  onPress={toggleExpand}
+                  style={styles.accordionHeader}
+                >
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <View style={styles.accordionTopRow}>
+                      <Text style={styles.accordionCodeText} numberOfLines={1}>
+                        {candCode ? `#${candCode}` : `Proposal #${item.request_code || item.id}`}
+                      </Text>
+                      <Badge label={badgeInfo.label} variant={badgeInfo.variant} />
+                    </View>
 
+                    <View style={styles.accordionMetaRow}>
+                      <Text style={styles.accordionMetaText} numberOfLines={1}>
+                        {[
+                          candidate?.age ? `${candidate.age} yrs` : null,
+                          candidate?.city,
+                          `#${item.request_code || item.id}`,
+                        ]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </Text>
+                      {item.is_contact_unlocked && (
+                        <View style={styles.accordionUnlockedPill}>
+                          <Text style={styles.accordionUnlockedText}>✓ Unlocked</Text>
+                        </View>
+                      )}
+                      {unreadMsgs > 0 && (
+                        <View style={styles.chatUnreadBadge}>
+                          <Text style={styles.chatUnreadBadgeText}>{unreadMsgs} new</Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.accordionChevronWrap,
+                      isExpanded && styles.accordionChevronWrapActive,
+                    ]}
+                  >
+                    <Ionicons
+                      name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                      size={18}
+                      color={isExpanded ? Colors.magenta[300] : Colors.slate[400]}
+                    />
+                  </View>
+                </TouchableOpacity>
+
+                {/* Complete Proposal Details (Shown only when expanded; max 1 open at a time) */}
+                {isExpanded && (
+                  <View style={styles.accordionBody}>
                 <View style={styles.codeColFull}>
                   {candCode ? (
                     <View style={styles.candidateRow}>
@@ -1406,7 +1451,9 @@ export default function ProposalsScreen({ navigation, route }) {
                     style={{
                       backgroundColor: Colors.navy[950],
                       borderWidth: 1,
-                      borderColor: Colors.navy[750],
+                      borderColor: item.is_contact_unlocked
+                        ? 'rgba(16, 185, 129, 0.35)'
+                        : Colors.navy[750],
                       borderRadius: 10,
                       paddingHorizontal: 10,
                       paddingVertical: 8,
@@ -1422,7 +1469,7 @@ export default function ProposalsScreen({ navigation, route }) {
                           color: item.status === 'pending' ? Colors.cyan[300] : Colors.emerald[300],
                         }}
                       >
-                        1. Q&amp;A Chat
+                        {item.status === 'accepted' ? '✓ ' : ''}1. Q&amp;A Chat
                       </Text>
                       <Text style={{ fontSize: 10, color: Colors.slate[600] }}>→</Text>
                       <Text
@@ -1432,20 +1479,31 @@ export default function ProposalsScreen({ navigation, route }) {
                           color: item.status === 'accepted' ? Colors.emerald[300] : Colors.slate[500],
                         }}
                       >
-                        2. Mutual Accept
+                        {item.status === 'accepted' ? '✓ ' : ''}2. Mutual Accept
                       </Text>
                       <Text style={{ fontSize: 10, color: Colors.slate[600] }}>→</Text>
                       <Text
                         style={{
                           fontSize: 10,
                           fontWeight: '800',
-                          color:
-                            item.status === 'accepted' && item.admin_status === 'approved'
-                              ? Colors.magenta[400]
-                              : Colors.slate[500],
+                          color: item.is_contact_unlocked
+                            ? Colors.emerald[300]
+                            : item.is_contact_paid
+                            ? Colors.cyan[300]
+                            : item.is_payment_pending
+                            ? Colors.gold[400]
+                            : item.status === 'accepted' && item.admin_status === 'approved'
+                            ? Colors.magenta[400]
+                            : Colors.slate[500],
                         }}
                       >
-                        3. Unlock Contact
+                        {item.is_contact_unlocked
+                          ? '✓ 3. Contact Unlocked'
+                          : item.is_contact_paid
+                          ? '3. Verify OTP'
+                          : item.is_payment_pending
+                          ? '3. Payment Pending'
+                          : '3. Unlock Contact'}
                       </Text>
                     </View>
                     {item.status === 'pending' && item.admin_status === 'approved' && (
@@ -1457,10 +1515,24 @@ export default function ProposalsScreen({ navigation, route }) {
                           : '💬 Q&A chat is open — up to 5 messages per side.'}
                       </Text>
                     )}
-                    {item.status === 'accepted' && item.admin_status === 'approved' && !isSender && (
-                      <Text style={{ fontSize: 10.5, color: Colors.gold[400], marginTop: 4, lineHeight: 15 }}>
-                        ⏳ Waiting for sender&apos;s payment — or tap Unlock Contact to pay yourself.
-                      </Text>
+                    {item.status === 'accepted' && item.admin_status === 'approved' && (
+                      item.is_contact_unlocked ? (
+                        <Text style={{ fontSize: 10.5, color: Colors.emerald[300], marginTop: 4, lineHeight: 15, fontWeight: '600' }}>
+                          ✅ Contact unlocked — tap Unlock Contact to view phone &amp; WhatsApp.
+                        </Text>
+                      ) : item.is_contact_paid ? (
+                        <Text style={{ fontSize: 10.5, color: Colors.cyan[300], marginTop: 4, lineHeight: 15, fontWeight: '600' }}>
+                          📱 Fee paid — complete SMS OTP to view contact numbers.
+                        </Text>
+                      ) : item.is_payment_pending ? (
+                        <Text style={{ fontSize: 10.5, color: Colors.gold[400], marginTop: 4, lineHeight: 15, fontWeight: '600' }}>
+                          ⏳ Payment proof submitted — awaiting admin verification.
+                        </Text>
+                      ) : !isSender ? (
+                        <Text style={{ fontSize: 10.5, color: Colors.gold[400], marginTop: 4, lineHeight: 15 }}>
+                          ⏳ Waiting for sender&apos;s payment — or tap Unlock Contact to pay yourself.
+                        </Text>
+                      ) : null
                     )}
                   </View>
                 )}
@@ -1747,6 +1819,8 @@ export default function ProposalsScreen({ navigation, route }) {
                         />
                       </View>
                     )}
+                  </View>
+                )}
                   </View>
                 )}
               </Card>
@@ -2530,7 +2604,7 @@ export default function ProposalsScreen({ navigation, route }) {
                   <Button
                     title="Submit Payment Proof / رسید جمع کریں"
                     variant="primary"
-                    isLoading={submittingProof}
+                    loading={submittingProof}
                     onPress={handleSubmitPaymentProof}
                     style={{ marginTop: 10, backgroundColor: Colors.magenta[600] }}
                   />
@@ -4305,5 +4379,68 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     fontWeight: '800',
     color: Colors.cyan[300],
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  accordionTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  accordionCodeText: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: Colors.white,
+    letterSpacing: 0.3,
+  },
+  accordionMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
+  },
+  accordionMetaText: {
+    fontSize: 11.5,
+    color: Colors.slate[400],
+    fontWeight: '500',
+  },
+  accordionUnlockedPill: {
+    paddingHorizontal: 7,
+    paddingVertical: 1.5,
+    borderRadius: 9,
+    backgroundColor: 'rgba(16, 185, 129, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.4)',
+  },
+  accordionUnlockedText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: Colors.emerald[300],
+  },
+  accordionChevronWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: Colors.navy[900],
+    borderWidth: 1,
+    borderColor: Colors.navy[750],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionChevronWrapActive: {
+    backgroundColor: 'rgba(225, 29, 116, 0.16)',
+    borderColor: 'rgba(225, 29, 116, 0.45)',
+  },
+  accordionBody: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: Colors.navy[750],
   },
 });

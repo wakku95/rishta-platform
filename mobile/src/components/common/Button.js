@@ -9,10 +9,12 @@ export default function Button({
   size = 'md',        // 'sm', 'md', 'lg'
   disabled = false,
   loading = false,
+  isLoading = false,
   icon: Icon = null,
   style,
   textStyle,
 }) {
+  const isBusy = Boolean(loading || isLoading);
   const getBackgroundColor = () => {
     if (disabled) return Colors.navy[750];
     switch (variant) {
@@ -74,20 +76,23 @@ export default function Button({
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={onPress}
-      disabled={disabled || loading}
+      disabled={disabled || isBusy}
       style={[
         styles.button,
         {
           backgroundColor: getBackgroundColor(),
           borderColor: variant === 'secondary' ? Colors.slate[700] : 'transparent',
           borderWidth: variant === 'secondary' ? 1 : 0,
+          opacity: isBusy ? 0.85 : 1,
           ...getPadding(),
         },
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color={getTextColor()} size="small" />
+      {isBusy ? (
+        <View style={styles.contentRow}>
+          <ActivityIndicator color={getTextColor()} size="small" />
+        </View>
       ) : (
         <View style={styles.contentRow}>
           {Icon && <Icon style={{ marginRight: 6 }} />}
