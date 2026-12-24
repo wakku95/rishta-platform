@@ -301,8 +301,10 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::prefix('proposal-messages')->group(function () {
         Route::get('/', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'index']);
         Route::post('/settings', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'updateSettings']);
+        Route::post('/purge-old', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'purgeOld']);
         Route::post('/{id}/approve', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'approve']);
         Route::post('/{id}/reject', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'reject']);
+        Route::delete('/{id}', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'destroy']);
     });
 
     // Candidate Profile Direct Inquiries (Matchmaker Assisted)

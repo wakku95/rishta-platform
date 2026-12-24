@@ -137,4 +137,6 @@ export const adminApi = {
   updateProposalMessageSettings: (moderation_mode) => api.post('/admin/proposal-messages/settings', { moderation_mode }).then(r => r.data),
   approveProposalMessage: (id, message = undefined) => api.post(`/admin/proposal-messages/${id}/approve`, message ? { message } : {}).then(r => r.data),
   rejectProposalMessage: (id, reason = '') => api.post(`/admin/proposal-messages/${id}/reject`, { reason }).then(r => r.data),
+  deleteProposalMessage: (id) => api.delete(`/admin/proposal-messages/${id}`).then(r => r.data),
+  purgeOldProposalMessages: (days = 60) => api.post('/admin/proposal-messages/purge-old', { days }).then(r => r.data),
 };

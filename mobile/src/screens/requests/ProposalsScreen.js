@@ -34,7 +34,7 @@ import OnboardingBanner from '../../components/common/OnboardingBanner';
 import ProposalChatModal from '../../components/requests/ProposalChatModal';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-export default function ProposalsScreen({ navigation }) {
+export default function ProposalsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const {
     isIdentityVerified,
@@ -90,6 +90,8 @@ export default function ProposalsScreen({ navigation }) {
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [usingCredit, setUsingCredit] = useState(false);
   const [showPaymentWhenCredited, setShowPaymentWhenCredited] = useState(false);
+  const [receiverWantsToPay, setReceiverWantsToPay] = useState(false);
+  const [pendingOpenChatCode, setPendingOpenChatCode] = useState(null);
 
   const liveUnlockFee = Number(unlockStatus?.unlock_fee ?? contactUnlockFee ?? 1000);
   const liveOriginalFee = Number(unlockStatus?.unlock_original_fee ?? contactUnlockOriginalFee ?? 2500);
@@ -133,6 +135,23 @@ export default function ProposalsScreen({ navigation }) {
   const [chatModalOpen, setChatModalOpen] = useState(false);
   const [chatProposal, setChatProposal] = useState(null);
 
+  // Sync deep-link route params (e.g. tapping a "New Proposal Message" push notification)
+  useEffect(() => {
+    const paramTab = route?.params?.tab;
+    const paramCode = route?.params?.requestCode;
+    if (paramTab) {
+      if (['received', 'sent', 'chats', 'assisted'].includes(paramTab)) {
+        setTypeTab(paramTab);
+      } else if (paramTab === 'accepted') {
+        setTypeTab('received');
+        setStatusFilter('accepted');
+      }
+    }
+    if (paramCode && paramTab === 'chats') {
+      setPendingOpenChatCode(String(paramCode));
+    }
+  }, [route?.params?.tab, route?.params?.requestCode]);
+
   const {
     data: counts = { received: 0, sent: 0, assisted_inquiries: 0, active_chats: 0, unread_messages: 0 },
     refetch: refetchCounts,
@@ -172,6 +191,20 @@ export default function ProposalsScreen({ navigation }) {
       return Array.isArray(rawList) ? rawList : [];
     },
   });
+
+  // Auto-open specific proposal Q&A chat modal when navigated from push notification
+  useEffect(() => {
+    if (pendingOpenChatCode && !loading && Array.isArray(requests) && requests.length > 0) {
+      const target = requests.find(
+        (r) => String(r.request_code) === pendingOpenChatCode || String(r.id) === pendingOpenChatCode
+      );
+      if (target) {
+        setChatProposal(target);
+        setChatModalOpen(true);
+        setPendingOpenChatCode(null);
+      }
+    }
+  }, [pendingOpenChatCode, loading, requests]);
 
   const onRefresh = useCallback(() => {
     refetchRequests();
@@ -549,6 +582,7 @@ export default function ProposalsScreen({ navigation }) {
     setOtpStep('input_phone');
     setUnlockOtp('');
     setShowPaymentWhenCredited(false);
+    setReceiverWantsToPay(false);
     await loadUnlockData(proposal);
   };
 
@@ -1249,6 +1283,71 @@ export default function ProposalsScreen({ navigation }) {
                           </View>
                         ) : null}
                       </>
+                    )}
+                  </View>
+                )}
+
+                {/* Simple 3-Step Journey Strip & Clear Guidance */}
+                {['pending', 'accepted'].includes(item.status) && (
+                  <View
+                    style={{
+                      backgroundColor: Colors.navy[950],
+                      borderWidth: 1,
+                      borderColor: Colors.navy[750],
+                      borderRadius: 10,
+                      paddingHorizontal: 10,
+                      paddingVertical: 8,
+                      marginTop: 8,
+                      marginBottom: 4,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 5 }}>
+                      <Text
+                        style={{
+                          fontSize: 10,
+                          fontWeight: '800',
+                          color: item.status === 'pending' ? Colors.cyan[300] : Colors.emerald[300],
+                        }}
+                      >
+                        1. Q&amp;A Chat
+                      </Text>
+                      <Text style={{ fontSize: 10, color: Colors.slate[600] }}>→</Text>
+                      <Text
+                        style={{
+                          fontSize: 10,
+                          fontWeight: '800',
+                          color: item.status === 'accepted' ? Colors.emerald[300] : Colors.slate[500],
+                        }}
+                      >
+                        2. Mutual Accept
+                      </Text>
+                      <Text style={{ fontSize: 10, color: Colors.slate[600] }}>→</Text>
+                      <Text
+                        style={{
+                          fontSize: 10,
+                          fontWeight: '800',
+                          color:
+                            item.status === 'accepted' && item.admin_status === 'approved'
+                              ? Colors.magenta[400]
+                              : Colors.slate[500],
+                        }}
+                      >
+                        3. Unlock Contact
+                      </Text>
+                    </View>
+                    {item.status === 'pending' && item.admin_status === 'approved' && (
+                      <Text style={{ fontSize: 10.5, color: Colors.slate[400], marginTop: 4, lineHeight: 15 }}>
+                        {!isSender
+                          ? '💬 Reply up to 5 messages before accepting — your number stays hidden.'
+                          : item.chat_summary?.blocked_reason === 'waiting_for_receiver_reply'
+                          ? '⏳ Waiting for their first reply to start Q&A chat.'
+                          : '💬 Q&A chat is open — up to 5 messages per side.'}
+                      </Text>
+                    )}
+                    {item.status === 'accepted' && item.admin_status === 'approved' && !isSender && (
+                      <Text style={{ fontSize: 10.5, color: Colors.gold[400], marginTop: 4, lineHeight: 15 }}>
+                        ⏳ Waiting for sender&apos;s payment — or tap Unlock Contact to pay yourself.
+                      </Text>
                     )}
                   </View>
                 )}
@@ -1991,10 +2090,15 @@ export default function ProposalsScreen({ navigation }) {
             ) : unlockStatus?.pending_payment ? (
               <View style={[styles.contactLockedCard, { borderColor: 'rgba(245, 158, 11, 0.4)' }]}>
                 <Ionicons name="time" size={36} color={Colors.gold[400]} style={{ alignSelf: 'center', marginBottom: 10 }} />
-                <Text style={styles.contactLockedTitle}>Payment Proof Submitted / رسید زیرِ جائزہ</Text>
+                <Text style={styles.contactLockedTitle}>
+                  {unlockStatus.pending_payment.submitted_by_me === false
+                    ? 'Payment Submitted by Candidate / رسید زیرِ جائزہ'
+                    : 'Payment Proof Submitted / رسید زیرِ جائزہ'}
+                </Text>
                 <Text style={styles.contactLockedDesc}>
-                  Your payment proof has been received and is currently pending admin verification.
-                  Payments are audited within a few hours during business hours.
+                  {unlockStatus.pending_payment.submitted_by_me === false
+                    ? 'The other candidate has already submitted payment proof and our admin team is verifying it. You do not need to pay again.'
+                    : 'Your payment proof has been received and is currently pending admin verification. Payments are audited within a few hours during business hours.'}
                 </Text>
 
                 <View style={[styles.bankDetailsCard, { width: '100%', marginTop: 12 }]}>
@@ -2099,32 +2203,51 @@ export default function ProposalsScreen({ navigation }) {
                   style={{ marginTop: 14, width: '100%' }}
                 />
               </View>
-            ) : (!contactTarget?.is_sender && unlockStatus?.my_role !== 'sender') ? (
+            ) : (!contactTarget?.is_sender && unlockStatus?.my_role !== 'sender' && !receiverWantsToPay) ? (
               <View style={styles.contactLockedCard}>
                 <Ionicons name="hourglass-outline" size={36} color={Colors.cyan[400]} style={{ alignSelf: 'center', marginBottom: 10 }} />
                 <Text style={[styles.contactLockedTitle, { color: Colors.white }]}>
-                  Awaiting Sender's Payment / فیس کی ادائیگی کا انتظار
+                  Waiting for Sender&apos;s Payment / ادائیگی کا انتظار
                 </Text>
                 <Text style={styles.contactLockedDesc}>
-                  The proposal sender is responsible for paying the contact unlock fee (Rs. {liveFeeFormatted} PKR{hasUnlockDiscount ? `, regularly Rs. ${liveOriginalFormatted}` : ''}).
+                  We are waiting for the sender to pay the one-time contact unlock fee (Rs. {liveFeeFormatted} PKR{hasUnlockDiscount ? `, regularly Rs. ${liveOriginalFormatted}` : ''}).
                 </Text>
-                <View style={[styles.contactInstructionBox, { marginTop: 12, width: '100%' }]}>
-                  <Ionicons name="checkmark-circle" size={16} color={Colors.emerald[400]} />
+                <View style={[styles.contactInstructionBox, { marginTop: 12, width: '100%', borderColor: 'rgba(225, 29, 116, 0.35)', backgroundColor: 'rgba(225, 29, 116, 0.1)' }]}>
+                  <Ionicons name="flash-outline" size={16} color={Colors.magenta[400]} />
                   <Text style={styles.contactInstructionText}>
-                    No Fee For You: As the proposal receiver, you do not need to pay anything. Once sender pays and admin verifies, contact details will be unlocked for both families.
+                    Want to connect faster? You can pay the unlock fee yourself (or use your free credit if available) without waiting for the sender.
                   </Text>
                 </View>
+                <Button
+                  title={
+                    (unlockStatus?.my_credits ?? user?.unlock_credits ?? 0) > 0
+                      ? 'Use Credit / Pay Now'
+                      : `Pay Rs. ${liveFeeFormatted} Now / خود ادائیگی کریں`
+                  }
+                  variant="primary"
+                  size="sm"
+                  onPress={() => setReceiverWantsToPay(true)}
+                  style={{ marginTop: 12, width: '100%' }}
+                />
                 <Button
                   title="Check Status / اسٹیٹس چیک کریں"
                   variant="secondary"
                   size="sm"
                   onPress={() => loadUnlockData(contactTarget)}
-                  style={{ marginTop: 14, width: '100%' }}
+                  style={{ marginTop: 8, width: '100%' }}
                 />
               </View>
             ) : (unlockStatus?.my_credits ?? user?.unlock_credits ?? 0) > 0 && !showPaymentWhenCredited ? (
-              /* SENDER CREDIT UNLOCK CARD */
+              /* CREDIT UNLOCK CARD (Sender or Receiver) */
               <View style={styles.creditUnlockCard}>
+                {!contactTarget?.is_sender && unlockStatus?.my_role !== 'sender' && receiverWantsToPay && (
+                  <TouchableOpacity
+                    onPress={() => setReceiverWantsToPay(false)}
+                    style={{ alignSelf: 'flex-start', marginBottom: 8 }}
+                  >
+                    <Text style={styles.creditBackLink}>← Wait for sender instead</Text>
+                  </TouchableOpacity>
+                )}
                 <View style={styles.creditUnlockHeader}>
                   <View style={styles.creditUnlockIconCircle}>
                     <Ionicons name="ticket-outline" size={22} color={Colors.emerald[400]} />
@@ -2155,8 +2278,16 @@ export default function ProposalsScreen({ navigation }) {
                 </TouchableOpacity>
               </View>
             ) : (
-              /* SENDER PAYMENT SUBMISSION FORM */
+              /* PAYMENT SUBMISSION FORM (Sender or Receiver) */
               <View style={{ gap: 12 }}>
+                {!contactTarget?.is_sender && unlockStatus?.my_role !== 'sender' && receiverWantsToPay && (
+                  <TouchableOpacity
+                    onPress={() => setReceiverWantsToPay(false)}
+                    style={{ alignSelf: 'flex-start' }}
+                  >
+                    <Text style={styles.creditBackLink}>← Wait for sender instead</Text>
+                  </TouchableOpacity>
+                )}
                 {(unlockStatus?.my_credits ?? user?.unlock_credits ?? 0) > 0 && (
                   <TouchableOpacity
                     onPress={() => setShowPaymentWhenCredited(false)}

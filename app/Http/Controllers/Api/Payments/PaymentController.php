@@ -24,7 +24,7 @@ class PaymentController extends Controller
 
     /**
      * Initiate contact unlock fee payment for an accepted Rishta Request.
-     * Strictly restricted to the original request sender.
+     * Allowed for either the proposal sender or the receiver (once accepted).
      */
     public function initiate(Request $request, string $request_code): JsonResponse
     {
@@ -53,13 +53,31 @@ class PaymentController extends Controller
             );
         }
 
-        // Strict Authorization: Sender only
-        if ($user->id !== $rishtaRequest->sender_id) {
+        // Authorization: Either participant of the accepted proposal (sender or receiver)
+        if ($user->id !== $rishtaRequest->sender_id && $user->id !== $rishtaRequest->receiver_id) {
             return $this->errorResponse(
-                'Only the original request sender is authorized to pay the contact unlock fee.',
+                'Only participants of this accepted proposal are authorized to pay the contact unlock fee.',
                 [],
                 Response::HTTP_FORBIDDEN,
                 'UNAUTHORIZED_PAYMENT_INITIATOR'
+            );
+        }
+
+        // Prevent duplicate payment if a manual payment proof is already pending admin verification
+        $pendingManualProof = Payment::where('rishta_request_id', $rishtaRequest->id)
+            ->where('gateway', 'jazzcash_qr')
+            ->where('status', Payment::STATUS_PENDING)
+            ->where(function ($q) {
+                $q->whereNull('purpose')->orWhere('purpose', 'contact_unlock');
+            })
+            ->exists();
+
+        if ($pendingManualProof) {
+            return $this->errorResponse(
+                'A payment proof has already been submitted for this proposal and is currently pending admin verification.',
+                [],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                'PAYMENT_PROOF_ALREADY_PENDING'
             );
         }
 
@@ -450,10 +468,10 @@ class PaymentController extends Controller
             );
         }
 
-        // Strict Authorization: Sender only
-        if ($user->id !== $rishtaRequest->sender_id) {
+        // Authorization: Either participant of the accepted proposal (sender or receiver)
+        if ($user->id !== $rishtaRequest->sender_id && $user->id !== $rishtaRequest->receiver_id) {
             return $this->errorResponse(
-                'Only the original request sender is authorized to submit payment proof.',
+                'Only participants of this accepted proposal are authorized to submit payment proof.',
                 [],
                 Response::HTTP_FORBIDDEN,
                 'UNAUTHORIZED_PAYMENT_INITIATOR'

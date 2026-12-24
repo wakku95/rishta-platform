@@ -19,6 +19,12 @@ import { Colors } from '../../constants/colors';
 import { requestsApi } from '../../api/requests';
 import Button from '../common/Button';
 
+const RECEIVER_QUICK_REPLIES = [
+  'Walikum Assalam, could you share more about your family?',
+  'We are interested — let us discuss with family first.',
+  'What are your thoughts on job/residence after marriage?',
+];
+
 export default function ProposalChatModal({
   visible,
   onClose,
@@ -281,8 +287,27 @@ export default function ProposalChatModal({
           <View style={[styles.composerWrap, { paddingBottom: modalBottomPadding }]}>
             {canSendNow ? (
               <>
+                {!proposal.is_sender && (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6, paddingBottom: 8 }}
+                    keyboardShouldPersistTaps="handled"
+                  >
+                    {RECEIVER_QUICK_REPLIES.map((qr) => (
+                      <TouchableOpacity
+                        key={qr}
+                        onPress={() => setInputText(qr)}
+                        style={styles.quickReplyChip}
+                        activeOpacity={0.75}
+                      >
+                        <Text style={styles.quickReplyChipText}>💬 {qr}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                )}
                 <Text style={styles.privacyHint}>
-                  🛡️ Do not share phone numbers, WhatsApp, or social handles — flagged messages are held for Admin review.
+                  🔒 No phone numbers, emails, or social handles before Contact Unlock.
                 </Text>
                 <View style={styles.inputRow}>
                   <TextInput
@@ -597,6 +622,19 @@ const styles = StyleSheet.create({
     color: Colors.slate[400],
     marginBottom: 8,
     lineHeight: 14,
+  },
+  quickReplyChip: {
+    backgroundColor: Colors.navy[850],
+    borderWidth: 1,
+    borderColor: 'rgba(6, 182, 212, 0.35)',
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  quickReplyChipText: {
+    fontSize: 10.5,
+    color: Colors.cyan[200],
+    fontWeight: '600',
   },
   inputRow: {
     flexDirection: 'row',

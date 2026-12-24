@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProposalMessage;
+use App\Models\RishtaRequest;
 use App\Models\SystemSetting;
 use App\Services\Notification\PushNotificationService;
 use App\Traits\ApiResponse;
@@ -62,6 +63,20 @@ class AdminProposalMessageController extends Controller
         $perPage = min(max((int) $request->input('per_page', 20), 1), 50);
         $messages = $query->latest()->paginate($perPage);
 
+        $closedStatuses = [
+            RishtaRequest::STATUS_DECLINED,
+            RishtaRequest::STATUS_CANCELLED,
+            RishtaRequest::STATUS_EXPIRED,
+        ];
+
+        $purgeableOld60d = ProposalMessage::where('created_at', '<', now()->subDays(60))
+            ->where(function ($q) use ($closedStatuses) {
+                $q->where('moderation_status', ProposalMessage::STATUS_REJECTED)
+                  ->orWhereDoesntHave('rishtaRequest')
+                  ->orWhereHas('rishtaRequest', fn ($rq) => $rq->whereIn('status', $closedStatuses));
+            })
+            ->count();
+
         return $this->successResponse([
             'messages' => $messages,
             'moderation_mode' => SystemSetting::getProposalMessageModerationMode(),
@@ -70,6 +85,7 @@ class AdminProposalMessageController extends Controller
                 'flagged_pending' => ProposalMessage::where('moderation_status', ProposalMessage::STATUS_PENDING)->whereNotNull('flag_reason')->count(),
                 'approved' => ProposalMessage::where('moderation_status', ProposalMessage::STATUS_APPROVED)->count(),
                 'rejected' => ProposalMessage::where('moderation_status', ProposalMessage::STATUS_REJECTED)->count(),
+                'purgeable_old_60d' => $purgeableOld60d,
             ],
         ], 'Proposal messages retrieved.');
     }
@@ -133,6 +149,7 @@ class AdminProposalMessageController extends Controller
                     'New Proposal Message 💬',
                     "You received a reply from {$senderCode} on Proposal #{$req->request_code}.",
                     [
+                        'action' => 'proposal_message',
                         'screen' => 'Proposals',
                         'type' => 'proposal_message',
                         'request_code' => $req->request_code,
@@ -172,6 +189,7 @@ class AdminProposalMessageController extends Controller
                 'Proposal Message Not Delivered',
                 "A message on Proposal #{$msg->rishtaRequest->request_code} was rejected by moderation. Your message slot was restored.",
                 [
+                    'action' => 'proposal_message_rejected',
                     'screen' => 'Proposals',
                     'type' => 'proposal_message_rejected',
                     'request_code' => $msg->rishtaRequest->request_code,
@@ -180,5 +198,65 @@ class AdminProposalMessageController extends Controller
         }
 
         return $this->successResponse($msg->fresh(), 'Proposal message rejected (sender slot restored).');
+    }
+
+    /**
+     * Permanently delete a single proposal message.
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        $msg = ProposalMessage::with('rishtaRequest:id,status,request_code')->find($id);
+        if (!$msg) {
+            return $this->errorResponse('Message not found.', [], Response::HTTP_NOT_FOUND, 'MESSAGE_NOT_FOUND');
+        }
+
+        $isActiveProposal = $msg->rishtaRequest && in_array($msg->rishtaRequest->status, [
+            RishtaRequest::STATUS_PENDING,
+            RishtaRequest::STATUS_ACCEPTED,
+        ], true);
+        $restoredSlot = $isActiveProposal && $msg->moderation_status !== ProposalMessage::STATUS_REJECTED;
+
+        $msg->delete();
+
+        return $this->successResponse([
+            'deleted_id' => $id,
+            'restored_slot' => $restoredSlot,
+        ], $restoredSlot
+            ? 'Message deleted (1 message slot restored for sender on this active proposal).'
+            : 'Message permanently deleted.');
+    }
+
+    /**
+     * Safely bulk-delete old messages that are Rejected OR belong to Closed proposals (declined/cancelled/expired).
+     * Never deletes active (pending/accepted) approved/pending chat messages.
+     */
+    public function purgeOld(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'days' => ['nullable', 'integer', 'in:30,60,90,180'],
+        ]);
+
+        $days = (int) ($validated['days'] ?? 60);
+        $cutoff = now()->subDays($days);
+        $closedStatuses = [
+            RishtaRequest::STATUS_DECLINED,
+            RishtaRequest::STATUS_CANCELLED,
+            RishtaRequest::STATUS_EXPIRED,
+        ];
+
+        $deletedCount = ProposalMessage::where('created_at', '<', $cutoff)
+            ->where(function ($q) use ($closedStatuses) {
+                $q->where('moderation_status', ProposalMessage::STATUS_REJECTED)
+                  ->orWhereDoesntHave('rishtaRequest')
+                  ->orWhereHas('rishtaRequest', fn ($rq) => $rq->whereIn('status', $closedStatuses));
+            })
+            ->delete();
+
+        return $this->successResponse([
+            'deleted_count' => $deletedCount,
+            'days' => $days,
+        ], $deletedCount > 0
+            ? "Safely deleted {$deletedCount} old message(s) older than {$days} days (active chats untouched)."
+            : "No eligible old messages found older than {$days} days (active chats are protected).");
     }
 }

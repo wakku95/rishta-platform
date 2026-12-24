@@ -138,6 +138,15 @@ export default function CandidateCard({
         )}
       </View>
 
+      {/* Approved About Me 2-Line Preview */}
+      {!!candidate.about && String(candidate.about).trim().length > 0 && (
+        <View style={styles.aboutPreviewBox}>
+          <Text style={styles.aboutPreviewText} numberOfLines={2}>
+            &ldquo;{String(candidate.about).trim()}&rdquo;
+          </Text>
+        </View>
+      )}
+
       {/* Footer Actions: Ignore / Not Interested + View Biodata */}
       <View style={styles.footerRow}>
         {onIgnore && (
@@ -219,6 +228,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Colors.slate[300],
     fontWeight: '600',
+  },
+  aboutPreviewBox: {
+    marginTop: -4,
+    marginBottom: 12,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(148, 163, 184, 0.14)',
+  },
+  aboutPreviewText: {
+    fontSize: 11.5,
+    color: Colors.slate[300],
+    fontStyle: 'italic',
+    lineHeight: 16.5,
   },
   footerRow: {
     flexDirection: 'row',

@@ -13,6 +13,7 @@ import {
   ChevronUp,
   Clock,
   MapPin,
+  Trash2,
 } from 'lucide-react';
 import { adminApi } from '../../api/admin';
 import Button from '../ui/Button';
@@ -43,10 +44,13 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
   const [flaggedOnly, setFlaggedOnly] = useState(false);
   const [search, setSearch] = useState('');
   const [moderationMode, setModerationMode] = useState('smart_filter');
-  const [counts, setCounts] = useState({ pending_review: 0, flagged_pending: 0, approved: 0, rejected: 0 });
+  const [counts, setCounts] = useState({ pending_review: 0, flagged_pending: 0, approved: 0, rejected: 0, purgeable_old_60d: 0 });
   const [loading, setLoading] = useState(false);
   const [savingMode, setSavingMode] = useState(false);
   const [actionId, setActionId] = useState(null);
+  const [purging, setPurging] = useState(false);
+  const [showPurgePanel, setShowPurgePanel] = useState(false);
+  const [purgeDays, setPurgeDays] = useState(60);
   const [feedback, setFeedback] = useState(null);
 
   // Inline Edit & Approve state
@@ -136,6 +140,51 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
       setFeedback({ type: 'error', text: err.response?.data?.message || 'Rejection failed.' });
     } finally {
       setActionId(null);
+    }
+  };
+
+  const handleDelete = async (m) => {
+    const reqStatus = m.rishta_request?.status;
+    const isActiveChat = ['pending', 'accepted'].includes(reqStatus) && m.moderation_status !== 'rejected';
+    const confirmMsg = isActiveChat
+      ? '⚠️ This message belongs to an ACTIVE proposal. Deleting it removes it from the chat thread and restores 1 message slot for the sender. Continue?'
+      : 'Permanently delete this message? This cannot be undone.';
+
+    if (!window.confirm(confirmMsg)) return;
+
+    setActionId(m.id);
+    setFeedback(null);
+    try {
+      const res = await adminApi.deleteProposalMessage(m.id);
+      setFeedback({ type: 'info', text: res.message || 'Message deleted.' });
+      fetchMessages(pagination.current_page);
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'Delete failed.' });
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const handlePurgeOld = async () => {
+    if (
+      !window.confirm(
+        `Safely delete all Rejected messages and Closed-proposal messages older than ${purgeDays} days? Active pending/accepted chats will NOT be touched.`
+      )
+    ) {
+      return;
+    }
+
+    setPurging(true);
+    setFeedback(null);
+    try {
+      const res = await adminApi.purgeOldProposalMessages(purgeDays);
+      setFeedback({ type: 'success', text: res.message || 'Old messages cleaned up.' });
+      setShowPurgePanel(false);
+      fetchMessages(1);
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.response?.data?.message || 'Cleanup failed.' });
+    } finally {
+      setPurging(false);
     }
   };
 
@@ -309,8 +358,72 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
           <Button type="button" size="sm" variant="ghost" icon={RefreshCw} onClick={() => fetchMessages(pagination.current_page)}>
             Refresh
           </Button>
+          <button
+            type="button"
+            onClick={() => setShowPurgePanel((prev) => !prev)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition inline-flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              showPurgePanel
+                ? 'bg-rose-600 text-white border-rose-400'
+                : 'bg-navy-800 text-slate-300 border-slate-700 hover:border-rose-500/40 hover:text-rose-200'
+            }`}
+            title="Safely clean up old rejected or closed-proposal messages"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Clean Old</span>
+            {(counts.purgeable_old_60d || 0) > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-rose-500/30 text-rose-200">
+                {counts.purgeable_old_60d}
+              </span>
+            )}
+          </button>
         </form>
       </div>
+
+      {/* Safe Bulk Cleanup Drawer */}
+      {showPurgePanel && (
+        <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <h4 className="text-xs font-bold text-rose-200 flex items-center gap-1.5">
+              <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+              <span>Safe Old Messages Cleanup</span>
+            </h4>
+            <p className="text-[11px] text-slate-300">
+              Only deletes <strong>Rejected</strong> messages and messages from <strong>Closed proposals</strong> (declined, cancelled, expired). Active pending/accepted chats are never touched.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <select
+              value={purgeDays}
+              onChange={(e) => setPurgeDays(Number(e.target.value))}
+              className="px-2.5 py-1.5 rounded-xl bg-navy-900 border border-slate-700 text-xs text-white font-semibold focus:outline-none focus:border-rose-400"
+            >
+              <option value={30}>Older than 30 days</option>
+              <option value={60}>Older than 60 days</option>
+              <option value={90}>Older than 90 days</option>
+              <option value={180}>Older than 180 days</option>
+            </select>
+            <Button
+              type="button"
+              size="sm"
+              variant="danger"
+              icon={Trash2}
+              isLoading={purging}
+              onClick={handlePurgeOld}
+            >
+              Clean Up Now
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setShowPurgePanel(false)}
+            >
+              Close
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Compact Structured Moderation List */}
       <div className="rounded-2xl border border-white/10 bg-navy-900/60 overflow-hidden divide-y divide-white/10">
@@ -635,6 +748,19 @@ export default function AdminProposalMessagesPanel({ onCountsChange }) {
                           </span>
                         )}
                       </div>
+                    )}
+
+                    {!isEditing && !isRejecting && (
+                      <button
+                        type="button"
+                        disabled={actionId === m.id}
+                        onClick={() => handleDelete(m)}
+                        className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-semibold text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 transition cursor-pointer"
+                        title="Delete message permanently"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Delete</span>
+                      </button>
                     )}
                   </div>
                 </div>

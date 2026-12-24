@@ -215,6 +215,15 @@ export default function ProfileCard({ profile, isInitiallyShortlisted = false, o
             </span>
           </div>
         </div>
+
+        {/* Approved About Me 2-Line Preview */}
+        {profile.about && profile.about.trim() !== '' && (
+          <div className="pt-2 border-t border-slate-750/60">
+            <p className="text-[11.5px] text-slate-300/90 leading-relaxed line-clamp-2 italic">
+              &ldquo;{profile.about.trim()}&rdquo;
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Footer: Managed By and Action CTA */}

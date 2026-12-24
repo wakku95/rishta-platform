@@ -457,7 +457,16 @@ class SeoService
                         $cleanCity ? "based in {$cleanCity}" : null,
                     ]);
                     $descBio = implode(', ', $descParts) ?: "Candidate #{$profile->profile_code}";
-                    $description = "View matrimonial biodata for {$descBio}. Explore serious Pakistani marriage proposals privately on RaabtaNow.";
+                    $approvedAboutSnippet = null;
+                    if ($profile->isAboutApproved() && !empty(trim((string) $profile->about))) {
+                        $cleanAbout = preg_replace('/\s+/', ' ', trim((string) $profile->about));
+                        $approvedAboutSnippet = mb_strlen($cleanAbout) > 105
+                            ? rtrim(mb_substr($cleanAbout, 0, 102)) . '...'
+                            : $cleanAbout;
+                    }
+                    $description = $approvedAboutSnippet
+                        ? "{$descBio}. {$approvedAboutSnippet} View private matrimonial biodata on RaabtaNow."
+                        : "View matrimonial biodata for {$descBio}. Explore serious Pakistani marriage proposals privately on RaabtaNow.";
                     $canonical = $baseUrl . '/profiles/' . $profile->profile_code;
 
                     $citySlug = self::mapCityToLandingSlug($profile->city);

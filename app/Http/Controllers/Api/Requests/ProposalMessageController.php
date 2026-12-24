@@ -195,6 +195,7 @@ class ProposalMessageController extends Controller
                     'New Proposal Message 💬',
                     "You received a reply from {$senderCode} on Proposal #{$rishtaRequest->request_code}.",
                     [
+                        'action' => 'proposal_message',
                         'screen' => 'Proposals',
                         'type' => 'proposal_message',
                         'request_code' => $rishtaRequest->request_code,

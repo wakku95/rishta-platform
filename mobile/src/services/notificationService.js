@@ -120,6 +120,17 @@ export function handleNotificationNavigation(navigationRef, response) {
         });
         break;
 
+      case 'proposal_message':
+      case 'proposal_message_rejected':
+        navigationRef.navigate('MainTabs', {
+          screen: 'Proposals',
+          params: {
+            tab: 'chats',
+            requestCode: data.request_code || data.params?.request_code || null,
+          },
+        });
+        break;
+
       case 'photo_request':
         navigationRef.navigate('MainTabs', {
           screen: 'Proposals',
@@ -155,7 +166,15 @@ export function handleNotificationNavigation(navigationRef, response) {
         break;
 
       default:
-        if (data.screen) {
+        if (data.type === 'proposal_message' || data.type === 'proposal_message_rejected') {
+          navigationRef.navigate('MainTabs', {
+            screen: 'Proposals',
+            params: {
+              tab: 'chats',
+              requestCode: data.request_code || data.params?.request_code || null,
+            },
+          });
+        } else if (data.screen) {
           navigationRef.navigate(data.screen, data.params || {});
         } else {
           navigationRef.navigate('MainTabs', { screen: 'Alerts' });

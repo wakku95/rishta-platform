@@ -102,18 +102,25 @@ class ContactUnlockController extends Controller
                 ->first();
 
             if ($latestManualPayment) {
+                $submittedByMe = ((int) $latestManualPayment->user_id === (int) $user->id);
+                $submittedByRole = ((int) $latestManualPayment->user_id === (int) $rishtaRequest->sender_id) ? 'sender' : 'receiver';
+
                 if ($latestManualPayment->status === \App\Models\Payment::STATUS_PENDING) {
                     $pendingPayment = [
                         'payment_uuid' => $latestManualPayment->payment_uuid,
                         'transaction_reference' => $latestManualPayment->transaction_reference,
                         'amount' => (float) $latestManualPayment->amount,
+                        'submitted_by_me' => $submittedByMe,
+                        'submitted_by_role' => $submittedByRole,
                         'created_at' => $latestManualPayment->created_at?->toIso8601String(),
                     ];
-                } elseif ($latestManualPayment->status === \App\Models\Payment::STATUS_FAILED) {
+                } elseif ($latestManualPayment->status === \App\Models\Payment::STATUS_FAILED && $submittedByMe) {
                     $rejectedPayment = [
                         'payment_uuid' => $latestManualPayment->payment_uuid,
                         'transaction_reference' => $latestManualPayment->transaction_reference,
                         'amount' => (float) $latestManualPayment->amount,
+                        'submitted_by_me' => true,
+                        'submitted_by_role' => $submittedByRole,
                         'admin_notes' => $latestManualPayment->admin_notes,
                         'rejected_at' => ($latestManualPayment->reviewed_at ?? $latestManualPayment->updated_at)?->toIso8601String(),
                     ];
@@ -146,7 +153,7 @@ class ContactUnlockController extends Controller
     }
 
     /**
-     * Spend 1 unlock credit (sender only) to unlock Stage 2 SMS OTP without paying Rs. 2,500.
+     * Spend 1 unlock credit (sender or receiver of an accepted proposal) to unlock Stage 2 SMS OTP without paying.
      */
     public function useCredit(Request $request, string $request_code, CreditAndCnicService $creditService): JsonResponse
     {
@@ -166,9 +173,9 @@ class ContactUnlockController extends Controller
             );
         }
 
-        if ($user->id !== $rishtaRequest->sender_id) {
+        if ($user->id !== $rishtaRequest->sender_id && $user->id !== $rishtaRequest->receiver_id) {
             return $this->errorResponse(
-                'Only the original proposal sender can use an unlock credit.',
+                'Only participants of this accepted proposal can use an unlock credit.',
                 [],
                 Response::HTTP_FORBIDDEN,
                 'UNAUTHORIZED_CREDIT_UNLOCK'

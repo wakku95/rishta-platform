@@ -65,6 +65,7 @@ export default function ContactUnlockModal({
   const [paying, setPaying] = useState(false);
   const [usingCredit, setUsingCredit] = useState(false);
   const [showPaymentOptionsWhenCredited, setShowPaymentOptionsWhenCredited] = useState(false);
+  const [receiverWantsToPay, setReceiverWantsToPay] = useState(false);
   const [paymentTab, setPaymentTab] = useState('jazzcash'); // 'jazzcash' | 'safepay'
   const [manualTid, setManualTid] = useState('');
   const [receiptFile, setReceiptFile] = useState(null);
@@ -116,6 +117,7 @@ export default function ContactUnlockModal({
       setReceiptPreview(null);
       setPaymentTab('jazzcash');
       setShowPaymentOptionsWhenCredited(false);
+      setReceiverWantsToPay(false);
     }
   }, [isOpen, requestCode]);
 
@@ -513,7 +515,7 @@ export default function ContactUnlockModal({
                     <Lock className="w-4 h-4" />
                   </div>
                   <div className="space-y-1 flex-1">
-                    {isSender ? (
+                    {(isSender || receiverWantsToPay) ? (
                       <>
                         <h4 className="font-serif font-bold text-base text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                           <span>Contact Unlock Fee Required</span>
@@ -535,6 +537,15 @@ export default function ContactUnlockModal({
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 font-urdu leading-relaxed" dir="rtl">
                           براہِ راست رابطہ نمبرز حاصل کرنے اور باہمی فون SMS تصدیق شروع کرنے کے لیے {feeFormatted} روپے فیس درکار ہے{hasDiscount ? ` (اصل فیس ${originalFeeFormatted} روپے)` : ''}۔
                         </p>
+                        {!isSender && receiverWantsToPay && !status?.pending_payment && (
+                          <button
+                            type="button"
+                            onClick={() => setReceiverWantsToPay(false)}
+                            className="text-[11px] text-cyan-400 hover:underline pt-1 inline-block cursor-pointer"
+                          >
+                            ← Wait for sender to pay instead
+                          </button>
+                        )}
                       </>
                     ) : (
                       <>
@@ -545,10 +556,10 @@ export default function ContactUnlockModal({
                         <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-300 space-y-1">
                           <p className="font-semibold flex items-center gap-1.5">
                             <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span><strong>No Fee For You:</strong> You do not need to pay anything.</span>
+                            <span>Usually the sender pays — or you can pay yourself to connect faster.</span>
                           </p>
                           <p className="font-urdu text-[11px] text-emerald-700 dark:text-emerald-400" dir="rtl">
-                            آپ (ریسیور) کو کوئی فیس ادا نہیں کرنی، فیس ادا کرنے کی ذمہ داری پروپوزل بھیجنے والے (Sender) کی ہے۔
+                            عام طور پر فیس پروپوزل بھیجنے والا ادا کرتا ہے، لیکن اگر آپ جلدی رابطہ کرنا چاہیں تو خود بھی ادائیگی کر سکتے ہیں۔
                           </p>
                         </div>
                       </>
@@ -556,7 +567,7 @@ export default function ContactUnlockModal({
                   </div>
                 </div>
 
-                {isSender ? (
+                {(isSender || receiverWantsToPay) ? (
                   <div className="pt-2 space-y-4">
                     {/* CASE A: PENDING ADMIN VERIFICATION */}
                     {status?.pending_payment ? (
@@ -565,12 +576,17 @@ export default function ContactUnlockModal({
                           <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h5 className="font-bold text-sm text-white">Payment Proof Submitted</h5>
+                              <h5 className="font-bold text-sm text-white">
+                                {status.pending_payment.submitted_by_me === false
+                                  ? 'Payment Proof Submitted by Candidate'
+                                  : 'Payment Proof Submitted'}
+                              </h5>
                               <Badge variant="warning" size="sm">Pending Verification</Badge>
                             </div>
                             <p className="text-xs text-amber-200/90 leading-relaxed">
-                              Your Bank Transfer / Raast payment proof has been received and is currently pending admin verification.
-                              Payments are typically reviewed within a few hours during business hours.
+                              {status.pending_payment.submitted_by_me === false
+                                ? 'The other candidate has already submitted their Bank / Raast payment proof. Our admin team is verifying it — you do not need to pay again.'
+                                : 'Your Bank Transfer / Raast payment proof has been received and is currently pending admin verification. Payments are typically reviewed within a few hours during business hours.'}
                             </p>
                           </div>
                         </div>
@@ -915,42 +931,44 @@ export default function ContactUnlockModal({
                         </div>
                       </div>
                     ) : (
-                      /* Sender has not paid yet */
-                      <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-750 bg-slate-100/70 dark:bg-navy-800/80 space-y-3">
+                      /* Sender has not paid yet — Receiver waits OR optionally pays themselves */
+                      <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-750 bg-slate-100/70 dark:bg-navy-800/80 space-y-3.5">
                         <div className="flex items-start gap-3">
                           <Clock className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0 mt-0.5" />
                           <div className="space-y-1.5 flex-1">
                             <h5 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                              <span>Next Steps / اگلا مرحلہ کیا ہوگا؟</span>
+                              <span>Waiting for Sender's Payment / ادائیگی کا انتظار</span>
                             </h5>
                             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                              The request sender is responsible for the {feeLabel} unlock fee. Once they complete payment and it is verified, you will be invited to enter your Pakistani mobile number for a quick 6-digit SMS verification.
-                            </p>
-                            <p className="text-xs text-slate-600 dark:text-slate-300 font-urdu leading-relaxed" dir="rtl">
-                              رابطہ انلاک فیس ادا کرنے کی ذمہ داری بھیجنے والے کی ہے۔ جیسے ہی وہ فیس ادا کریں گے، آپ کو اپنا موبائل نمبر درج کرنے کا کہا جائے گا جس پر SMS کے ذریعے 6 ہندسوں کا تصدیقی کوڈ موصول ہو گا۔
+                              We are waiting for the sender to pay the one-time <strong>{feeLabel}</strong> unlock fee. Once verified, both sides complete a quick SMS OTP to unlock contact numbers.
                             </p>
                           </div>
                         </div>
 
-                        {/* Step by Step Flow for Receiver */}
-                        <div className="bg-white/80 dark:bg-navy-900/80 p-3 rounded-xl border border-slate-200 dark:border-slate-700/60 text-xs space-y-2">
-                          <div className="font-bold text-slate-800 dark:text-slate-200 text-[11px] uppercase tracking-wider">
-                            How contact unlock works / رابطہ کھلنے کا طریقہ کار:
+                        {/* Optional Pay Yourself CTA for Receiver */}
+                        <div className="p-3 rounded-xl bg-magenta-500/10 border border-magenta-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-bold text-white">
+                              Want to unlock faster? Pay yourself / خود ادائیگی کریں
+                            </p>
+                            <p className="text-[11px] text-slate-300">
+                              {(status?.my_credits ?? 0) > 0
+                                ? `You have ${status.my_credits} free unlock credit available — or pay ${feeLabel}.`
+                                : `If you prefer not to wait, you can pay the ${feeLabel} fee yourself to start OTP unlock right away.`}
+                            </p>
                           </div>
-                          <div className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
-                            <div className="flex items-center gap-2">
-                              <span className="w-4 h-4 rounded-full bg-magenta-500/20 text-magenta-500 dark:text-magenta-400 font-bold flex items-center justify-center text-[10px] shrink-0">1</span>
-                              <span><strong>Sender Pays Fee:</strong> پروپوزل بھیجنے والا {feeFormatted} روپے فیس ادا کرے گا۔</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="w-4 h-4 rounded-full bg-blue-500/20 text-blue-500 dark:text-blue-400 font-bold flex items-center justify-center text-[10px] shrink-0">2</span>
-                              <span><strong>Mutual SMS OTP:</strong> دونوں فریقین اپنے اپنے موبائل پر SMS کوڈ سے تصدیق کریں گے۔</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 font-bold flex items-center justify-center text-[10px] shrink-0">3</span>
-                              <span><strong>Contact Unlocked:</strong> دونوں کو ایک دوسرے کا موبائل اور واٹس ایپ نمبر مل جائے گا۔</span>
-                            </div>
-                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="primary"
+                            icon={(status?.my_credits ?? 0) > 0 ? Ticket : CreditCard}
+                            onClick={() => setReceiverWantsToPay(true)}
+                            className="shrink-0 font-bold shadow-md"
+                          >
+                            {(status?.my_credits ?? 0) > 0
+                              ? 'Use Credit / Pay Now'
+                              : `Pay ${feeLabel} Now`}
+                          </Button>
                         </div>
 
                         <div className="pt-1 flex items-center justify-between gap-2">

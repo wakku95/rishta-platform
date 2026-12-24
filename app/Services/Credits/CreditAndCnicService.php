@@ -455,9 +455,9 @@ class CreditAndCnicService
     }
 
     /**
-     * Spend 1 credit from sender to unlock Stage 2 (SMS OTP) for an accepted Rishta request.
+     * Spend 1 credit from either participant (sender or receiver) to unlock Stage 2 (SMS OTP) for an accepted Rishta request.
      */
-    public function unlockContactWithCredit(User $sender, RishtaRequest $rishtaRequest): ContactUnlock
+    public function unlockContactWithCredit(User $payer, RishtaRequest $rishtaRequest): ContactUnlock
     {
         if ($rishtaRequest->status !== RishtaRequest::STATUS_ACCEPTED) {
             throw new InvalidArgumentException(
@@ -465,13 +465,21 @@ class CreditAndCnicService
             );
         }
 
-        if ($sender->id !== $rishtaRequest->sender_id) {
-            throw new RuntimeException('UNAUTHORIZED_CREDIT_UNLOCK: Only the original proposal sender can unlock contact details.');
+        if ($payer->id !== $rishtaRequest->sender_id && $payer->id !== $rishtaRequest->receiver_id) {
+            throw new RuntimeException('UNAUTHORIZED_CREDIT_UNLOCK: Only participants of this accepted proposal can unlock contact details.');
         }
 
-        return DB::transaction(function () use ($sender, $rishtaRequest) {
+        return DB::transaction(function () use ($payer, $rishtaRequest) {
             $alreadyPaid = Payment::where('rishta_request_id', $rishtaRequest->id)
                 ->where('status', Payment::STATUS_PAID)
+                ->where(function ($q) {
+                    $q->whereNull('purpose')->orWhere('purpose', 'contact_unlock');
+                })
+                ->exists();
+
+            $pendingManual = Payment::where('rishta_request_id', $rishtaRequest->id)
+                ->where('gateway', 'jazzcash_qr')
+                ->where('status', Payment::STATUS_PENDING)
                 ->where(function ($q) {
                     $q->whereNull('purpose')->orWhere('purpose', 'contact_unlock');
                 })
@@ -485,8 +493,12 @@ class CreditAndCnicService
                 throw new RuntimeException('PAYMENT_ALREADY_COMPLETED: Contact unlock has already been enabled for this connection.');
             }
 
+            if ($pendingManual) {
+                throw new RuntimeException('PAYMENT_ALREADY_COMPLETED: A payment proof is already pending admin verification for this proposal.');
+            }
+
             $tx = $this->adjustCredits(
-                $sender,
+                $payer,
                 -1,
                 CreditTransaction::REASON_CONTACT_UNLOCK,
                 null,

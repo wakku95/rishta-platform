@@ -853,6 +853,52 @@ export default function RequestsPage() {
                   </div>
                 </div>
 
+                {/* Simple 3-Step Journey Strip & Clear User Hint */}
+                {['pending', 'accepted'].includes(req.status) && (
+                  <div className="w-full px-3 py-2 rounded-xl bg-navy-900/75 border border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className={`px-2 py-0.5 rounded-full font-bold ${
+                        req.status === 'pending'
+                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                          : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      }`}>
+                        1. Q&amp;A Chat
+                      </span>
+                      <span className="text-slate-600">→</span>
+                      <span className={`px-2 py-0.5 rounded-full font-bold ${
+                        req.status === 'accepted'
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          : 'bg-slate-800/80 text-slate-400 border border-slate-700'
+                      }`}>
+                        2. Mutual Accept
+                      </span>
+                      <span className="text-slate-600">→</span>
+                      <span className={`px-2 py-0.5 rounded-full font-bold ${
+                        req.status === 'accepted' && req.admin_status === 'approved'
+                          ? 'bg-magenta-500/20 text-magenta-300 border border-magenta-500/40'
+                          : 'bg-slate-800/80 text-slate-400 border border-slate-700'
+                      }`}>
+                        3. Unlock Contact
+                      </span>
+                    </div>
+
+                    {req.status === 'pending' && req.admin_status === 'approved' && (
+                      <span className="text-[10.5px] text-slate-400">
+                        {!req.is_sender
+                          ? '💬 You can reply up to 5 messages before accepting — your number stays hidden.'
+                          : req.chat_summary?.blocked_reason === 'waiting_for_receiver_reply'
+                          ? '⏳ Waiting for their first reply to start Q&A chat.'
+                          : '💬 Q&A chat is open — up to 5 messages per side.'}
+                      </span>
+                    )}
+                    {req.status === 'accepted' && req.admin_status === 'approved' && !req.is_sender && (
+                      <span className="text-[10.5px] text-amber-300/90">
+                        ⏳ Waiting for sender&apos;s payment — or click Unlock Contact to pay yourself.
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 {/* Proposal Q&A Section */}
                 {(req.sender_intro || req.sender_questions || req.receiver_intro || req.receiver_answers || req.receiver_questions || req.sender_answers || (req.is_sender && (req.receiver_response_pending_moderation || (req.status === 'accepted' && req.admin_status !== 'approved'))) || (!req.is_sender && (req.sender_answers_pending_moderation || (req.status === 'accepted' && req.admin_status !== 'approved' && req.has_sender_answers)))) && (
                   <div className="w-full pt-3 border-t border-slate-750/70 space-y-2.5">

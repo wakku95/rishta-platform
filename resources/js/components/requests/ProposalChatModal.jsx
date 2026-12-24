@@ -14,6 +14,12 @@ import Button from '../ui/Button';
 import LoadingState from '../ui/LoadingState';
 import { getProposalMessages, sendProposalMessage } from '../../api/requests';
 
+const RECEIVER_QUICK_REPLIES = [
+  'Walikum Assalam, thank you for reaching out. Could you share more about your family?',
+  'We are interested — let us discuss with family and get back to you.',
+  'Please share your thoughts on job/residence after marriage.',
+];
+
 export default function ProposalChatModal({
   isOpen,
   onClose,
@@ -267,10 +273,25 @@ export default function ProposalChatModal({
         {/* Composer OR Blocked State */}
         {canSendNow ? (
           <form onSubmit={handleSend} className="space-y-2">
+            {/* 1-Tap Quick Replies for Receiver */}
+            {!request.is_sender && (
+              <div className="flex flex-wrap gap-1.5 pb-0.5">
+                {RECEIVER_QUICK_REPLIES.map((qr) => (
+                  <button
+                    key={qr}
+                    type="button"
+                    onClick={() => setInputText(qr)}
+                    className="text-[10.5px] px-2.5 py-1 rounded-full bg-navy-900 hover:bg-cyan-500/15 border border-slate-700 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-200 transition cursor-pointer text-left"
+                  >
+                    💬 {qr}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex items-center gap-1.5 text-[10px] text-slate-400 px-1">
               <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <span>
-                Do NOT share phone numbers, WhatsApp, emails, or social handles — flagged messages are held for Admin review.
+                🔒 No phone numbers, emails, or social handles before Contact Unlock.
               </span>
             </div>
             <div className="flex items-end gap-2">
