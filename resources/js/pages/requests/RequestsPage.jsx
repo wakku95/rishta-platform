@@ -660,6 +660,132 @@ export default function RequestsPage() {
                 </Card>
               );
             })
+          ) : activeTab === 'chats' ? (
+            <div className="rounded-2xl bg-navy-800 border border-slate-750 overflow-hidden divide-y divide-slate-800/90 shadow-md">
+              {requests.map((req) => {
+                const candidate = req.candidate_profile;
+                const summary = req.chat_summary || {};
+                const unread = Number(summary.unread_count || 0);
+                const myRemaining = summary.my_remaining ?? 5;
+                const maxPerSide = summary.max_per_side ?? 5;
+                const previewText =
+                  summary.last_message_preview ||
+                  req.sender_questions ||
+                  'Tap to open Q&A conversation';
+                const lastTime = summary.last_message_at || req.updated_at || req.created_at;
+                const formattedTime = lastTime
+                  ? new Date(lastTime).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                    })
+                  : '';
+
+                return (
+                  <div
+                    key={req.request_code}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      setChatRequest(req);
+                      setChatModalOpen(true);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setChatRequest(req);
+                        setChatModalOpen(true);
+                      }
+                    }}
+                    className={`w-full px-4 py-3.5 flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
+                      unread > 0
+                        ? 'bg-cyan-500/[0.06] hover:bg-cyan-500/[0.11]'
+                        : 'hover:bg-navy-750/70'
+                    }`}
+                  >
+                    {/* Left Circular Avatar + Unread Dot */}
+                    <div className="relative shrink-0">
+                      <div
+                        className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm border ${
+                          candidate?.gender === 'female'
+                            ? 'bg-magenta-500/20 border-magenta-500/40 text-magenta-300'
+                            : 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
+                        }`}
+                      >
+                        <MessageSquare className="w-5 h-5" />
+                      </div>
+                      {unread > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-navy-800" />
+                      )}
+                    </div>
+
+                    {/* Middle: Candidate + Last Message Preview */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-sm text-white truncate">
+                          {candidate?.profile_code
+                            ? `Candidate #${candidate.profile_code}`
+                            : `Proposal #${req.request_code}`}
+                        </span>
+                        {candidate && (
+                          <span className="text-[11px] text-slate-400 truncate">
+                            {candidate.age} yrs • {candidate.city}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.2 rounded-full border uppercase ${
+                            req.status === 'accepted'
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                              : req.status === 'pending'
+                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                              : 'bg-slate-700/50 text-slate-400 border-slate-600'
+                          }`}
+                        >
+                          {req.status}
+                        </span>
+                      </div>
+
+                      <p
+                        className={`text-xs mt-1 truncate ${
+                          unread > 0 ? 'text-white font-semibold' : 'text-slate-400'
+                        }`}
+                      >
+                        {previewText}
+                      </p>
+                    </div>
+
+                    {/* Right: Time + Unread / Quota + Profile Shortcut */}
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10.5px] text-slate-500 font-medium">
+                          {formattedTime}
+                        </span>
+                        {candidate?.profile_code && (
+                          <Link
+                            to={`/profiles/${candidate.profile_code}`}
+                            onClick={(e) => e.stopPropagation()}
+                            title="View full profile"
+                            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900/80 transition"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        {unread > 0 && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
+                            {unread} new
+                          </span>
+                        )}
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy-950/80 text-cyan-300 border border-cyan-500/30 font-mono">
+                          {myRemaining}/{maxPerSide} left
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           ) : (
             requests.map((req) => {
             const candidate = req.candidate_profile;

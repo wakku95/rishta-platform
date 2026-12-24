@@ -31,6 +31,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Config } from '../../constants/config';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
+import GenderAvatar from '../../components/common/GenderAvatar';
 import ProposalChatModal from '../../components/requests/ProposalChatModal';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -1116,6 +1117,118 @@ export default function ProposalsScreen({ navigation, route }) {
                     ) : null}
                   </View>
                 </Card>
+              );
+            }
+
+            // 1.5. Compact WhatsApp-Style Chat Inbox Row for "Chats" Tab
+            if (typeTab === 'chats') {
+              const candidate =
+                item.candidate_profile ||
+                (item.is_sender
+                  ? item.receiver?.profile || item.receiver
+                  : item.sender?.profile || item.sender);
+              const candCode = candidate?.profile_code;
+              const summary = item.chat_summary || {};
+              const unread = Number(summary.unread_count || 0);
+              const myRemaining = summary.my_remaining ?? 5;
+              const maxPerSide = summary.max_per_side ?? 5;
+              const previewText =
+                summary.last_message_preview ||
+                item.sender_questions ||
+                'Tap to open Q&A conversation';
+              const lastTime = summary.last_message_at || item.updated_at || item.created_at;
+              const formattedTime = lastTime
+                ? new Date(lastTime).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric',
+                  })
+                : '';
+
+              return (
+                <TouchableOpacity
+                  activeOpacity={0.78}
+                  onPress={() => {
+                    setChatProposal(item);
+                    setChatModalOpen(true);
+                  }}
+                  style={[
+                    styles.chatInboxRow,
+                    unread > 0 && styles.chatInboxRowUnread,
+                  ]}
+                >
+                  <View style={{ position: 'relative', marginRight: 12 }}>
+                    <GenderAvatar gender={candidate?.gender} size={46} />
+                    {unread > 0 && <View style={styles.chatInboxUnreadDot} />}
+                  </View>
+
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <View style={styles.chatInboxTopLine}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, minWidth: 0 }}>
+                        <Text style={styles.chatInboxTitle} numberOfLines={1}>
+                          {candCode ? `#${candCode}` : `#${item.request_code || item.id}`}
+                        </Text>
+                        <View
+                          style={[
+                            styles.chatStatusChip,
+                            item.status === 'accepted'
+                              ? styles.chatStatusAccepted
+                              : styles.chatStatusPending,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.chatStatusChipText,
+                              item.status === 'accepted'
+                                ? { color: Colors.emerald[300] }
+                                : { color: Colors.gold[400] },
+                            ]}
+                          >
+                            {String(item.status || 'pending').toUpperCase()}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.chatInboxTime}>{formattedTime}</Text>
+                    </View>
+
+                    {candidate && (candidate.age || candidate.city) ? (
+                      <Text style={styles.chatInboxMeta} numberOfLines={1}>
+                        {[
+                          candidate.age ? `${candidate.age} yrs` : null,
+                          candidate.city,
+                          item.is_sender ? 'Sent' : 'Received',
+                        ]
+                          .filter(Boolean)
+                          .join(' • ')}
+                      </Text>
+                    ) : null}
+
+                    <View style={styles.chatInboxBottomLine}>
+                      <Text
+                        style={[
+                          styles.chatInboxPreview,
+                          unread > 0 && styles.chatInboxPreviewUnread,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {previewText}
+                      </Text>
+
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginLeft: 8 }}>
+                        {unread > 0 && (
+                          <View style={styles.chatUnreadBadge}>
+                            <Text style={styles.chatUnreadBadgeText}>{unread}</Text>
+                          </View>
+                        )}
+                        <View style={styles.chatQuotaPill}>
+                          <Text style={styles.chatQuotaPillText}>
+                            {myRemaining}/{maxPerSide}
+                          </Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={14} color={Colors.slate[500]} />
+                      </View>
+                    </View>
+                  </View>
+                </TouchableOpacity>
               );
             }
 
@@ -4084,5 +4197,113 @@ const styles = StyleSheet.create({
     color: Colors.emerald[400],
     fontWeight: '700',
     textDecorationLine: 'underline',
+  },
+  chatInboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.navy[850],
+    borderWidth: 1,
+    borderColor: Colors.navy[750],
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    marginBottom: 9,
+  },
+  chatInboxRowUnread: {
+    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+    borderColor: 'rgba(6, 182, 212, 0.35)',
+  },
+  chatInboxUnreadDot: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    backgroundColor: Colors.rose[500],
+    borderWidth: 2,
+    borderColor: Colors.navy[850],
+  },
+  chatInboxTopLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  chatInboxTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: Colors.white,
+    flexShrink: 1,
+  },
+  chatStatusChip: {
+    paddingHorizontal: 6,
+    paddingVertical: 1.5,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  chatStatusAccepted: {
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+  },
+  chatStatusPending: {
+    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    borderColor: 'rgba(245, 158, 11, 0.35)',
+  },
+  chatStatusChipText: {
+    fontSize: 9,
+    fontWeight: '800',
+  },
+  chatInboxTime: {
+    fontSize: 10.5,
+    color: Colors.slate[500],
+    fontWeight: '600',
+  },
+  chatInboxMeta: {
+    fontSize: 11,
+    color: Colors.slate[400],
+    marginTop: 2,
+  },
+  chatInboxBottomLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 5,
+  },
+  chatInboxPreview: {
+    flex: 1,
+    fontSize: 12,
+    color: Colors.slate[400],
+  },
+  chatInboxPreviewUnread: {
+    color: Colors.white,
+    fontWeight: '700',
+  },
+  chatUnreadBadge: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
+    backgroundColor: Colors.rose[500],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chatUnreadBadgeText: {
+    fontSize: 10,
+    fontWeight: '900',
+    color: Colors.white,
+  },
+  chatQuotaPill: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    backgroundColor: Colors.navy[950],
+    borderWidth: 1,
+    borderColor: 'rgba(6, 182, 212, 0.3)',
+  },
+  chatQuotaPillText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: Colors.cyan[300],
   },
 });
