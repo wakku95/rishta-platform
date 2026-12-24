@@ -31,6 +31,21 @@ export const requestsApi = {
     return res.data;
   },
 
+  getActiveChats: async (params = {}) => {
+    const res = await apiClient.get('/requests/chats', { params });
+    return res.data;
+  },
+
+  getProposalMessages: async (requestCode) => {
+    const res = await apiClient.get(`/requests/${requestCode}/messages`);
+    return res.data;
+  },
+
+  sendProposalMessage: async (requestCode, message) => {
+    const res = await apiClient.post(`/requests/${requestCode}/messages`, { message });
+    return res.data;
+  },
+
   getMyAssistedInquiries: async (params = {}) => {
     const res = await apiClient.get('/requests/assisted-inquiries', { params });
     return res.data;

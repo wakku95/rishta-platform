@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class RishtaRequest extends Model
@@ -100,6 +101,11 @@ class RishtaRequest extends Model
     /**
      * Calculate active pair hash for two user IDs.
      */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(ProposalMessage::class);
+    }
+
     public static function generateActivePairHash(int $userId1, int $userId2): string
     {
         return min($userId1, $userId2) . '_' . max($userId1, $userId2);

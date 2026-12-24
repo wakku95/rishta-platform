@@ -28,6 +28,7 @@ import {
   requestVerification,
   getMyAssistedInquiries,
   getRequestCounts,
+  getActiveChats,
 } from '../../api/requests';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
@@ -43,13 +44,14 @@ import ReplyProposalModal from '../../components/requests/ReplyProposalModal';
 import EditProposalModal from '../../components/requests/EditProposalModal';
 import PhotoExchangeModal from '../../components/requests/PhotoExchangeModal';
 import AssistedReplyModal from '../../components/requests/AssistedReplyModal';
+import ProposalChatModal from '../../components/requests/ProposalChatModal';
 import IdentityVerificationGateModal from '../../components/verification/IdentityVerificationGateModal';
 import useAuth from '../../hooks/useAuth';
 
 export default function RequestsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('received'); // 'received' | 'sent' | 'assisted'
+  const [activeTab, setActiveTab] = useState('received'); // 'received' | 'sent' | 'chats' | 'assisted'
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
 
@@ -62,13 +64,16 @@ export default function RequestsPage() {
     },
   });
 
-  const counts = countsData || { received: 0, sent: 0, assisted_inquiries: 0 };
+  const counts = countsData || { received: 0, sent: 0, assisted_inquiries: 0, active_chats: 0, unread_messages: 0 };
 
   const { data: requestsResponse, isLoading: loading } = useQuery({
     queryKey: ['requests', activeTab, page, statusFilter],
     queryFn: async () => {
       if (activeTab === 'assisted') {
         const res = await getMyAssistedInquiries({ page });
+        return res;
+      } else if (activeTab === 'chats') {
+        const res = await getActiveChats({ page });
         return res;
       } else {
         const params = { page };
@@ -106,6 +111,8 @@ export default function RequestsPage() {
   const [identityGateOpen, setIdentityGateOpen] = useState(false);
   const [assistedReplyModalOpen, setAssistedReplyModalOpen] = useState(false);
   const [selectedAssistedInquiry, setSelectedAssistedInquiry] = useState(null);
+  const [chatModalOpen, setChatModalOpen] = useState(false);
+  const [chatRequest, setChatRequest] = useState(null);
 
   // Handle returning from Safepay Checkout redirect
   useEffect(() => {
@@ -366,7 +373,7 @@ export default function RequestsPage() {
 
       {/* Navigation Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex rounded-xl bg-navy-850 p-1 border border-slate-750 max-w-full sm:max-w-lg overflow-x-auto">
+        <div className="flex rounded-xl bg-navy-850 p-1 border border-slate-750 max-w-full sm:max-w-2xl overflow-x-auto">
           <button
             onClick={() => { setActiveTab('received'); setPage(1); }}
             className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -400,6 +407,28 @@ export default function RequestsPage() {
             )}
           </button>
           <button
+            onClick={() => { setActiveTab('chats'); setPage(1); }}
+            className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              activeTab === 'chats'
+                ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4 shrink-0 text-cyan-300" />
+            <span>Chats</span>
+            {(counts.unread_messages > 0 || counts.active_chats > 0) && (
+              <span
+                className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold border ${
+                  counts.unread_messages > 0
+                    ? 'bg-rose-500 text-white border-rose-300'
+                    : 'bg-navy-900/80 border-white/20'
+                }`}
+              >
+                {counts.unread_messages > 0 ? `${counts.unread_messages} new` : counts.active_chats}
+              </span>
+            )}
+          </button>
+          <button
             onClick={() => { setActiveTab('assisted'); setPage(1); }}
             className={`flex-1 min-w-[145px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'assisted'
@@ -417,8 +446,8 @@ export default function RequestsPage() {
           </button>
         </div>
 
-        {/* Status Filter (Proposal tabs only) */}
-        {activeTab !== 'assisted' && (
+        {/* Status Filter (Received & Sent tabs only) */}
+        {activeTab !== 'assisted' && activeTab !== 'chats' && (
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-slate-400">Filter status:</span>
             <select
@@ -444,7 +473,18 @@ export default function RequestsPage() {
         </div>
       ) : requests.length === 0 ? (
         <div className="py-12">
-          {activeTab === 'assisted' ? (
+          {activeTab === 'chats' ? (
+            <EmptyState
+              icon={MessageSquare}
+              title="No active proposal chats yet / ابھی کوئی چیٹ نہیں"
+              description="Open any pending or accepted proposal in Received or Sent and click 'Reply / Ask' to exchange up to 5 Q&A messages safely before accepting."
+              action={
+                <Button variant="primary" onClick={() => setActiveTab('received')}>
+                  View Received Proposals
+                </Button>
+              }
+            />
+          ) : activeTab === 'assisted' ? (
             <EmptyState
               icon={Sparkles}
               title="No assisted inquiries yet / کوئی اسسٹڈ رابطہ نہیں"
@@ -733,8 +773,29 @@ export default function RequestsPage() {
                       )
                     )}
 
+                    {/* Pre/Post-Acceptance Q&A Chat Action (Works on Pending & Accepted — without forcing Accept!) */}
+                    {['pending', 'accepted'].includes(req.status) &&
+                      !(req.status === 'pending' && req.admin_status !== 'approved') && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={MessageSquare}
+                        onClick={() => {
+                          setChatRequest(req);
+                          setChatModalOpen(true);
+                        }}
+                        className="whitespace-nowrap font-bold border-cyan-500/40 text-cyan-200 hover:bg-cyan-500/15"
+                      >
+                        {req.chat_summary?.unread_count > 0
+                          ? `💬 ${req.chat_summary.unread_count} New • ${req.chat_summary.my_remaining ?? 5} left`
+                          : !req.is_sender && req.status === 'pending'
+                          ? `Reply / Ask (${req.chat_summary?.my_remaining ?? 5} left)`
+                          : `Q&A Chat (${req.chat_summary?.my_remaining ?? 5} left)`}
+                      </Button>
+                    )}
+
                     {/* Received Pending Actions */}
-                    {activeTab === 'received' && req.status === 'pending' && (
+                    {(activeTab === 'received' || (activeTab === 'chats' && !req.is_sender)) && req.status === 'pending' && (
                       <>
                         <Button
                           variant="success"
@@ -766,7 +827,7 @@ export default function RequestsPage() {
                     )}
 
                     {/* Sent Pending Actions */}
-                    {activeTab === 'sent' && req.status === 'pending' && (
+                    {(activeTab === 'sent' || (activeTab === 'chats' && req.is_sender)) && req.status === 'pending' && (
                       <div className="flex items-center gap-2">
                         {req.admin_status === 'needs_revision' && (
                           <Button
@@ -1202,6 +1263,28 @@ export default function RequestsPage() {
               setConfirmAcceptOpen(true);
             }
             fetchRequests(activeTab, page, statusFilter);
+          }}
+        />
+      )}
+
+      {chatModalOpen && chatRequest && (
+        <ProposalChatModal
+          isOpen={chatModalOpen}
+          onClose={() => {
+            setChatModalOpen(false);
+            setChatRequest(null);
+            fetchRequests();
+          }}
+          request={chatRequest}
+          onMessagesUpdated={() => fetchRequests()}
+          onAcceptProposal={(reqItem) => {
+            setSelectedRequest(reqItem);
+            const isVerified = Boolean(reqItem.i_am_identity_verified || user?.is_identity_verified);
+            if (!isVerified) {
+              setIdentityGateOpen(true);
+            } else {
+              setConfirmAcceptOpen(true);
+            }
           }}
         />
       )}

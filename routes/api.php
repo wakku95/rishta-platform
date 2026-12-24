@@ -135,7 +135,10 @@ Route::middleware('auth:sanctum')->prefix('requests')->group(function () {
     Route::post('/', [\App\Http\Controllers\Api\Requests\RishtaRequestController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/sent', [\App\Http\Controllers\Api\Requests\RishtaRequestController::class, 'sent']);
     Route::get('/received', [\App\Http\Controllers\Api\Requests\RishtaRequestController::class, 'received']);
+    Route::get('/chats', [\App\Http\Controllers\Api\Requests\ProposalMessageController::class, 'activeChats']);
     Route::get('/{request_code}', [\App\Http\Controllers\Api\Requests\RishtaRequestController::class, 'show']);
+    Route::get('/{request_code}/messages', [\App\Http\Controllers\Api\Requests\ProposalMessageController::class, 'index']);
+    Route::post('/{request_code}/messages', [\App\Http\Controllers\Api\Requests\ProposalMessageController::class, 'store'])->middleware('throttle:20,1');
     Route::post('/{request_code}/accept', [\App\Http\Controllers\Api\Requests\RishtaRequestController::class, 'accept']);
     Route::post('/{request_code}/reply', [\App\Http\Controllers\Api\Requests\RishtaRequestController::class, 'reply']);
     Route::post('/{request_code}/edit', [\App\Http\Controllers\Api\Requests\RishtaRequestController::class, 'editProposal']);
@@ -292,6 +295,14 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
         Route::post('/{assistedListing}/interests/{interest}/notes', [\App\Http\Controllers\Api\Admin\AdminListingInterestController::class, 'addNotes']);
         Route::post('/{assistedListing}/interests/{interest}/message', [\App\Http\Controllers\Api\Admin\AdminListingInterestController::class, 'sendMessage']);
         Route::delete('/{assistedListing}/interests/{interest}', [\App\Http\Controllers\Api\Admin\AdminListingInterestController::class, 'destroy']);
+    });
+
+    // Proposal Q&A Messages Moderation
+    Route::prefix('proposal-messages')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'index']);
+        Route::post('/settings', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'updateSettings']);
+        Route::post('/{id}/approve', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'approve']);
+        Route::post('/{id}/reject', [\App\Http\Controllers\Api\Admin\AdminProposalMessageController::class, 'reject']);
     });
 
     // Candidate Profile Direct Inquiries (Matchmaker Assisted)

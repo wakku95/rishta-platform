@@ -13,10 +13,14 @@ class SystemSetting extends Model
     public const KEY_FREE_CNIC_CREDIT_AMOUNT = 'free_cnic_credit_amount';
     public const KEY_CONTACT_UNLOCK_FEE = 'contact_unlock_fee';
     public const KEY_CONTACT_UNLOCK_ORIGINAL_FEE = 'contact_unlock_original_fee';
+    public const KEY_PROPOSAL_MSG_MODERATION_MODE = 'proposal_message_moderation_mode';
 
     public const MODE_OFF = 'off';
     public const MODE_FEMALE_ONLY = 'female_only';
     public const MODE_ALL = 'all';
+
+    public const MSG_MODE_SMART_FILTER = 'smart_filter';
+    public const MSG_MODE_REVIEW_ALL = 'review_all';
 
     protected $fillable = [
         'key',
@@ -92,5 +96,17 @@ class SystemSetting extends Model
             'has_discount' => $originalFee > $fee,
             'currency' => (string) config('payment.currency', 'PKR'),
         ];
+    }
+
+    /**
+     * Get the live moderation mode for proposal Q&A messages (smart_filter | review_all).
+     */
+    public static function getProposalMessageModerationMode(): string
+    {
+        $mode = (string) self::getValue(self::KEY_PROPOSAL_MSG_MODERATION_MODE, self::MSG_MODE_SMART_FILTER);
+        if (!in_array($mode, [self::MSG_MODE_SMART_FILTER, self::MSG_MODE_REVIEW_ALL], true)) {
+            return self::MSG_MODE_SMART_FILTER;
+        }
+        return $mode;
     }
 }

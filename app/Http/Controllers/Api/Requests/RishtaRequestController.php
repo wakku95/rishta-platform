@@ -247,6 +247,27 @@ class RishtaRequestController extends Controller
         // Assisted inquiries count
         $assistedInquiries = \App\Models\AssistedListingInterest::where('user_id', $user->id)->count();
 
+        $activeChats = 0;
+        $unreadMessages = 0;
+        try {
+            $activeChats = RishtaRequest::where(function ($q) use ($user) {
+                $q->where('sender_id', $user->id)->orWhere('receiver_id', $user->id);
+            })->whereHas('messages', function ($mq) use ($user) {
+                $mq->where('moderation_status', \App\Models\ProposalMessage::STATUS_APPROVED)
+                   ->orWhere('sender_id', $user->id);
+            })->count();
+
+            $unreadMessages = \App\Models\ProposalMessage::where('sender_id', '!=', $user->id)
+                ->where('moderation_status', \App\Models\ProposalMessage::STATUS_APPROVED)
+                ->whereNull('read_at')
+                ->whereHas('rishtaRequest', function ($rq) use ($user) {
+                    $rq->where('sender_id', $user->id)->orWhere('receiver_id', $user->id);
+                })
+                ->count();
+        } catch (\Throwable) {
+            // Safe fallback before migration runs
+        }
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -254,6 +275,8 @@ class RishtaRequestController extends Controller
                 'received' => $totalReceived,
                 'sent' => $sent,
                 'assisted_inquiries' => $assistedInquiries,
+                'active_chats' => $activeChats,
+                'unread_messages' => $unreadMessages,
             ],
         ]);
     }
@@ -291,7 +314,7 @@ class RishtaRequestController extends Controller
                            });
                   });
             })
-            ->with(['sender.profile', 'receiver.profile']);
+            ->with(['sender.profile', 'receiver.profile', 'messages']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -339,7 +362,7 @@ class RishtaRequestController extends Controller
                 // Once accepted or interacted with, keep visible even if pending_review or needs_revision
                 ->orWhere('status', '!=', RishtaRequest::STATUS_PENDING);
             })
-            ->with(['sender.profile', 'receiver.profile']);
+            ->with(['sender.profile', 'receiver.profile', 'messages']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -379,7 +402,7 @@ class RishtaRequestController extends Controller
 
         $query = RishtaRequest::query()
             ->where('sender_id', $user->id)
-            ->with(['sender.profile', 'receiver.profile']);
+            ->with(['sender.profile', 'receiver.profile', 'messages']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));

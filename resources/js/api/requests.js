@@ -279,6 +279,30 @@ export const getRequestCounts = async () => {
 };
 
 /**
+ * Fetch proposals with active Q&A chats (for dedicated Chats sub-tab).
+ */
+export const getActiveChats = async (params = {}) => {
+  const response = await api.get('/requests/chats', { params });
+  return response.data;
+};
+
+/**
+ * Fetch pre/post-acceptance Q&A messages and quota for a proposal.
+ */
+export const getProposalMessages = async (requestCode) => {
+  const response = await api.get(`/requests/${requestCode}/messages`);
+  return response.data;
+};
+
+/**
+ * Send a Q&A message on a proposal (max 5 per side).
+ */
+export const sendProposalMessage = async (requestCode, message) => {
+  const response = await api.post(`/requests/${requestCode}/messages`, { message });
+  return response.data;
+};
+
+/**
  * Fetch assisted profile inquiries submitted by the current user.
  *
  * @param {Object} params

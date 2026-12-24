@@ -131,4 +131,10 @@ export const adminApi = {
   getPushBroadcastStats: () => api.get('/admin/push-notifications/broadcast-stats').then(r => r.data),
   broadcastPushNotification: (data) => api.post('/admin/push-notifications/broadcast', data).then(r => r.data),
   getPushNotificationLogs: (params) => api.get('/admin/push-notifications/logs', { params }).then(r => r.data),
+
+  // Proposal Q&A Messages Moderation
+  getProposalMessages: (params) => api.get('/admin/proposal-messages', { params }).then(r => r.data.data),
+  updateProposalMessageSettings: (moderation_mode) => api.post('/admin/proposal-messages/settings', { moderation_mode }).then(r => r.data),
+  approveProposalMessage: (id, message = undefined) => api.post(`/admin/proposal-messages/${id}/approve`, message ? { message } : {}).then(r => r.data),
+  rejectProposalMessage: (id, reason = '') => api.post(`/admin/proposal-messages/${id}/reject`, { reason }).then(r => r.data),
 };

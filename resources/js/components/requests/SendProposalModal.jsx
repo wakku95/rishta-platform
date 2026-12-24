@@ -7,6 +7,13 @@ import useAuth from '../../hooks/useAuth';
 import { sendRishtaRequest } from '../../api/requests';
 import IdentityVerificationGateModal from '../verification/IdentityVerificationGateModal';
 
+const QUICK_QUESTIONS = [
+  'Are you comfortable with a joint or separate family setup?',
+  'What is your expected marriage timeline?',
+  'Would your parents like to connect early in the process?',
+  'What are your thoughts on career/education after marriage?',
+];
+
 export default function SendProposalModal({ isOpen, onClose, candidate, onSuccess }) {
   const { user, refreshUser } = useAuth();
   const [senderIntro, setSenderIntro] = useState('');
@@ -25,6 +32,10 @@ export default function SendProposalModal({ isOpen, onClose, candidate, onSucces
 
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (senderQuestions.trim().length < 10) {
+      setError('Please write at least one clear question for the candidate (minimum 10 characters) or tap a suggested question below.');
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -166,23 +177,40 @@ export default function SendProposalModal({ isOpen, onClose, candidate, onSucces
           </div>
         </div>
 
-        {/* Input 2: What do you want to know */}
+        {/* Input 2: What do you want to know (Mandatory) */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold text-white flex items-center gap-1.5">
+          <label className="block text-xs font-bold text-white flex items-center gap-1.5 flex-wrap">
             <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
-            <span>2. What would you like to know from the candidate?</span>
-            <span className="font-urdu font-normal text-slate-300 mr-auto text-[11px]">(امیدوار سے آپ کیا پوچھنا چاہتے ہیں؟)</span>
+            <span>2. What would you like to know from the candidate? <span className="text-rose-400">*</span></span>
+            <span className="font-urdu font-normal text-slate-300 mr-auto text-[11px]">(سوال لکھنا لازمی ہے)</span>
           </label>
           <textarea
             rows={3}
+            required
             value={senderQuestions}
             onChange={(e) => setSenderQuestions(e.target.value)}
             maxLength={2500}
             placeholder="Ask specific questions regarding career aspirations, city relocation, religious practice, family values..."
             className="w-full bg-navy-950 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 leading-relaxed"
           />
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {QUICK_QUESTIONS.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() =>
+                  setSenderQuestions((prev) =>
+                    prev.trim() ? `${prev.trim()}\n• ${q}` : q
+                  )
+                }
+                className="text-[10.5px] px-2.5 py-1 rounded-full bg-navy-850 hover:bg-cyan-500/15 border border-slate-700 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-200 transition cursor-pointer"
+              >
+                + {q}
+              </button>
+            ))}
+          </div>
           <div className="flex justify-between text-[10px] text-slate-500 px-1">
-            <span>Specific, respectful questions receive faster replies</span>
+            <span>Required (min 10 chars) — candidates can reply to your question safely before accepting</span>
             <span>{senderQuestions.length}/2500</span>
           </div>
         </div>

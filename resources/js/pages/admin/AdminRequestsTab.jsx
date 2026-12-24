@@ -8,6 +8,7 @@ import { adminApi } from '../../api/admin';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import AdminPhotoWatermarkModal from '../../components/admin/AdminPhotoWatermarkModal';
+import AdminProposalMessagesPanel from '../../components/admin/AdminProposalMessagesPanel';
 
 export default function AdminRequestsTab() {
   const [requests, setRequests] = useState([]);
@@ -17,6 +18,8 @@ export default function AdminRequestsTab() {
   const [adminStatusFilter, setAdminStatusFilter] = useState('');
   const [photoStatusFilter, setPhotoStatusFilter] = useState('');
   const [quickFilter, setQuickFilter] = useState('all');
+  const [showMessagesPanel, setShowMessagesPanel] = useState(false);
+  const [pendingMessagesCount, setPendingMessagesCount] = useState(0);
   const [counts, setCounts] = useState({
     all: 0,
     pending_proposals: 0,
@@ -74,6 +77,13 @@ export default function AdminRequestsTab() {
 
   useEffect(() => {
     fetchRequests(1);
+    adminApi.getProposalMessages({ status: 'pending_review', per_page: 1 })
+      .then((d) => {
+        if (d?.counts?.pending_review !== undefined) {
+          setPendingMessagesCount(d.counts.pending_review);
+        }
+      })
+      .catch(() => {});
   }, [statusFilter, adminStatusFilter, photoStatusFilter, quickFilter]);
 
   const handleApprove = async (id, requestCode) => {
@@ -329,9 +339,9 @@ export default function AdminRequestsTab() {
       <div className="flex flex-wrap items-center gap-2 pb-1">
         <button
           type="button"
-          onClick={() => { setQuickFilter('all'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { setShowMessagesPanel(false); setQuickFilter('all'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-            quickFilter === 'all' && !adminStatusFilter && !photoStatusFilter
+            !showMessagesPanel && quickFilter === 'all' && !adminStatusFilter && !photoStatusFilter
               ? 'bg-magenta-600 text-white shadow-lg shadow-magenta-600/30 ring-1 ring-magenta-400'
               : 'bg-navy-800/80 text-slate-300 hover:bg-navy-700/80 hover:text-white border border-white/5'
           }`}
@@ -344,7 +354,25 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => { setQuickFilter('pending_proposals'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => setShowMessagesPanel(true)}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            showMessagesPanel
+              ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 ring-1 ring-emerald-400'
+              : 'bg-navy-800/80 text-emerald-300 hover:bg-navy-700/80 hover:text-emerald-200 border border-emerald-500/30'
+          }`}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>Proposal Messages (Q&amp;A)</span>
+          <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+            pendingMessagesCount > 0 ? 'bg-amber-400 text-amber-950 font-black animate-pulse' : 'bg-white/10 text-slate-400'
+          }`}>
+            {pendingMessagesCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => { setShowMessagesPanel(false); setQuickFilter('pending_proposals'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
             quickFilter === 'pending_proposals'
               ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30 ring-1 ring-amber-400'
@@ -364,7 +392,7 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => { setQuickFilter('pending_photos'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { setShowMessagesPanel(false); setQuickFilter('pending_photos'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
             quickFilter === 'pending_photos'
               ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 ring-1 ring-cyan-400'
@@ -384,7 +412,7 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => { setQuickFilter('needs_revision'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { setShowMessagesPanel(false); setQuickFilter('needs_revision'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
             quickFilter === 'needs_revision'
               ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/30 ring-1 ring-orange-400'
@@ -404,7 +432,7 @@ export default function AdminRequestsTab() {
 
         <button
           type="button"
-          onClick={() => { setQuickFilter('all_pending'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
+          onClick={() => { setShowMessagesPanel(false); setQuickFilter('all_pending'); setAdminStatusFilter(''); setPhotoStatusFilter(''); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ml-auto ${
             quickFilter === 'all_pending'
               ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30 ring-1 ring-rose-400'
@@ -423,6 +451,12 @@ export default function AdminRequestsTab() {
         </button>
       </div>
 
+      {showMessagesPanel ? (
+        <AdminProposalMessagesPanel
+          onCountsChange={(c) => setPendingMessagesCount(c?.pending_review ?? 0)}
+        />
+      ) : (
+      <>
       {/* Search & Filter Header */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         <form onSubmit={(e) => { e.preventDefault(); fetchRequests(1); }} className="flex-1 flex gap-2">
@@ -1332,6 +1366,8 @@ export default function AdminRequestsTab() {
           candidateCode={photoAuditDialog.request?.candidate_profile?.profile_code || photoAuditDialog.request?.request_code}
           candidateName={photoAuditDialog.request?.candidate_profile?.full_name || 'Candidate'}
         />
+      )}
+      </>
       )}
     </div>
   );

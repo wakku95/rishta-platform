@@ -151,6 +151,13 @@ class RishtaRequestResource extends JsonResource
             'is_sender' => $isSender,
             'is_admin_initiated' => !empty($this->initiated_by_admin_id),
             'candidate_profile' => $targetProfile ? new PublicProfileResource($targetProfile) : null,
+            'chat_summary' => (function () use ($currentUserId) {
+                try {
+                    return \App\Http\Controllers\Api\Requests\ProposalMessageController::buildChatSummary($this->resource, $currentUserId);
+                } catch (\Throwable) {
+                    return null;
+                }
+            })(),
             'created_at' => $this->created_at?->toIso8601String(),
             'expires_at' => $this->expires_at?->toIso8601String(),
             'accepted_at' => $this->accepted_at?->toIso8601String(),

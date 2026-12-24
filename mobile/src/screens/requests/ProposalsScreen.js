@@ -31,6 +31,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Config } from '../../constants/config';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
+import ProposalChatModal from '../../components/requests/ProposalChatModal';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export default function ProposalsScreen({ navigation }) {
@@ -128,14 +129,20 @@ export default function ProposalsScreen({ navigation }) {
   const [assistedReplyText, setAssistedReplyText] = useState('');
   const [submittingAssistedReply, setSubmittingAssistedReply] = useState(false);
 
+  // Proposal Q&A Chat Modal States
+  const [chatModalOpen, setChatModalOpen] = useState(false);
+  const [chatProposal, setChatProposal] = useState(null);
+
   const {
-    data: counts = { received: 0, sent: 0, assisted_inquiries: 0 },
+    data: counts = { received: 0, sent: 0, assisted_inquiries: 0, active_chats: 0, unread_messages: 0 },
     refetch: refetchCounts,
   } = useQuery({
     queryKey: ['request_counts'],
     queryFn: async () => {
       const res = await requestsApi.getRequestCounts();
-      return res?.success && res?.data ? res.data : { received: 0, sent: 0, assisted_inquiries: 0 };
+      return res?.success && res?.data
+        ? res.data
+        : { received: 0, sent: 0, assisted_inquiries: 0, active_chats: 0, unread_messages: 0 };
     },
   });
 
@@ -150,6 +157,8 @@ export default function ProposalsScreen({ navigation }) {
       let res;
       if (typeTab === 'assisted') {
         res = await requestsApi.getMyAssistedInquiries();
+      } else if (typeTab === 'chats') {
+        res = await requestsApi.getActiveChats();
       } else if (typeTab === 'received') {
         const params = {};
         if (statusFilter) params.status = statusFilter;
@@ -760,7 +769,7 @@ export default function ProposalsScreen({ navigation }) {
       case 'accepted':
         if (isModerationPending) {
           return {
-            label: 'Response Submitted — Awaiting Admin Review',
+            label: 'AWAITING REVIEW / زیرِ جائزہ',
             variant: 'gold',
           };
         }
@@ -829,6 +838,29 @@ export default function ProposalsScreen({ navigation }) {
           </TouchableOpacity>
 
           <TouchableOpacity
+            style={[styles.tabPill, typeTab === 'chats' && styles.tabPillActive]}
+            onPress={() => { setTypeTab('chats'); setStatusFilter(''); }}
+          >
+            <View style={styles.tabPillInner}>
+              <Text style={[styles.tabPillText, typeTab === 'chats' && styles.tabPillTextActive]}>
+                Chats
+              </Text>
+              {(counts.unread_messages > 0 || counts.active_chats > 0) && (
+                <View
+                  style={[
+                    styles.tabCountBadge,
+                    counts.unread_messages > 0 && { backgroundColor: Colors.rose[600] },
+                  ]}
+                >
+                  <Text style={styles.tabCountText}>
+                    {counts.unread_messages > 0 ? counts.unread_messages : counts.active_chats}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
             style={[styles.tabPill, typeTab === 'assisted' && styles.tabPillActive]}
             onPress={() => { setTypeTab('assisted'); setStatusFilter(''); }}
           >
@@ -846,7 +878,7 @@ export default function ProposalsScreen({ navigation }) {
         </View>
 
         {/* Status Filter Chips (For Received & Sent tabs) */}
-        {typeTab !== 'assisted' && (
+        {typeTab !== 'assisted' && typeTab !== 'chats' && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -1062,51 +1094,50 @@ export default function ProposalsScreen({ navigation }) {
 
             return (
               <Card style={styles.requestCard}>
-                {/* Header: Proposal Code & Status Badge */}
-                <View style={styles.requestHeader}>
-                  <View style={styles.codeCol}>
-                    <Text style={styles.candidateCode}>
-                      Proposal #{item.request_code || item.id}
-                    </Text>
-
-                    {candCode ? (
-                      <View style={styles.candidateRow}>
-                        <TouchableOpacity
-                          onPress={() => navigation.navigate('CandidateDetail', { profileCode: candCode })}
-                        >
-                          <Text style={styles.metaTextClickable}>
-                            Candidate: #{candCode}
-                          </Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => handleCopyCode(candCode)}
-                          style={styles.copyPill}
-                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        >
-                          <Ionicons
-                            name={copiedCode === candCode ? 'checkmark-circle' : 'copy-outline'}
-                            size={13}
-                            color={copiedCode === candCode ? Colors.emerald[400] : Colors.magenta[400]}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    ) : (
-                      <Text style={styles.metaText}>Candidate: Private / Vetted</Text>
-                    )}
-
-                    {candidate && (candidate.city || candidate.profession || candidate.age) ? (
-                      <Text style={styles.subMetaText}>
-                        {[
-                          candidate.age ? `${candidate.age} yrs` : null,
-                          candidate.gender,
-                          candidate.city,
-                          candidate.profession,
-                        ].filter(Boolean).join(' • ')}
-                      </Text>
-                    ) : null}
-                  </View>
-
+                {/* Header: Top Row (Proposal Code + Status Badge), then Full-Width Candidate Summary */}
+                <View style={styles.requestHeaderTop}>
+                  <Text style={styles.candidateCode}>
+                    Proposal #{item.request_code || item.id}
+                  </Text>
                   <Badge label={badgeInfo.label} variant={badgeInfo.variant} />
+                </View>
+
+                <View style={styles.codeColFull}>
+                  {candCode ? (
+                    <View style={styles.candidateRow}>
+                      <TouchableOpacity
+                        onPress={() => navigation.navigate('CandidateDetail', { profileCode: candCode })}
+                      >
+                        <Text style={styles.metaTextClickable}>
+                          Candidate: #{candCode}
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => handleCopyCode(candCode)}
+                        style={styles.copyPill}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Ionicons
+                          name={copiedCode === candCode ? 'checkmark-circle' : 'copy-outline'}
+                          size={13}
+                          color={copiedCode === candCode ? Colors.emerald[400] : Colors.magenta[400]}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <Text style={styles.metaText}>Candidate: Private / Vetted</Text>
+                  )}
+
+                  {candidate && (candidate.city || candidate.profession || candidate.age) ? (
+                    <Text style={styles.subMetaText}>
+                      {[
+                        candidate.age ? `${candidate.age} yrs` : null,
+                        candidate.gender,
+                        candidate.city,
+                        candidate.profession,
+                      ].filter(Boolean).join(' • ')}
+                    </Text>
+                  ) : null}
                 </View>
 
                 {/* View Full Profile Button */}
@@ -1240,6 +1271,56 @@ export default function ProposalsScreen({ navigation }) {
                       style={{ flex: 1.3 }}
                     />
                   </View>
+                )}
+
+                {/* Pre/Post-Acceptance Q&A Chat Action (Safe Reply Without Forcing Accept) */}
+                {['pending', 'accepted'].includes(item.status) &&
+                  !(item.status === 'pending' && item.admin_status !== 'approved') && (
+                  <TouchableOpacity
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      backgroundColor: 'rgba(6, 182, 212, 0.12)',
+                      borderColor: 'rgba(6, 182, 212, 0.38)',
+                      borderWidth: 1,
+                      borderRadius: 10,
+                      paddingHorizontal: 12,
+                      paddingVertical: 9,
+                      marginTop: 8,
+                      marginBottom: 4,
+                    }}
+                    onPress={() => {
+                      setChatProposal(item);
+                      setChatModalOpen(true);
+                    }}
+                    activeOpacity={0.75}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1 }}>
+                      <Ionicons name="chatbubbles-outline" size={16} color={Colors.cyan[400]} />
+                      <Text style={{ fontSize: 12, fontWeight: '800', color: Colors.cyan[200] }}>
+                        {item.chat_summary?.unread_count > 0
+                          ? `${item.chat_summary.unread_count} New Reply • Open Q&A Chat`
+                          : !isSender && item.status === 'pending'
+                          ? 'Reply / Ask Question (Before Accepting)'
+                          : 'Open Proposal Q&A Chat'}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        backgroundColor: 'rgba(15, 23, 42, 0.7)',
+                        borderRadius: 8,
+                        paddingHorizontal: 8,
+                        paddingVertical: 3,
+                        borderWidth: 1,
+                        borderColor: 'rgba(6, 182, 212, 0.3)',
+                      }}
+                    >
+                      <Text style={{ fontSize: 10.5, fontWeight: '800', color: Colors.white }}>
+                        {item.chat_summary?.my_remaining ?? 5} left
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
                 )}
 
                 {/* Sent Actions (When Pending) */}
@@ -2589,6 +2670,18 @@ export default function ProposalsScreen({ navigation }) {
           </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
+      {/* 7. Proposal Pre/Post-Acceptance Q&A Chat Modal */}
+      <ProposalChatModal
+        visible={chatModalOpen}
+        onClose={() => {
+          setChatModalOpen(false);
+          setChatProposal(null);
+          fetchRequests();
+        }}
+        proposal={chatProposal}
+        onMessagesUpdated={() => fetchRequests()}
+        onAcceptProposal={(propItem) => handleInitiateAccept(propItem)}
+      />
     </SafeAreaView>
   );
 }
@@ -2711,8 +2804,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 8,
   },
+  requestHeaderTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 6,
+  },
   codeCol: {
     flex: 1,
+  },
+  codeColFull: {
+    width: '100%',
   },
   candidateCode: {
     fontSize: 11,

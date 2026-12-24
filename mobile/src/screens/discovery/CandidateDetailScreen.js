@@ -324,6 +324,14 @@ export default function CandidateDetailScreen({ route, navigation }) {
       return;
     }
 
+    if (senderQuestions.trim().length < 10) {
+      Alert.alert(
+        'Question Required / سوال لازمی ہے',
+        'Please write at least one question for the candidate (minimum 10 characters) or tap a suggested question below.\n\nتجویز بھیجنے سے پہلے امیدوار کے لیے کم از کم ایک سوال ضرور لکھیں۔'
+      );
+      return;
+    }
+
     setSendingProposal(true);
     try {
       await requestsApi.sendRequest({
@@ -695,14 +703,14 @@ export default function CandidateDetailScreen({ route, navigation }) {
                 </View>
               </View>
 
-              {/* Field 2: Questions to ask from candidate */}
+              {/* Field 2: Questions to ask from candidate (Mandatory) */}
               <View style={styles.fieldSection}>
                 <View style={styles.fieldLabelRow}>
                   <Ionicons name="help-circle-outline" size={17} color={Colors.cyan ? Colors.cyan[400] : '#38bdf8'} />
                   <Text style={styles.fieldLabel}>
-                    2. Questions to ask from the candidate
+                    2. Questions to ask from the candidate *
                   </Text>
-                  <Text style={styles.fieldUrduLabel}>(امیدوار سے آپ کیا پوچھنا چاہتے ہیں؟)</Text>
+                  <Text style={styles.fieldUrduLabel}>(سوال لکھنا لازمی ہے)</Text>
                 </View>
                 <TextInput
                   style={[styles.textArea, { borderColor: 'rgba(56, 189, 248, 0.4)' }]}
@@ -715,8 +723,37 @@ export default function CandidateDetailScreen({ route, navigation }) {
                   onChangeText={setSenderQuestions}
                   textAlignVertical="top"
                 />
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                  {[
+                    'Are you comfortable with a joint or separate family setup?',
+                    'What is your expected marriage timeline?',
+                    'Would your parents like to connect early?',
+                    'What are your thoughts on career after marriage?',
+                  ].map((q) => (
+                    <TouchableOpacity
+                      key={q}
+                      onPress={() =>
+                        setSenderQuestions((prev) =>
+                          prev.trim() ? `${prev.trim()}\n• ${q}` : q
+                        )
+                      }
+                      style={{
+                        backgroundColor: 'rgba(6, 182, 212, 0.12)',
+                        borderColor: 'rgba(6, 182, 212, 0.35)',
+                        borderWidth: 1,
+                        borderRadius: 14,
+                        paddingHorizontal: 10,
+                        paddingVertical: 5,
+                      }}
+                    >
+                      <Text style={{ fontSize: 10.5, color: Colors.cyan ? Colors.cyan[200] : '#a5f3fc' }}>
+                        + {q}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
                 <View style={styles.counterRow}>
-                  <Text style={styles.counterHint}>Specific, respectful questions receive faster replies</Text>
+                  <Text style={styles.counterHint}>Required (min 10 chars) — candidates can reply safely before accepting</Text>
                   <Text style={styles.counterText}>{senderQuestions.length}/2500</Text>
                 </View>
               </View>
