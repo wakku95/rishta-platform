@@ -9,7 +9,10 @@ use App\Services\Verification\VerificationService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -278,6 +281,121 @@ class AdminVerificationController extends Controller
             : "Purged {$result['freed_files']} physical files for approved verifications older than {$days} days ({$result['purged_records']} records updated).";
 
         return $this->successResponse($result, $message);
+    }
+
+    /**
+     * Administratively switch Identity Verification holder_type between 'candidate' (Self) and 'guardian' (Parent/Guardian)
+     * when a user accidentally selected the wrong option during upload.
+     */
+    public function updateHolderType(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'holder_type' => ['required', 'in:candidate,guardian'],
+            'guardian_relation' => ['nullable', 'required_if:holder_type,guardian', 'in:father,mother,brother,sister,guardian'],
+            'guardian_name' => ['nullable', 'string', 'max:120'],
+        ], [
+            'guardian_relation.required_if' => 'Please select the Parent/Guardian relationship (Father, Mother, Brother, Sister, or Guardian).',
+        ]);
+
+        $verification = ProfileVerification::with('user.profile')->find($id);
+
+        if (!$verification) {
+            return $this->errorResponse('Verification request not found.', [], Response::HTTP_NOT_FOUND, 'VERIFICATION_NOT_FOUND');
+        }
+
+        if ($verification->type !== ProfileVerification::TYPE_IDENTITY) {
+            return $this->errorResponse('Holder type only applies to identity verifications.', [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INVALID_VERIFICATION_TYPE');
+        }
+
+        $newHolderType = $validated['holder_type'];
+        $safeRelation = $newHolderType === ProfileVerification::HOLDER_GUARDIAN
+            ? strtolower(trim((string) ($validated['guardian_relation'] ?? 'guardian')))
+            : null;
+        $safeGuardianName = ($newHolderType === ProfileVerification::HOLDER_GUARDIAN && !empty($validated['guardian_name']))
+            ? Str::limit(trim((string) $validated['guardian_name']), 120, '')
+            : null;
+
+        // Safety check: if CNIC is already linked to multiple accounts and Admin is switching this account to 'candidate' (Self),
+        // ensure no OTHER active account on the same CNIC already holds 'candidate' (max 1 Self profile per CNIC).
+        $pivotRow = $verification->user_id
+            ? DB::table('cnic_record_user')->where('user_id', $verification->user_id)->first()
+            : null;
+
+        if ($pivotRow && $newHolderType === ProfileVerification::HOLDER_CANDIDATE) {
+            $otherCandidateExists = DB::table('cnic_record_user')
+                ->where('cnic_record_id', $pivotRow->cnic_record_id)
+                ->where('user_id', '!=', $verification->user_id)
+                ->where('holder_type', ProfileVerification::HOLDER_CANDIDATE)
+                ->exists();
+
+            if ($otherCandidateExists) {
+                return $this->errorResponse(
+                    'Cannot switch to Candidate (Self): this CNIC is already registered as a Self profile on another active account.',
+                    [],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                    'DUPLICATE_SELF_CNIC'
+                );
+            }
+        }
+
+        $docLabel = $newHolderType === ProfileVerification::HOLDER_GUARDIAN
+            ? 'Guardian (' . ucfirst($safeRelation ?: 'Family') . ') CNIC Front & Back + Live Selfie'
+            : 'CNIC Front & Back + Live Selfie';
+
+        $oldHolderType = $verification->holder_type ?: ProfileVerification::HOLDER_CANDIDATE;
+
+        DB::transaction(function () use ($verification, $newHolderType, $safeRelation, $safeGuardianName, $docLabel, $pivotRow) {
+            $verification->update([
+                'holder_type' => $newHolderType,
+                'guardian_relation' => $safeRelation,
+                'guardian_name' => $safeGuardianName,
+                'document_name' => $docLabel,
+            ]);
+
+            if ($pivotRow) {
+                DB::table('cnic_record_user')
+                    ->where('id', $pivotRow->id)
+                    ->update([
+                        'holder_type' => $newHolderType,
+                        'guardian_relation' => $safeRelation,
+                        'updated_at' => now(),
+                    ]);
+
+                DB::table('cnic_records')
+                    ->where('id', $pivotRow->cnic_record_id)
+                    ->where('user_id', $verification->user_id)
+                    ->update([
+                        'holder_type' => $newHolderType,
+                        'guardian_relation' => $safeRelation,
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            if (
+                $verification->status === ProfileVerification::STATUS_APPROVED &&
+                $newHolderType === ProfileVerification::HOLDER_GUARDIAN &&
+                $verification->user?->profile &&
+                $verification->user->profile->managed_by === 'myself'
+            ) {
+                $mappedManagedBy = match ($safeRelation) {
+                    'father', 'mother' => 'parent',
+                    'brother', 'sister' => 'sibling',
+                    default => 'guardian',
+                };
+                $verification->user->profile->update(['managed_by' => $mappedManagedBy]);
+            }
+        });
+
+        Log::info("[Admin] Verification #{$verification->id} holder_type changed from '{$oldHolderType}' to '{$newHolderType}' by admin #{$request->user()?->id}");
+
+        $verification->load(['user.profile', 'user.cnicRecord', 'user.cnicRecords', 'reviewer:id,name,email']);
+
+        return $this->successResponse(
+            $verification,
+            $newHolderType === ProfileVerification::HOLDER_CANDIDATE
+                ? 'Switched verification holder to Candidate (Self).'
+                : 'Switched verification holder to Parent / Guardian (' . ucfirst($safeRelation ?: 'Guardian') . ').'
+        );
     }
 
     /**

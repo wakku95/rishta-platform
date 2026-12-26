@@ -23,6 +23,7 @@ class AdminProfileController extends Controller
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('profile_code', 'like', "%{$search}%")
+                  ->orWhere('country', 'like', "%{$search}%")
                   ->orWhere('city', 'like', "%{$search}%")
                   ->orWhere('profession', 'like', "%{$search}%")
                   ->orWhereHas('user', function ($uq) use ($search) {
@@ -228,14 +229,14 @@ class AdminProfileController extends Controller
     }
 
     /**
-     * Administratively update candidate locked profile field (date_of_birth, education, gender) upon user request.
+     * Administratively update candidate locked profile field (date_of_birth, education, gender, marital_status, country, city) upon user request.
      */
     public function updateField(Request $request, int $id): JsonResponse
     {
         $field = $request->input('field');
 
         $rules = [
-            'field' => 'required|in:date_of_birth,education,gender,marital_status',
+            'field' => 'required|in:date_of_birth,education,gender,marital_status,country,city',
         ];
 
         if ($field === 'date_of_birth') {
@@ -246,6 +247,10 @@ class AdminProfileController extends Controller
             $rules['value'] = ['required', 'in:male,female'];
         } elseif ($field === 'marital_status') {
             $rules['value'] = ['required', 'string', \Illuminate\Validation\Rule::in(array_keys(\App\Constants\ProfileOptions::MARITAL_STATUSES))];
+        } elseif ($field === 'country') {
+            $rules['value'] = ['required', 'string', \Illuminate\Validation\Rule::in(array_keys(\App\Constants\ProfileOptions::COUNTRIES))];
+        } elseif ($field === 'city') {
+            $rules['value'] = ['required', 'string', 'min:2', 'max:60'];
         } else {
             $rules['value'] = ['required', 'string'];
         }
@@ -261,10 +266,16 @@ class AdminProfileController extends Controller
             return $this->errorResponse('Profile not found.', [], Response::HTTP_NOT_FOUND, 'PROFILE_NOT_FOUND');
         }
 
-        $value = $request->input('value');
+        $value = is_string($request->input('value')) ? trim($request->input('value')) : $request->input('value');
         $oldValue = (string) $profile->{$field};
 
-        $profile->update([$field => $value]);
+        $updates = [$field => $value];
+        // If Admin changes country back to Pakistan while profile had an overseas city name, ensure city falls back to a valid PK option
+        if ($field === 'country' && $value === 'Pakistan' && !isset(\App\Constants\ProfileOptions::CITIES[$profile->city])) {
+            $updates['city'] = 'Other';
+        }
+
+        $profile->update($updates);
         $profile->refresh();
 
         \Illuminate\Support\Facades\Log::info("[Admin] Profile #{$profile->profile_code} {$field} administratively modified from '{$oldValue}' to '{$value}' by admin user #{$request->user()->id}");
@@ -273,6 +284,8 @@ class AdminProfileController extends Controller
             'id' => $profile->id,
             'profile_code' => $profile->profile_code,
             $field => $profile->{$field},
+            'country' => $profile->country ?: 'Pakistan',
+            'city' => $profile->city,
             'date_of_birth' => $profile->date_of_birth?->format('Y-m-d'),
             'age' => $profile->age,
         ], "Candidate {$field} successfully updated to [{$value}].");

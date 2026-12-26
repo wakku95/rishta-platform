@@ -362,14 +362,13 @@ export default function ContactUnlockModal({
   };
 
   const isSender = status?.my_role === 'sender';
+  const isOverseasProfile = Boolean(status?.my_is_overseas);
   const trimmedPhoneInput = (phoneNumber || '').trim();
-  const looksLikeForeignPhone =
-    (trimmedPhoneInput.startsWith('+') && !trimmedPhoneInput.startsWith('+92')) ||
-    (trimmedPhoneInput.startsWith('00') && !trimmedPhoneInput.startsWith('0092'));
+  const looksLikePakistaniPhone = /^(?:(?:\+92)|(?:0092)|(?:92)|(?:0))?3[0-9]{0,9}$/.test(
+    trimmedPhoneInput.replace(/[\s\-()]/g, '')
+  );
   const isOverseasOtpMode = Boolean(
-    otpChannel === 'email' ||
-    looksLikeForeignPhone ||
-    (status?.my_is_overseas && !trimmedPhoneInput.startsWith('03') && !trimmedPhoneInput.startsWith('+92'))
+    isOverseasProfile && (otpChannel === 'email' || (!looksLikePakistaniPhone && otpChannel !== 'sms'))
   );
 
   return (
@@ -1028,14 +1027,14 @@ export default function ContactUnlockModal({
                       <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ باہمی رابطہ نمبر تصدیق</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
-                      {isOverseasOtpMode
-                        ? `🌍 Overseas Mode: Enter your international WhatsApp number with country code (e.g. +44, +1, +971, +966). Your 6-digit OTP will be sent free to your verified email${status?.my_email ? ` (${status.my_email})` : ''}.`
-                        : 'Pakistan numbers (03xx) receive SMS OTP. Overseas users can enter their international WhatsApp number with +country code (e.g. +447700900123) to verify via Email OTP.'}
+                      {isOverseasProfile
+                        ? `🌍 Overseas Profile (${status?.my_country}): Enter an international WhatsApp number (+44, +1, +971, etc.) to receive OTP on your email${status?.my_email ? ` (${status.my_email})` : ''}, OR enter a Pakistani mobile number (03xx) to receive OTP via Mobile SMS.`
+                        : 'Enter your active Pakistani mobile number (03XX-XXXXXXX) to receive a 6-digit SMS verification code (max 5 requests per hour).'}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 font-urdu" dir="rtl">
-                      {isOverseasOtpMode
-                        ? 'اوورسیز صارفین کنٹری کوڈ (+) کے ساتھ اپنا واٹس ایپ نمبر درج کریں — 6 ہندسوں کا کوڈ آپ کی رجسٹرڈ ای میل پر بھیجا جائے گا۔'
-                        : 'پاکستانی نمبر پر SMS کوڈ آئے گا، جبکہ بیرونِ ملک (+44, +1, +971 وغیرہ) واٹس ایپ نمبر دینے پر تصدیقی کوڈ آپ کی ای میل پر بھیجا جائے گا۔'}
+                      {isOverseasProfile
+                        ? 'اوورسیز پروفائل: پاکستانی نمبر (03xx) دینے پر کوڈ موبائل SMS پر آئے گا، جبکہ غیر ملکی واٹس ایپ نمبر (+44, +1, +971) دینے پر کوڈ آپ کی ای میل پر بھیجا جائے گا۔'
+                        : 'اپنا فعال پاکستانی موبائل نمبر (03XX-XXXXXXX) درج کریں تاکہ آپ کو 6 ہندسوں کا SMS تصدیقی کوڈ موصول ہو سکے۔'}
                     </p>
                   </div>
                   {status?.my_verified && (
@@ -1094,14 +1093,14 @@ export default function ContactUnlockModal({
                       <form onSubmit={handleSendOtp} className="space-y-3">
                         <Input
                           label={
-                            isOverseasOtpMode
-                              ? 'International WhatsApp Number / واٹس ایپ نمبر (مع کنٹری کوڈ)'
-                              : 'Mobile / WhatsApp Number / موبائل یا واٹس ایپ نمبر'
+                            isOverseasProfile
+                              ? 'WhatsApp or Pakistani Mobile Number / واٹس ایپ یا پاکستانی موبائل نمبر'
+                              : 'Pakistani Mobile Number / پاکستانی موبائل نمبر'
                           }
                           placeholder={
-                            isOverseasOtpMode
-                              ? '+447700900123 or +971501234567 or +14155552671'
-                              : '03001234567 (Pakistan) or +447700900123 (Overseas)'
+                            isOverseasProfile
+                              ? '+447700900123 (Email OTP) or 03001234567 (SMS OTP)'
+                              : '03001234567 or +923001234567'
                           }
                           value={phoneNumber}
                           onChange={(e) => {
@@ -1110,9 +1109,11 @@ export default function ContactUnlockModal({
                           }}
                           disabled={sendingOtp}
                           helperText={
-                            isOverseasOtpMode
-                              ? `A 6-digit code will be sent to your registered email${status?.my_email ? ` (${status.my_email})` : ''} to confirm this WhatsApp number.`
-                              : 'Pakistan (+92/03xx): 6-digit code via SMS. Overseas (+44/+1/+971 etc.): 6-digit code via your registered Email.'
+                            isOverseasProfile
+                              ? (looksLikePakistaniPhone && trimmedPhoneInput
+                                  ? '📱 Pakistani number detected — 6-digit OTP will be sent via Mobile SMS.'
+                                  : `📧 Foreign WhatsApp number — 6-digit OTP will be sent to your registered email${status?.my_email ? ` (${status.my_email})` : ''}.`)
+                              : 'A 6-digit SMS verification code will be sent to this Pakistani number (max 5 sends/hour).'
                           }
                           required
                         />
@@ -1124,9 +1125,9 @@ export default function ContactUnlockModal({
                           loading={sendingOtp}
                           icon={Send}
                         >
-                          {isOverseasOtpMode
-                            ? 'Send 6-Digit Code to My Email / ای میل پر کوڈ بھیجیں'
-                            : 'Send 6-Digit Verification Code / تصدیقی کوڈ بھیجیں'}
+                          {isOverseasProfile && !(looksLikePakistaniPhone && trimmedPhoneInput)
+                            ? 'Send 6-Digit Code to Email / ای میل پر کوڈ بھیجیں'
+                            : 'Send 6-Digit SMS Code / موبائل پر SMS کوڈ بھیجیں'}
                         </Button>
                       </form>
                     ) : (

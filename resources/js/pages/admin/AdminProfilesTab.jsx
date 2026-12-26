@@ -231,7 +231,13 @@ export default function AdminProfilesTab() {
                     <div className="text-white font-medium">{p.user?.name || 'Unknown'}</div>
                     <div className="text-xs text-slate-400 font-mono">{p.user?.email}</div>
                   </td>
-                  <td className="px-5 py-3.5 text-slate-300 capitalize">{p.city || 'N/A'}</td>
+                  <td className="px-5 py-3.5 text-slate-300">
+                    {p.country && p.country !== 'Pakistan' ? (
+                      <span>🌍 {p.city || 'N/A'}, <strong className="text-cyan-300">{p.country}</strong></span>
+                    ) : (
+                      <span className="capitalize">{p.city || 'N/A'}</span>
+                    )}
+                  </td>
                   <td className="px-5 py-3.5 text-slate-300">{p.profession || 'N/A'}</td>
                   <td className="px-5 py-3.5">
                     <select
@@ -491,9 +497,52 @@ export default function AdminProfilesTab() {
                   </div>
                 )}
               </div>
-              <div className="p-3 bg-navy-800/80 rounded-xl border border-white/5">
-                <span className="text-slate-400 block mb-1">City</span>
-                <span className="font-semibold text-white capitalize">{selectedProfile.city || 'N/A'}</span>
+              <div className="p-3 bg-navy-800/80 rounded-xl border border-white/5 space-y-1.5">
+                <span className="text-slate-400 block">Country &amp; City</span>
+                <select
+                  value={selectedProfile.country || 'Pakistan'}
+                  onChange={async (e) => {
+                    const newCountry = e.target.value;
+                    if (window.confirm(`Are you sure you want to administratively change Country to "${newCountry}"?`)) {
+                      try {
+                        const res = await adminApi.updateProfileField(selectedProfile.id, 'country', newCountry);
+                        const nextCity = res.data?.city || selectedProfile.city;
+                        setSelectedProfile((prev) => ({ ...prev, country: newCountry, city: nextCity }));
+                        setMessage({ type: 'success', text: `Profile country updated to ${newCountry}.` });
+                        fetchProfiles(pagination.current_page);
+                      } catch (err) {
+                        alert(err.response?.data?.message || 'Failed to update country.');
+                      }
+                    }
+                  }}
+                  className="bg-navy-900 border border-slate-700 text-white rounded px-2 py-1 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-magenta-500 w-full"
+                >
+                  <option value="Pakistan">Pakistan</option>
+                  <option value="United Kingdom">United Kingdom (UK)</option>
+                  <option value="United States">United States (USA)</option>
+                  <option value="Canada">Canada</option>
+                  <option value="United Arab Emirates">United Arab Emirates (UAE)</option>
+                  <option value="Saudi Arabia">Saudi Arabia (KSA)</option>
+                  <option value="Australia">Australia</option>
+                  <option value="Qatar">Qatar</option>
+                  <option value="Kuwait">Kuwait</option>
+                  <option value="Oman">Oman</option>
+                  <option value="Bahrain">Bahrain</option>
+                  <option value="Germany">Germany</option>
+                  <option value="Italy">Italy</option>
+                  <option value="Spain">Spain</option>
+                  <option value="France">France</option>
+                  <option value="Norway">Norway</option>
+                  <option value="Ireland">Ireland</option>
+                  <option value="Malaysia">Malaysia</option>
+                  <option value="Turkey">Turkey</option>
+                  <option value="South Africa">South Africa</option>
+                  <option value="New Zealand">New Zealand</option>
+                  <option value="Other Overseas">Other Overseas Country</option>
+                </select>
+                <div className="text-[11px] text-slate-300">
+                  City: <strong className="text-white">{selectedProfile.city || 'N/A'}</strong>
+                </div>
               </div>
               <div className="p-3 bg-navy-800/80 rounded-xl border border-white/5">
                 <span className="text-slate-400 block mb-1">Religion & Sect</span>

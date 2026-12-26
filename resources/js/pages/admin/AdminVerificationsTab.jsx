@@ -70,6 +70,42 @@ export default function AdminVerificationsTab() {
 
   // Guardian CNIC DOB plausibility helper (Admin review aid only)
   const [guardianDobInput, setGuardianDobInput] = useState('');
+  const [switchingHolder, setSwitchingHolder] = useState(false);
+  const [holderRelationPick, setHolderRelationPick] = useState('father');
+
+  const handleSwitchHolderType = async (targetHolderType, relationOverride = null) => {
+    if (!selectedItem?.id) return;
+    const rel = targetHolderType === 'guardian' ? (relationOverride || holderRelationPick || 'father') : null;
+    const confirmLabel =
+      targetHolderType === 'candidate'
+        ? 'Candidate (Self)'
+        : `Parent / Guardian (${rel.toUpperCase()})`;
+
+    if (!window.confirm(`Switch this identity verification holder type to "${confirmLabel}"?`)) {
+      return;
+    }
+
+    setSwitchingHolder(true);
+    try {
+      const res = await adminApi.updateVerificationHolderType(selectedItem.id, {
+        holder_type: targetHolderType,
+        guardian_relation: rel,
+      });
+      const updated = res.data || {};
+      setSelectedItem((prev) => ({
+        ...prev,
+        ...updated,
+        holder_type: updated.holder_type || targetHolderType,
+        guardian_relation: updated.guardian_relation ?? rel,
+      }));
+      setMessage({ type: 'success', text: res.message || `Holder type switched to ${confirmLabel}.` });
+      fetchVerifications(pagination.current_page);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to switch holder type.');
+    } finally {
+      setSwitchingHolder(false);
+    }
+  };
 
   const calculateAge = (dobString) => {
     if (!dobString) return null;
@@ -1091,6 +1127,34 @@ export default function AdminVerificationsTab() {
                     )}
                   </p>
                 )}
+                {modalType === 'registered' && selectedItem.type === 'identity' && selectedItem.holder_type !== 'guardian' && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-navy-800/90 border border-slate-700 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-slate-300">
+                      Submitted as: <strong className="text-emerald-300">👤 Candidate (Self)</strong>
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <select
+                        value={holderRelationPick}
+                        onChange={(e) => setHolderRelationPick(e.target.value)}
+                        className="px-2 py-1 rounded bg-navy-900 border border-slate-700 text-[11px] text-white"
+                      >
+                        <option value="father">Father</option>
+                        <option value="mother">Mother</option>
+                        <option value="brother">Brother</option>
+                        <option value="sister">Sister</option>
+                        <option value="guardian">Guardian</option>
+                      </select>
+                      <button
+                        type="button"
+                        disabled={switchingHolder}
+                        onClick={() => handleSwitchHolderType('guardian', holderRelationPick)}
+                        className="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 font-bold text-[11px] transition disabled:opacity-50 cursor-pointer"
+                      >
+                        {switchingHolder ? 'Switching...' : '⇄ Switch to Parent/Guardian'}
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {modalType === 'registered' && selectedItem.type === 'identity' && selectedItem.holder_type === 'guardian' && (() => {
                   const candidateDob = selectedItem.user?.profile?.date_of_birth
                     ? String(selectedItem.user.profile.date_of_birth).substring(0, 10)
@@ -1104,10 +1168,21 @@ export default function AdminVerificationsTab() {
 
                   return (
                     <div className="mt-2 p-3 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-xs text-cyan-200 space-y-2.5">
-                      <div className="space-y-0.5">
-                        <div className="font-bold text-cyan-300">
-                          🛡️ Parent / Guardian ID Submission ({selectedItem.guardian_relation ? selectedItem.guardian_relation.toUpperCase() : 'GUARDIAN'}
-                          {selectedItem.guardian_name ? ` — ${selectedItem.guardian_name}` : ''})
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="font-bold text-cyan-300">
+                            🛡️ Parent / Guardian ID Submission ({selectedItem.guardian_relation ? selectedItem.guardian_relation.toUpperCase() : 'GUARDIAN'}
+                            {selectedItem.guardian_name ? ` — ${selectedItem.guardian_name}` : ''})
+                          </div>
+                          <button
+                            type="button"
+                            disabled={switchingHolder}
+                            onClick={() => handleSwitchHolderType('candidate')}
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold text-[11px] transition disabled:opacity-50 cursor-pointer"
+                            title="User accidentally picked Guardian instead of Self? Click to switch without re-upload"
+                          >
+                            {switchingHolder ? 'Switching...' : '⇄ Switch to Candidate (Self)'}
+                          </button>
                         </div>
                         <p className="text-[11px] text-slate-200 leading-relaxed">
                           Match the live selfie against the <strong>Parent/Guardian&apos;s CNIC</strong> (candidate photo was intentionally not collected). Approving will display the <strong>Parent / Guardian ID Submitted</strong> badge and lock Managed By to family/guardian.

@@ -30,8 +30,20 @@ class SendOtpRequest extends FormRequest
             if ($value === null || $value === '') {
                 return;
             }
+
+            $isOverseasUser = $this->isOverseasProfileUser();
+
+            // 1. Domestic Pakistan Profile: STRICTLY Pakistani mobile numbers (+92 / 03xx) for SMS OTP only
+            if (!$isOverseasUser) {
+                if ($this->parsePakistaniMobile((string) $value) === null) {
+                    $fail('Your profile country is Pakistan, so verification is only allowed via SMS on an active Pakistani mobile number (e.g. 03001234567).');
+                }
+                return;
+            }
+
+            // 2. Overseas Profile: Accepts either a Pakistani mobile number (SMS OTP) OR an International WhatsApp/mobile number (Email OTP)
             if ($this->parseAndNormalizePhone((string) $value) === null) {
-                $fail('For Pakistan enter a valid mobile number (e.g. 03001234567). For Overseas WhatsApp include country code with + (e.g. +447700900123 or +971501234567).');
+                $fail('Please enter a valid international WhatsApp number with +country code (e.g. +447700900123 or +971501234567), or a valid Pakistani mobile number (03001234567).');
             }
         };
 
@@ -59,6 +71,11 @@ class SendOtpRequest extends FormRequest
         ];
     }
 
+    public function isOverseasProfileUser(): bool
+    {
+        return (bool) $this->user()?->profile?->isOverseas();
+    }
+
     /**
      * Normalize phone number to standard E.164 format (e.g. +923001234567 or +447700900123).
      */
@@ -76,11 +93,26 @@ class SendOtpRequest extends FormRequest
         return str_starts_with($this->normalizedPhoneNumber(), '+92');
     }
 
+    private function parsePakistaniMobile(string $cleaned): ?string
+    {
+        if (preg_match('/^(?:(?:\+92)|(?:0092)|(?:92)|(?:0))?(3[0-9]{9})$/', $cleaned, $m)) {
+            return '+92' . $m[1];
+        }
+
+        return null;
+    }
+
     private function parseAndNormalizePhone(string $cleaned): ?string
     {
         // 1. Pakistani mobile number formats: +923xxxxxxxxx, 00923xxxxxxxxx, 923xxxxxxxxx, 03xxxxxxxxx, 3xxxxxxxxx
-        if (preg_match('/^(?:(?:\+92)|(?:0092)|(?:92)|(?:0))?(3[0-9]{9})$/', $cleaned, $m)) {
-            return '+92' . $m[1];
+        $pkMobile = $this->parsePakistaniMobile($cleaned);
+        if ($pkMobile !== null) {
+            return $pkMobile;
+        }
+
+        // Domestic Pakistan profile users cannot pass non-Pakistani numbers
+        if (!$this->isOverseasProfileUser()) {
+            return null;
         }
 
         // Reject malformed +92 / 0092 numbers so Pakistani typos don't slip through as international
@@ -106,8 +138,7 @@ class SendOtpRequest extends FormRequest
         }
 
         // 3. Convenience for overseas profile holders who omit '+' (e.g. 447700900123 or 971501234567)
-        $isUserOverseas = (bool) $this->user()?->profile?->isOverseas();
-        if ($isUserOverseas && !str_starts_with($cleaned, '92') && preg_match('/^[1-9][0-9]{8,14}$/', $cleaned)) {
+        if (!str_starts_with($cleaned, '92') && preg_match('/^[1-9][0-9]{8,14}$/', $cleaned)) {
             return '+' . $cleaned;
         }
 

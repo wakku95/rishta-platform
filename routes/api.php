@@ -241,6 +241,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/verifications/{id}/document/{side?}', [\App\Http\Controllers\Api\Admin\AdminVerificationController::class, 'viewDocument']);
     Route::post('/verifications/{id}/approve', [\App\Http\Controllers\Api\Admin\AdminVerificationController::class, 'approve']);
     Route::post('/verifications/{id}/reject', [\App\Http\Controllers\Api\Admin\AdminVerificationController::class, 'reject']);
+    Route::post('/verifications/{id}/holder-type', [\App\Http\Controllers\Api\Admin\AdminVerificationController::class, 'updateHolderType']);
     Route::delete('/verifications/{id}', [\App\Http\Controllers\Api\Admin\AdminVerificationController::class, 'destroy']);
     Route::post('/verifications/purge', [\App\Http\Controllers\Api\Admin\AdminVerificationController::class, 'purge']);
 

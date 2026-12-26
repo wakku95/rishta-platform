@@ -396,16 +396,19 @@ export default function EditProfilePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             <Select
-              label="Country of Residence"
+              label={isExistingProfile ? 'Country of Residence (Locked)' : 'Country of Residence'}
               name="country"
               value={formData.country || 'Pakistan'}
               onChange={handleChange}
               error={errors.country?.[0]}
               options={options.countries || FALLBACK_OPTIONS.countries}
+              disabled={isExistingProfile}
               helperText={
-                formData.country && formData.country !== 'Pakistan'
-                  ? '🌍 Overseas Mode: You can verify via NICOP/Passport and unlock contact using your international WhatsApp + Email OTP.'
-                  : undefined
+                isExistingProfile
+                  ? '🔒 Country of residence is locked once set. Contact RaabtaNow Support if an administrative update is required.'
+                  : formData.country && formData.country !== 'Pakistan'
+                  ? '🌍 Overseas Mode: Verify via NICOP/Passport and unlock contact using your international WhatsApp + Email OTP (or PK mobile SMS).'
+                  : 'Select carefully — Country cannot be changed after saving without contacting Support.'
               }
               required
             />

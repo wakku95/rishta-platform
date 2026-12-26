@@ -57,6 +57,7 @@ export const adminApi = {
   getVerification: (id) => api.get(`/admin/verifications/${id}`).then(r => r.data.data),
   approveVerification: (id, payload = {}) => api.post(`/admin/verifications/${id}/approve`, payload).then(r => r.data),
   rejectVerification: (id, reason) => api.post(`/admin/verifications/${id}/reject`, { reason }).then(r => r.data),
+  updateVerificationHolderType: (id, payload) => api.post(`/admin/verifications/${id}/holder-type`, payload).then(r => r.data),
   deleteVerification: (id) => api.delete(`/admin/verifications/${id}`).then(r => r.data),
   getDocumentUrl: (id, side = 'front') => `/api/admin/verifications/${id}/document/${side}`,
   getDocumentBlob: (id, side = 'front') => api.get(`/admin/verifications/${id}/document/${side}`, {

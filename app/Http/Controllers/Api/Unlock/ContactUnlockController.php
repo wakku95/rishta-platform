@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -136,6 +137,8 @@ class ContactUnlockController extends Controller
         $savedRolePhone = $unlock?->{"{$role}_phone"};
         $myOtpChannel = $unlock?->{"{$role}_otp_channel"}
             ?: ($savedRolePhone ? (str_starts_with((string) $savedRolePhone, '+92') ? 'sms' : 'email') : ($myIsOverseas ? 'email' : 'sms'));
+        $maxHourlySends = (int) config('rishta.otp.max_sends_per_hour', 5);
+        $hourlyKey = "contact-unlock-otp-hourly:user:{$user->id}";
 
         return $this->successResponse([
             'request_code' => $rishtaRequest->request_code,
@@ -158,6 +161,7 @@ class ContactUnlockController extends Controller
             'my_phone' => $savedRolePhone ?: $user->phone,
             'my_otp_channel' => $myOtpChannel,
             'cooldown_remaining' => $cooldownRemaining,
+            'hourly_attempts_remaining' => RateLimiter::remaining($hourlyKey, $maxHourlySends),
             'pending_payment' => $pendingPayment,
             'rejected_payment' => $rejectedPayment,
         ], 'Unlock status retrieved successfully.');
@@ -279,6 +283,25 @@ class ContactUnlockController extends Controller
                 'OTP_COOLDOWN_ACTIVE'
             );
         }
+
+        // 3b. Hourly Rate Limit Check (Max 5 OTP sends per hour per user to prevent SMS abuse)
+        $maxHourlySends = (int) config('rishta.otp.max_sends_per_hour', 5);
+        $hourlyKey = "contact-unlock-otp-hourly:user:{$user->id}";
+        if (RateLimiter::tooManyAttempts($hourlyKey, $maxHourlySends)) {
+            $retryAfterSeconds = RateLimiter::availableIn($hourlyKey);
+            $retryMinutes = max(1, (int) ceil($retryAfterSeconds / 60));
+            return $this->errorResponse(
+                "Maximum {$maxHourlySends} OTP requests allowed per hour. Please try again in {$retryMinutes} minute(s).",
+                [
+                    'retry_after_seconds' => $retryAfterSeconds,
+                    'hourly_attempts_remaining' => 0,
+                ],
+                Response::HTTP_TOO_MANY_REQUESTS,
+                'OTP_HOURLY_LIMIT_REACHED'
+            );
+        }
+
+        RateLimiter::hit($hourlyKey, 3600);
 
         // 4. Generate 6-digit numeric OTP and normalized phone
         $normalizedPhone = $request->normalizedPhoneNumber();

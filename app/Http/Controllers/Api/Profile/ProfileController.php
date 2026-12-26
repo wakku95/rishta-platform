@@ -108,6 +108,17 @@ class ProfileController extends Controller
                 );
             }
 
+            // Country of residence is locked once profile is created. Only Admin can update country upon verified user request.
+            $existingCountry = $profile->country ?: 'Pakistan';
+            if (isset($data['country']) && $data['country'] !== $existingCountry) {
+                return $this->errorResponse(
+                    'Country of residence cannot be modified once set. Please contact RaabtaNow Support if you require an administrative update.',
+                    ['country' => ['Country of residence cannot be modified once set.']],
+                    Response::HTTP_UNPROCESSABLE_ENTITY,
+                    'COUNTRY_LOCKED'
+                );
+            }
+
             // Date of Birth is locked once CNIC Identity Verification is approved
             if ($user->isIdentityVerified() && isset($data['date_of_birth']) && $profile->date_of_birth) {
                 $currentDob = $profile->date_of_birth->toDateString();
