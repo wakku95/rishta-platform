@@ -597,7 +597,7 @@ export default function ProposalsScreen({ navigation, route }) {
               return;
             }
             const result = await ImagePicker.launchImageLibraryAsync({
-              quality: 0.8,
+              quality: 0.65,
               allowsEditing: true,
             });
             if (!result.canceled && result.assets && result.assets.length > 0) {
@@ -614,7 +614,7 @@ export default function ProposalsScreen({ navigation, route }) {
               return;
             }
             const result = await ImagePicker.launchCameraAsync({
-              quality: 0.8,
+              quality: 0.65,
               allowsEditing: true,
             });
             if (!result.canceled && result.assets && result.assets.length > 0) {
@@ -733,7 +733,7 @@ export default function ProposalsScreen({ navigation, route }) {
               return;
             }
             const result = await ImagePicker.launchImageLibraryAsync({
-              quality: 0.8,
+              quality: 0.65,
               allowsEditing: true,
             });
             if (!result.canceled && result.assets && result.assets.length > 0) {
@@ -750,7 +750,7 @@ export default function ProposalsScreen({ navigation, route }) {
               return;
             }
             const result = await ImagePicker.launchCameraAsync({
-              quality: 0.8,
+              quality: 0.65,
               allowsEditing: true,
             });
             if (!result.canceled && result.assets && result.assets.length > 0) {
@@ -2907,6 +2907,9 @@ export default function ProposalsScreen({ navigation, route }) {
                     ]}
                     blurRadius={isHoldingPhoto ? 0 : 30}
                     resizeMode="contain"
+                    onError={() => {
+                      setViewerError('Photo could not be decoded on this device. Please tap Retry.');
+                    }}
                   />
                 ) : null}
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactUnlock;
 use App\Models\Payment;
 use App\Models\RishtaRequest;
+use App\Services\Media\ProposalPhotoOptimizer;
 use App\Services\Notification\PushNotificationService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -780,18 +781,30 @@ class AdminActivityController extends Controller
     {
         $rishtaRequest = RishtaRequest::find($id);
 
+        if (!$rishtaRequest) {
+            abort(404, 'Proposal not found.');
+        }
+
         $side = $request->query('side');
         if ($side === 'sender') {
+            $resolvedSide = 'sender';
             $photoPath = $rishtaRequest->sender_photo_path;
         } elseif ($side === 'receiver') {
+            $resolvedSide = 'receiver';
             $photoPath = $rishtaRequest->receiver_photo_path;
         } else {
             if (!empty($rishtaRequest->receiver_photo_path) && $rishtaRequest->receiver_photo_moderation_status === 'pending_review') {
+                $resolvedSide = 'receiver';
                 $photoPath = $rishtaRequest->receiver_photo_path;
             } elseif (!empty($rishtaRequest->sender_photo_path) && $rishtaRequest->sender_photo_moderation_status === 'pending_review') {
+                $resolvedSide = 'sender';
                 $photoPath = $rishtaRequest->sender_photo_path;
+            } elseif (!empty($rishtaRequest->receiver_photo_path)) {
+                $resolvedSide = 'receiver';
+                $photoPath = $rishtaRequest->receiver_photo_path;
             } else {
-                $photoPath = $rishtaRequest->receiver_photo_path ?: $rishtaRequest->sender_photo_path;
+                $resolvedSide = 'sender';
+                $photoPath = $rishtaRequest->sender_photo_path;
             }
         }
 
@@ -799,28 +812,28 @@ class AdminActivityController extends Controller
             abort(404, 'No photo uploaded.');
         }
 
-        if (Storage::disk('local')->exists($photoPath)) {
-            $mimeType = Storage::disk('local')->mimeType($photoPath) ?: 'image/jpeg';
-            return Storage::disk('local')->response($photoPath, null, [
-                'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline',
-                'Cache-Control' => 'no-store, no-cache, private',
-            ]);
-        }
-
         $fallbacks = [
             storage_path('app/private/' . $photoPath),
             storage_path('app/' . $photoPath),
         ];
 
-        foreach ($fallbacks as $fallback) {
-            if (file_exists($fallback)) {
-                return response()->file($fallback, [
-                    'Content-Type' => mime_content_type($fallback) ?: 'image/jpeg',
-                    'Content-Disposition' => 'inline',
-                    'Cache-Control' => 'no-store, no-cache, private',
-                ]);
-            }
+        $photoColumn = $resolvedSide === 'sender' ? 'sender_photo_path' : 'receiver_photo_path';
+        $resolved = ProposalPhotoOptimizer::resolveAndOptimizeExistingPhoto(
+            $rishtaRequest,
+            $photoColumn,
+            $photoPath,
+            $fallbacks,
+            1080,
+            82
+        );
+
+        if ($resolved) {
+            return response($resolved['bytes'], 200, [
+                'Content-Type' => $resolved['mime'],
+                'Content-Length' => (string) strlen($resolved['bytes']),
+                'Content-Disposition' => 'inline',
+                'Cache-Control' => 'no-store, no-cache, private',
+            ]);
         }
 
         abort(404, 'Photo file not found on server.');

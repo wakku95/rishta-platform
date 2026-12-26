@@ -18,37 +18,156 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
-const validateEmail = (rawEmail) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
-  const trimmed = rawEmail.trim().toLowerCase();
+const KNOWN_VALID_DOMAINS = new Set([
+  'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.co.in', 'yahoo.ca',
+  'yahoo.com.au', 'yahoo.com.pk', 'yahoo.fr', 'yahoo.de', 'ymail.com', 'rocketmail.com',
+  'hotmail.com', 'hotmail.co.uk', 'hotmail.fr', 'hotmail.de', 'outlook.com', 'outlook.co.uk',
+  'outlook.com.au', 'live.com', 'live.co.uk', 'msn.com', 'icloud.com', 'me.com', 'mac.com',
+  'aol.com', 'protonmail.com', 'proton.me', 'pm.me', 'zoho.com', 'gmx.com', 'mail.com', 'email.com',
+]);
 
-  if (!emailRegex.test(trimmed)) {
-    return 'Please enter a valid email address (e.g. name@domain.com).';
+const BLOCKED_PLACEHOLDER_DOMAINS = new Set([
+  'domain.com', 'yourdomain.com', 'mydomain.com', 'example.com', 'example.org', 'example.net',
+  'test.com', 'testing.com', 'localhost', 'invalid', 'mailinator.com', 'tempmail.com',
+  '10minutemail.com', 'guerrillamail.com', 'yopmail.com', 'trashmail.com',
+]);
+
+const TYPO_TLDS = {
+  comi: 'com', comm: 'com', comn: 'com', como: 'com', coml: 'com', comk: 'com',
+  comj: 'com', comu: 'com', coom: 'com', copm: 'com', con: 'com', cmo: 'com',
+  ocm: 'com', vom: 'com', xom: 'com', cim: 'com', cpm: 'com', cm: 'com', om: 'com',
+  neti: 'net', nett: 'net', orgi: 'org', orgg: 'org', 'edu.pki': 'edu.pk', 'com.pki': 'com.pk',
+};
+
+const MAJOR_PROVIDERS = {
+  gmail: { canonical: 'gmail.com', allowedTlds: ['com'] },
+  googlemail: { canonical: 'googlemail.com', allowedTlds: ['com'] },
+  yahoo: { canonical: 'yahoo.com', allowedTlds: ['com', 'co.uk', 'co.in', 'ca', 'com.au', 'com.pk', 'fr', 'de', 'es', 'it', 'co.jp', 'com.br', 'com.sg', 'com.my'] },
+  hotmail: { canonical: 'hotmail.com', allowedTlds: ['com', 'co.uk', 'fr', 'de', 'es', 'it', 'ca'] },
+  outlook: { canonical: 'outlook.com', allowedTlds: ['com', 'co.uk', 'com.au', 'fr', 'de', 'es', 'it', 'ca', 'sa', 'ae'] },
+  icloud: { canonical: 'icloud.com', allowedTlds: ['com'] },
+  protonmail: { canonical: 'protonmail.com', allowedTlds: ['com', 'ch'] },
+};
+
+const PROTECTED_STEMS = new Set([
+  'ymail', 'mail', 'email', 'gmx', 'live', 'msn', 'aol', 'zoho', 'me', 'mac', 'pm', 'proton', 'rocketmail',
+]);
+
+const editDistance = (a, b) => {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+};
+
+const collapseRepeats = (str) => str.replace(/(.)\1+/g, '$1');
+
+const validateEmail = (rawEmail) => {
+  const trimmed = (rawEmail || '').trim().toLowerCase();
+  const parts = trimmed.split('@');
+
+  if (!trimmed || parts.length !== 2) {
+    return 'Please enter a valid email address (e.g. yourname@gmail.com).';
   }
 
-  const parts = trimmed.split('@');
-  if (parts.length === 2) {
-    const domain = parts[1];
-    const typoMap = {
-      'gmail.co': 'gmail.com',
-      'yahoo.co': 'yahoo.com',
-      'hotmail.co': 'hotmail.com',
-      'outlook.co': 'outlook.com',
-      'icloud.co': 'icloud.com',
-      'gamil.com': 'gmail.com',
-      'gmai.com': 'gmail.com',
-      'gmial.com': 'gmail.com',
-      'gmaill.com': 'gmail.com',
-      'yaho.com': 'yahoo.com',
-      'yaho.co': 'yahoo.com',
-      'hotmial.com': 'hotmail.com',
-      'hotmaill.com': 'hotmail.com',
-      'outlok.com': 'outlook.com',
-    };
+  const [local, domain] = parts;
+  if (
+    !local ||
+    local.length > 64 ||
+    local.startsWith('.') ||
+    local.endsWith('.') ||
+    local.includes('..') ||
+    !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(local)
+  ) {
+    return 'Please enter a valid email address without spaces or invalid symbols.';
+  }
 
-    if (typoMap[domain]) {
-      return `Did you mean @${typoMap[domain]}? Please check your email address.`;
+  if (!domain || !domain.includes('.') || domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) {
+    return 'Please enter a complete email domain (e.g. @gmail.com).';
+  }
+
+  const labels = domain.split('.');
+  for (const label of labels) {
+    if (!label || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) {
+      return 'Please check your email domain spelling (e.g. @gmail.com).';
     }
+  }
+
+  const lastTld = labels[labels.length - 1];
+  if (!/^[a-z]{2,24}$/.test(lastTld)) {
+    return `Email ending (.${lastTld}) is invalid. Please check your email address.`;
+  }
+
+  if (BLOCKED_PLACEHOLDER_DOMAINS.has(domain)) {
+    return `Please enter your real personal email address (@${domain} cannot be used).`;
+  }
+
+  if (KNOWN_VALID_DOMAINS.has(domain)) {
+    return null;
+  }
+
+  const exactMap = {
+    'gmail.co': 'gmail.com', 'yahoo.co': 'yahoo.com', 'hotmail.co': 'hotmail.com',
+    'outlook.co': 'outlook.com', 'icloud.co': 'icloud.com', 'live.co': 'live.com', 'ymail.co': 'ymail.com',
+  };
+  if (exactMap[domain]) {
+    return `Did you mean ${local}@${exactMap[domain]}? Please check your email spelling.`;
+  }
+
+  const firstDot = domain.indexOf('.');
+  const sld = domain.slice(0, firstDot);
+  const tld = domain.slice(firstDot + 1);
+
+  let matchedProvider = MAJOR_PROVIDERS[sld] ? sld : null;
+  if (!matchedProvider && !PROTECTED_STEMS.has(sld)) {
+    const collapsedSld = collapseRepeats(sld);
+    for (const provider of Object.keys(MAJOR_PROVIDERS)) {
+      const collapsedProv = collapseRepeats(provider);
+      if (collapsedSld === collapsedProv) {
+        matchedProvider = provider;
+        break;
+      }
+      const sameStart = sld[0] === provider[0];
+      const transposedStart = sld.length >= 2 && sld[0] === provider[1] && sld[1] === provider[0];
+      if (sameStart || transposedStart) {
+        const dist = editDistance(sld, provider);
+        const colDist = editDistance(collapsedSld, collapsedProv);
+        if (provider.length === 5) {
+          const isTransposition = dist === 2 && sld.split('').sort().join('') === provider.split('').sort().join('');
+          if (dist <= 1 || colDist <= 1 || isTransposition) {
+            matchedProvider = provider;
+            break;
+          }
+        } else if (dist <= 2 || colDist <= 1) {
+          matchedProvider = provider;
+          break;
+        }
+      }
+    }
+  }
+
+  if (matchedProvider) {
+    const info = MAJOR_PROVIDERS[matchedProvider];
+    if (sld !== matchedProvider || !info.allowedTlds.includes(tld)) {
+      const fixedDomain = info.allowedTlds.includes(tld) ? `${matchedProvider}.${tld}` : info.canonical;
+      return `Did you mean ${local}@${fixedDomain}? Please check your email spelling.`;
+    }
+  }
+
+  if (TYPO_TLDS[tld]) {
+    return `Did you mean ${local}@${sld}.${TYPO_TLDS[tld]}? Please check your email spelling.`;
+  }
+  if (TYPO_TLDS[lastTld]) {
+    const fixedLabels = [...labels.slice(0, -1), TYPO_TLDS[lastTld]];
+    return `Did you mean ${local}@${fixedLabels.join('.')}? Please check your email spelling.`;
   }
 
   return null;

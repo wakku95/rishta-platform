@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Services\Auth\EmailAddressValidator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,31 +29,15 @@ class RegisterRequest extends FormRequest
                 'required',
                 'string',
                 'lowercase',
-                'email',
+                'email:rfc',
                 'max:255',
-                'unique:users,email',
                 function ($attribute, $value, $fail) {
-                    $domain = substr(strrchr($value, "@"), 1);
-                    $typoDomains = [
-                        'gmail.co' => 'gmail.com',
-                        'yahoo.co' => 'yahoo.com',
-                        'hotmail.co' => 'hotmail.com',
-                        'outlook.co' => 'outlook.com',
-                        'icloud.co' => 'icloud.com',
-                        'gamil.com' => 'gmail.com',
-                        'gmai.com' => 'gmail.com',
-                        'gmial.com' => 'gmail.com',
-                        'gmaill.com' => 'gmail.com',
-                        'yaho.com' => 'yahoo.com',
-                        'yaho.co' => 'yahoo.com',
-                        'hotmial.com' => 'hotmail.com',
-                        'hotmaill.com' => 'hotmail.com',
-                        'outlok.com' => 'outlook.com',
-                    ];
-                    if (isset($typoDomains[$domain])) {
-                        $fail("Did you mean @{$typoDomains[$domain]}? Please check your email address domain.");
+                    $error = EmailAddressValidator::validate((string) $value, true);
+                    if ($error !== null) {
+                        $fail($error);
                     }
                 },
+                'unique:users,email',
             ],
             'phone' => ['nullable', 'string', 'max:25', 'regex:/^[0-9+\-\s()]{7,25}$/'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],

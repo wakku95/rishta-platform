@@ -85,7 +85,71 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
     }
   };
 
-  const handleFileChange = (e) => {
+  const compressWebPhotoFile = (sourceFile, maxDim = 1080, quality = 0.82) =>
+    new Promise((resolve) => {
+      try {
+        if (!sourceFile || sourceFile.size <= 250 * 1024) {
+          resolve(sourceFile);
+          return;
+        }
+        const img = new window.Image();
+        const objectUrl = URL.createObjectURL(sourceFile);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) {
+            resolve(sourceFile);
+            return;
+          }
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.max(1, Math.round((h / w) * maxDim));
+              w = maxDim;
+            } else {
+              w = Math.max(1, Math.round((w / h) * maxDim));
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(sourceFile);
+            return;
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size >= sourceFile.size) {
+                resolve(sourceFile);
+                return;
+              }
+              const baseName = (sourceFile.name || 'proposal_photo').replace(/\.[a-zA-Z0-9]+$/, '');
+              const optimizedFile = new File([blob], `${baseName}.jpg`, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
+              });
+              resolve(optimizedFile);
+            },
+            'image/jpeg',
+            quality
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(sourceFile);
+        };
+        img.src = objectUrl;
+      } catch (_) {
+        resolve(sourceFile);
+      }
+    });
+
+  const handleFileChange = async (e) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
 
@@ -94,14 +158,19 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
       return;
     }
 
-    if (selected.size > 5 * 1024 * 1024) {
-      setError('Photo size must be less than 5MB.');
+    if (selected.size > 12 * 1024 * 1024) {
+      setError('Photo size must be less than 12MB.');
       return;
     }
 
     setError(null);
-    setFile(selected);
-    setPreview(URL.createObjectURL(selected));
+    const optimized = await compressWebPhotoFile(selected, 1080, 0.82);
+    if (optimized.size > 8 * 1024 * 1024) {
+      setError('Photo size must be less than 8MB.');
+      return;
+    }
+    setFile(optimized);
+    setPreview(URL.createObjectURL(optimized));
   };
 
   const handleUpload = async (e) => {

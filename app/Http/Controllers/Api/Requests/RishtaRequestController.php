@@ -11,6 +11,7 @@ use App\Http\Requests\RishtaRequest\CreateRishtaRequestRequest;
 use App\Http\Resources\RishtaRequestResource;
 use App\Models\Profile;
 use App\Models\RishtaRequest;
+use App\Services\Media\ProposalPhotoOptimizer;
 use App\Services\Notification\PushNotificationService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
@@ -809,16 +810,25 @@ class RishtaRequestController extends Controller
         }
 
         $request->validate([
-            'photo' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            'photo' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:8192'],
         ], [
             'photo.required' => 'Please select a photo to upload.',
             'photo.image' => 'The file must be an image (JPEG, PNG, WEBP).',
-            'photo.max' => 'Photo size must not exceed 5MB.',
+            'photo.max' => 'Photo size must not exceed 8MB.',
         ]);
 
         $file = $request->file('photo');
-        $filename = 'proposal_photo_' . $rishtaRequest->request_code . '_' . ($user->id === $rishtaRequest->sender_id ? 'sender' : 'receiver') . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $storedPath = $file->storeAs('private/proposal_photos', $filename, 'local');
+        $isSenderUpload = ($user->id === $rishtaRequest->sender_id);
+        $previousPath = $isSenderUpload ? $rishtaRequest->sender_photo_path : $rishtaRequest->receiver_photo_path;
+        $baseFilename = 'proposal_photo_' . $rishtaRequest->request_code . '_' . ($isSenderUpload ? 'sender' : 'receiver') . '_' . time();
+        $storedPath = ProposalPhotoOptimizer::storeOptimizedUploadedPhoto(
+            $file,
+            'private/proposal_photos',
+            $baseFilename,
+            $previousPath,
+            1080,
+            82
+        );
 
         if ($user->id === $rishtaRequest->sender_id) {
             $rishtaRequest->update([
@@ -905,56 +915,38 @@ class RishtaRequestController extends Controller
             ? ($rishtaRequest->receiver_photo_watermark_text ?: $rishtaRequest->photo_watermark_text)
             : ($rishtaRequest->sender_photo_watermark_text ?: $rishtaRequest->photo_watermark_text);
 
-        // Format base64 support for mobile React Native clients
-        if ($request->query('format') === 'base64') {
-            $bytes = null;
-            $mime = 'image/jpeg';
-            if (Storage::disk('local')->exists($photoPath)) {
-                $bytes = Storage::disk('local')->get($photoPath);
-                $mime = Storage::disk('local')->mimeType($photoPath) ?: 'image/jpeg';
-            } else {
-                foreach ($fallbacks as $fallback) {
-                    if (file_exists($fallback)) {
-                        $bytes = file_get_contents($fallback);
-                        $mime = mime_content_type($fallback) ?: 'image/jpeg';
-                        break;
-                    }
-                }
-            }
-            if ($bytes) {
-                return response()->json([
-                    'success' => true,
-                    'mime_type' => $mime,
-                    'base64' => 'data:' . $mime . ';base64,' . base64_encode($bytes),
-                    'watermark_level' => $watermarkLevel ?: 'medium',
-                    'watermark_text' => $watermarkText,
-                ]);
-            }
+        $photoColumn = $isSender ? 'receiver_photo_path' : 'sender_photo_path';
+        $resolved = ProposalPhotoOptimizer::resolveAndOptimizeExistingPhoto(
+            $rishtaRequest,
+            $photoColumn,
+            $photoPath,
+            $fallbacks,
+            1080,
+            82
+        );
+
+        if (!$resolved) {
             abort(404, 'Candidate photo file not found.');
         }
 
-        if (Storage::disk('local')->exists($photoPath)) {
-            $mimeType = Storage::disk('local')->mimeType($photoPath) ?: 'image/jpeg';
-            return Storage::disk('local')->response($photoPath, null, [
-                'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline',
-                'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+        // Format base64 support for mobile React Native clients
+        if ($request->query('format') === 'base64') {
+            return response()->json([
+                'success' => true,
+                'mime_type' => $resolved['mime'],
+                'base64' => 'data:' . $resolved['mime'] . ';base64,' . base64_encode($resolved['bytes']),
+                'watermark_level' => $watermarkLevel ?: 'medium',
+                'watermark_text' => $watermarkText,
             ]);
         }
 
-        foreach ($fallbacks as $fallback) {
-            if (file_exists($fallback)) {
-                return response()->file($fallback, [
-                    'Content-Type' => mime_content_type($fallback) ?: 'image/jpeg',
-                    'Content-Disposition' => 'inline',
-                    'X-Content-Type-Options' => 'nosniff',
-                    'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
-                ]);
-            }
-        }
-
-        abort(404, 'Candidate photo file not found.');
+        return response($resolved['bytes'], 200, [
+            'Content-Type' => $resolved['mime'],
+            'Content-Length' => (string) strlen($resolved['bytes']),
+            'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+        ]);
     }
 
     /**
@@ -982,30 +974,29 @@ class RishtaRequestController extends Controller
             abort(404, 'You have not uploaded a photo yet.');
         }
 
-        if (Storage::disk('local')->exists($photoPath)) {
-            $mimeType = Storage::disk('local')->mimeType($photoPath) ?: 'image/jpeg';
-            return Storage::disk('local')->response($photoPath, null, [
-                'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline',
-                'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
-            ]);
-        }
-
+        $myPhotoColumn = ($user->id === $rishtaRequest->sender_id) ? 'sender_photo_path' : 'receiver_photo_path';
         $fallbacks = [
             storage_path('app/private/' . $photoPath),
             storage_path('app/' . $photoPath),
         ];
 
-        foreach ($fallbacks as $fallback) {
-            if (file_exists($fallback)) {
-                return response()->file($fallback, [
-                    'Content-Type' => mime_content_type($fallback) ?: 'image/jpeg',
-                    'Content-Disposition' => 'inline',
-                    'X-Content-Type-Options' => 'nosniff',
-                    'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
-                ]);
-            }
+        $resolved = ProposalPhotoOptimizer::resolveAndOptimizeExistingPhoto(
+            $rishtaRequest,
+            $myPhotoColumn,
+            $photoPath,
+            $fallbacks,
+            1080,
+            82
+        );
+
+        if ($resolved) {
+            return response($resolved['bytes'], 200, [
+                'Content-Type' => $resolved['mime'],
+                'Content-Length' => (string) strlen($resolved['bytes']),
+                'Content-Disposition' => 'inline',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+            ]);
         }
 
         abort(404, 'Your photo file could not be found.');
