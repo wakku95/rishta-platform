@@ -691,22 +691,36 @@ class RishtaRequestController extends Controller
         }
 
         $request->validate([
-            'type' => ['required', 'string', 'in:photo,nic'],
+            'type' => ['required', 'string', 'in:photo,nic,decline_photo'],
         ]);
 
+        $rishtaRequest->checkAndApplyLazyExpiration();
+
         $type = $request->input('type');
+        if (in_array($type, ['photo', 'decline_photo'], true) && !$rishtaRequest->canExchangePhotos()) {
+            return $this->errorResponse(
+                'Photo exchange unlocks once the candidate sends their first reply (or accepts the proposal).',
+                [],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                'PHOTO_EXCHANGE_NOT_UNLOCKED'
+            );
+        }
+
         if ($type === 'photo') {
             $isSender = ($user->id === $rishtaRequest->sender_id);
+            $nextStatus = in_array($rishtaRequest->photo_request_status, ['sender_shared', 'receiver_shared', 'both_shared'], true)
+                ? $rishtaRequest->photo_request_status
+                : 'requested';
             if ($isSender) {
                 $rishtaRequest->update([
                     'sender_requested_photo' => true,
-                    'photo_request_status' => 'requested',
+                    'photo_request_status' => $nextStatus,
                     'photo_requested_by' => $user->id,
                 ]);
             } else {
                 $rishtaRequest->update([
                     'receiver_requested_photo' => true,
-                    'photo_request_status' => 'requested',
+                    'photo_request_status' => $nextStatus,
                     'photo_requested_by' => $user->id,
                 ]);
             }
@@ -714,16 +728,19 @@ class RishtaRequestController extends Controller
             // Send push notification to target candidate
             $targetUser = $isSender ? $rishtaRequest->receiver : $rishtaRequest->sender;
             if ($targetUser) {
-                $requesterName = $user->profile?->full_name ?? 'A candidate';
+                $requesterLabel = $user->profile?->profile_code
+                    ? "Candidate #{$user->profile->profile_code}"
+                    : 'A candidate';
+                $targetTab = $isSender ? 'received' : 'sent';
                 PushNotificationService::sendToUser(
                     $targetUser,
                     'Photo Request Received 📷',
-                    "{$requesterName} has requested to exchange photos for proposal #{$rishtaRequest->request_code}.",
+                    "{$requesterLabel} has requested to exchange photos for proposal #{$rishtaRequest->request_code}.",
                     [
                         'action' => 'photo_request',
                         'screen' => 'Proposals',
                         'params' => [
-                            'tab' => 'received',
+                            'tab' => $targetTab,
                             'request_code' => $rishtaRequest->request_code,
                         ],
                     ]
@@ -731,6 +748,22 @@ class RishtaRequestController extends Controller
             }
 
             $msg = 'Photo exchange requested. The candidate will be notified to review and exchange photos.';
+        } elseif ($type === 'decline_photo') {
+            $isSender = ($user->id === $rishtaRequest->sender_id);
+            $curStatus = (string) ($rishtaRequest->photo_request_status ?? 'none');
+            if ($isSender) {
+                $newStatus = ($curStatus === 'receiver_declined' || $curStatus === 'both_declined')
+                    ? 'both_declined'
+                    : 'sender_declined';
+            } else {
+                $newStatus = ($curStatus === 'sender_declined' || $curStatus === 'both_declined')
+                    ? 'both_declined'
+                    : 'receiver_declined';
+            }
+            $rishtaRequest->update([
+                'photo_request_status' => $newStatus,
+            ]);
+            $msg = 'Noted — the candidate will see that your family prefers to proceed without sharing photos.';
         } else {
             $rishtaRequest->update([
                 'nic_request_status' => 'requested',
@@ -762,6 +795,17 @@ class RishtaRequestController extends Controller
 
         if ($user->id !== $rishtaRequest->sender_id && $user->id !== $rishtaRequest->receiver_id) {
             return $this->errorResponse('Unauthorized to share photo for this proposal.', [], Response::HTTP_FORBIDDEN, 'UNAUTHORIZED_ACTION');
+        }
+
+        $rishtaRequest->checkAndApplyLazyExpiration();
+
+        if (!$rishtaRequest->canExchangePhotos()) {
+            return $this->errorResponse(
+                'Photo sharing unlocks once the candidate sends their first reply (or accepts the proposal).',
+                [],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                'PHOTO_EXCHANGE_NOT_UNLOCKED'
+            );
         }
 
         $request->validate([
@@ -817,6 +861,14 @@ class RishtaRequestController extends Controller
 
         if ($user->id !== $rishtaRequest->sender_id && $user->id !== $rishtaRequest->receiver_id && !$user->isAdmin()) {
             abort(403, 'Unauthorized to view photo for this proposal.');
+        }
+
+        // Security guard: Non-admins cannot view candidate photos on closed (declined/cancelled/expired) proposals
+        if (!$user->isAdmin()) {
+            $rishtaRequest->checkAndApplyLazyExpiration();
+            if (!in_array($rishtaRequest->status, [RishtaRequest::STATUS_PENDING, RishtaRequest::STATUS_ACCEPTED], true)) {
+                abort(403, 'Photo viewing is closed because this proposal is no longer active.');
+            }
         }
 
         // If current user is sender, they view receiver's photo; if receiver, they view sender's photo

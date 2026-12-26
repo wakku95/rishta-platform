@@ -169,7 +169,12 @@ class ProposalMessageController extends Controller
         }
 
         $cleanText = trim($validated['message']);
-        $inspection = ContactInfoDetector::inspect($cleanText);
+        $previousSenderTexts = $rishtaRequest->messages
+            ->filter(fn (ProposalMessage $m) => (int) $m->sender_id === (int) $user->id && $m->moderation_status !== ProposalMessage::STATUS_REJECTED)
+            ->pluck('message')
+            ->all();
+
+        $inspection = ContactInfoDetector::inspect($cleanText, $previousSenderTexts);
         $moderationMode = SystemSetting::getProposalMessageModerationMode();
 
         $needsReview = ($moderationMode === SystemSetting::MSG_MODE_REVIEW_ALL) || $inspection['flagged'];
@@ -247,6 +252,7 @@ class ProposalMessageController extends Controller
                 'unread_count' => 0,
                 'total_visible_messages' => 0,
                 'can_send_now' => false,
+                'can_exchange_photos' => false,
                 'blocked_reason' => 'unauthorized',
                 'last_message_preview' => null,
                 'last_message_at' => null,
@@ -326,6 +332,7 @@ class ProposalMessageController extends Controller
             'unread_count' => $unreadCount,
             'total_visible_messages' => $visibleMessages->count(),
             'can_send_now' => $canSendNow,
+            'can_exchange_photos' => $rishtaRequest->canExchangePhotos(),
             'blocked_reason' => $blockedReason,
             'last_message_preview' => $lastVisible ? mb_strimwidth($lastVisible->message, 0, 90, '...') : null,
             'last_message_at' => $lastVisible?->created_at?->toIso8601String(),

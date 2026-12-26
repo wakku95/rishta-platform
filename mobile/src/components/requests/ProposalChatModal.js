@@ -31,6 +31,7 @@ export default function ProposalChatModal({
   proposal,
   onMessagesUpdated,
   onAcceptProposal,
+  onPhotoAction,
 }) {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef(null);
@@ -121,6 +122,7 @@ export default function ProposalChatModal({
   const otherRemaining = summary?.other_remaining ?? proposal.chat_summary?.other_remaining ?? 5;
   const maxPerSide = summary?.max_per_side ?? 5;
   const canSendNow = summary ? summary.can_send_now : false;
+  const canExchangePhotos = Boolean(summary?.can_exchange_photos ?? proposal.can_exchange_photos);
   const blockedReason = summary?.blocked_reason;
 
   return (
@@ -184,6 +186,16 @@ export default function ProposalChatModal({
               اس پروفائل پر آپ کے {myRemaining} پیغامات باقی ہیں • دوسرے فریق کے {otherRemaining}/{maxPerSide} باقی ہیں
             </Text>
           </View>
+          {canExchangePhotos && onPhotoAction && (
+            <TouchableOpacity
+              onPress={() => onPhotoAction(proposal)}
+              style={styles.photoShortcutPill}
+              activeOpacity={0.78}
+            >
+              <Ionicons name="camera-outline" size={14} color={Colors.cyan[200]} />
+              <Text style={styles.photoShortcutText}>Photo</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         <KeyboardAvoidingView
@@ -451,6 +463,23 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Colors.slate[300],
     marginTop: 2,
+  },
+  photoShortcutPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginLeft: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: 'rgba(6, 182, 212, 0.2)',
+    borderWidth: 1,
+    borderColor: 'rgba(6, 182, 212, 0.45)',
+  },
+  photoShortcutText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: Colors.cyan[200],
   },
   scrollBody: {
     padding: 14,

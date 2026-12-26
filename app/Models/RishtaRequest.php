@@ -106,6 +106,53 @@ class RishtaRequest extends Model
         return $this->hasMany(ProposalMessage::class);
     }
 
+    /**
+     * Check whether the proposal receiver has sent at least 1 approved Q&A message.
+     */
+    public function hasApprovedReceiverMessage(): bool
+    {
+        try {
+            if ($this->relationLoaded('messages')) {
+                return $this->messages->contains(function (ProposalMessage $m) {
+                    return (int) $m->sender_id === (int) $this->receiver_id
+                        && $m->moderation_status === ProposalMessage::STATUS_APPROVED;
+                });
+            }
+
+            return $this->messages()
+                ->where('sender_id', $this->receiver_id)
+                ->where('moderation_status', ProposalMessage::STATUS_APPROVED)
+                ->exists();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Determine whether private photo request/exchange is unlocked for this proposal.
+     * Unlocked when:
+     * - Proposal is ACCEPTED (and approved, or already had Q&A/photo activity), OR
+     * - Proposal is PENDING (approved) AND receiver has sent at least 1 approved Q&A reply.
+     * Strictly FALSE for declined, cancelled, or expired proposals.
+     */
+    public function canExchangePhotos(): bool
+    {
+        $adminStatus = $this->admin_status ?? self::ADMIN_STATUS_APPROVED;
+
+        if ($this->status === self::STATUS_ACCEPTED) {
+            return $adminStatus === self::ADMIN_STATUS_APPROVED
+                || $this->hasApprovedReceiverMessage()
+                || !empty($this->sender_photo_path)
+                || !empty($this->receiver_photo_path);
+        }
+
+        if ($this->status === self::STATUS_PENDING && $adminStatus === self::ADMIN_STATUS_APPROVED) {
+            return $this->hasApprovedReceiverMessage();
+        }
+
+        return false;
+    }
+
     public static function generateActivePairHash(int $userId1, int $userId2): string
     {
         return min($userId1, $userId2) . '_' . max($userId1, $userId2);

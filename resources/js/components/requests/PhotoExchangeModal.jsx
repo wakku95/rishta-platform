@@ -25,6 +25,7 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
   // Secure viewer state
   const [viewerOpen, setViewerOpen] = useState(false);
   const [requestingPhoto, setRequestingPhoto] = useState(false);
+  const [decliningPhoto, setDecliningPhoto] = useState(false);
 
   const [error, setError] = useState(null);
   const [successMsg, setSuccessMsg] = useState(null);
@@ -40,6 +41,23 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
       setError(err.response?.data?.message || 'Failed to request photo from candidate.');
     } finally {
       setRequestingPhoto(false);
+    }
+  };
+
+  const handleDeclinePhotoSharing = async () => {
+    setDecliningPhoto(true);
+    setError(null);
+    try {
+      const res = await requestVerification(request.request_code, 'decline_photo');
+      setSuccessMsg(
+        res?.message ||
+          'Noted — the candidate will see that your family prefers to proceed without sharing photos.'
+      );
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not update photo preference.');
+    } finally {
+      setDecliningPhoto(false);
     }
   };
 
@@ -138,7 +156,7 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
           <div className="p-3 bg-gradient-to-r from-navy-900 to-navy-850 border border-cyan-500/30 rounded-xl text-xs text-cyan-200 flex items-start gap-2.5">
             <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong>100% Privacy & Admin Moderation:</strong> تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ بالکل مفت کھلتی ہیں۔
+              <strong>Admin-Moderated &amp; Watermarked:</strong> تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ بالکل مفت کھلتی ہیں۔ تصویر شیئر کرنا مکمل طور پر اختیاری (Optional) ہے۔
             </p>
           </div>
 
@@ -204,26 +222,36 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
                   )
                 ) : (
                   // Candidate hasn't uploaded yet
-                  <div className="flex flex-col items-center gap-3 py-6 text-slate-400">
-                    <Lock className="w-10 h-10 text-slate-500" />
-                    <p className="text-xs max-w-[220px] text-slate-300">
-                      {request.photo_requested_by_me
-                        ? 'آپ تصویر مانگ چکے ہیں۔ امیدوار کے اپلوڈ کرنے کا انتظار ہے۔'
-                        : 'امیدوار نے ابھی تک تصویر اپلوڈ نہیں کی۔ آپ درخواست بھیج سکتے ہیں۔'}
-                    </p>
-                    {!request.photo_requested_by_me && (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        icon={Camera}
-                        loading={requestingPhoto}
-                        onClick={handleRequestCandidatePhoto}
-                        className="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold mt-1 justify-center"
-                      >
-                        Request Photo / تصویر کی درخواست کریں
-                      </Button>
-                    )}
-                  </div>
+                  request.photo_declined_by_candidate ? (
+                    <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-200 text-xs flex flex-col items-center gap-2 my-4">
+                      <ShieldCheck className="w-8 h-8 text-amber-400" />
+                      <span className="font-bold">Family Prefers Not to Share Photos</span>
+                      <p className="text-[11px] text-slate-300 leading-relaxed">
+                        امیدوار کی فیملی تصویر شیئر کرنے کے بجائے سوال و جواب اور باہمی رضا مندی کے بعد فون پر بات کرنے کو ترجیح دیتی ہے۔
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 py-6 text-slate-400">
+                      <Lock className="w-10 h-10 text-slate-500" />
+                      <p className="text-xs max-w-[220px] text-slate-300">
+                        {request.photo_requested_by_me
+                          ? 'آپ تصویر مانگ چکے ہیں۔ امیدوار کے اپلوڈ کرنے کا انتظار ہے۔'
+                          : 'امیدوار نے ابھی تک تصویر اپلوڈ نہیں کی۔ آپ درخواست بھیج سکتے ہیں۔'}
+                      </p>
+                      {!request.photo_requested_by_me && (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          icon={Camera}
+                          loading={requestingPhoto}
+                          onClick={handleRequestCandidatePhoto}
+                          className="w-full sm:w-auto bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold mt-1 justify-center"
+                        >
+                          Request Photo / تصویر کی درخواست کریں
+                        </Button>
+                      )}
+                    </div>
+                  )
                 )}
               </div>
             </div>
@@ -308,6 +336,25 @@ export default function PhotoExchangeModal({ isOpen, onClose, request, onSuccess
                 >
                   Upload for Admin Review
                 </Button>
+              )}
+
+              {!request.my_photo_shared && !preview && (
+                request.photo_declined_by_me ? (
+                  <p className="text-[11px] text-amber-300/90 mt-2">
+                    ✓ You chose not to share a photo (you can still upload anytime above).
+                  </p>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={decliningPhoto}
+                    onClick={handleDeclinePhotoSharing}
+                    className="mt-2 text-[11px] text-slate-400 hover:text-amber-300 underline transition cursor-pointer"
+                  >
+                    {decliningPhoto
+                      ? 'Saving preference...'
+                      : 'Prefer not to share photo / تصویر شیئر نہیں کرنا چاہتے'}
+                  </button>
+                )
               )}
             </div>
           </div>

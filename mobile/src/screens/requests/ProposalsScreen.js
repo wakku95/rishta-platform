@@ -444,6 +444,82 @@ export default function ProposalsScreen({ navigation, route }) {
     );
   };
 
+  const handleDeclinePhoto = (proposal) => {
+    Alert.alert(
+      'Prefer Not to Share Photo / تصویر شیئر نہ کریں',
+      'Let the candidate know politely that your family prefers to proceed via Q&A and phone contact without sharing photos?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Confirm / تصدیق کریں',
+          onPress: async () => {
+            try {
+              const res = await requestsApi.requestVerification(
+                proposal.request_code || proposal.id,
+                'decline_photo'
+              );
+              setPhotoModalOpen(false);
+              fetchRequests(typeTab, statusFilter);
+              Alert.alert(
+                'Preference Saved',
+                res?.message || 'Candidate will see that your family prefers not to share photos.'
+              );
+            } catch (err) {
+              Alert.alert('Error', err.response?.data?.message || 'Could not update photo preference.');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleChatPhotoShortcut = (proposal) => {
+    const options = [];
+    if (
+      proposal.candidate_photo_shared &&
+      (proposal.can_view_candidate_photo || proposal.photo_moderation_status === 'approved')
+    ) {
+      options.push({
+        text: '📷 View Candidate Photo',
+        onPress: () => {
+          setChatModalOpen(false);
+          setTimeout(() => handleOpenPhotoViewer(proposal), 250);
+        },
+      });
+    } else if (!proposal.candidate_photo_shared && !proposal.photo_requested_by_me && !proposal.photo_declined_by_candidate) {
+      options.push({
+        text: '📷 Request Candidate Photo',
+        onPress: () => handleRequestPhoto(proposal),
+      });
+    }
+
+    if (!proposal.my_photo_shared) {
+      options.push({
+        text: '☁️ Upload & Share My Photo',
+        onPress: () => {
+          setChatModalOpen(false);
+          setTimeout(() => handleOpenPhotoUpload(proposal), 250);
+        },
+      });
+      if (!proposal.photo_declined_by_me) {
+        options.push({
+          text: '🛡️ Prefer Not to Share Photo',
+          onPress: () => handleDeclinePhoto(proposal),
+        });
+      }
+    }
+
+    options.push({ text: 'Close', style: 'cancel' });
+
+    Alert.alert(
+      'Private Photo Exchange / تصویر کا تبادلہ',
+      proposal.photo_declined_by_candidate
+        ? 'Note: Candidate family prefers to proceed without sharing photos.'
+        : 'All shared photos are reviewed by Admin and shown with dynamic viewer watermark protection.',
+      options
+    );
+  };
+
   const handleOpenPhotoViewer = async (proposal) => {
     setPhotoTarget(proposal);
     setIsHoldingPhoto(false);
@@ -1607,6 +1683,118 @@ export default function ProposalsScreen({ navigation, route }) {
                   </TouchableOpacity>
                 )}
 
+                {/* Pre-Acceptance Optional Private Photo Exchange (Unlocks after Receiver's 1st Reply) */}
+                {item.status === 'pending' && item.can_exchange_photos && (
+                  <View style={[styles.mutualTrustGate, { marginTop: 8, marginBottom: 4 }]}>
+                    <View style={styles.mutualStageHeader}>
+                      <Ionicons name="camera-outline" size={16} color={Colors.cyan[400]} />
+                      <Text style={styles.mutualStageTitle}>
+                        Optional Photo Exchange Unlocked / تصویر کا محفوظ تبادلہ
+                      </Text>
+                    </View>
+                    <Text style={styles.mutualStageSubtitle}>
+                      Q&amp;A conversation has started! You may optionally request or share watermarked photos before accepting (or politely skip photo sharing).
+                    </Text>
+
+                    {item.my_photo_moderation_status === 'rejected' && item.my_photo_rejection_notes && (
+                      <View style={styles.photoRejectionAlertBox}>
+                        <Ionicons name="alert-circle" size={16} color={Colors.rose[400]} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.photoRejectionTitle}>Photo Revision Requested:</Text>
+                          <Text style={styles.photoRejectionText}>"{item.my_photo_rejection_notes}"</Text>
+                          <TouchableOpacity
+                            style={styles.photoReuploadBtn}
+                            onPress={() => handleOpenPhotoUpload(item)}
+                          >
+                            <Ionicons name="cloud-upload" size={14} color={Colors.white} />
+                            <Text style={styles.photoReuploadBtnText}>Re-upload Clear Photo</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    )}
+
+                    <View style={styles.mutualActionsRow}>
+                      {/* A. Candidate Photo */}
+                      {item.candidate_photo_shared ? (
+                        item.can_view_candidate_photo || item.photo_moderation_status === 'approved' ? (
+                          <TouchableOpacity
+                            style={styles.photoViewBtn}
+                            onPress={() => handleOpenPhotoViewer(item)}
+                          >
+                            <Ionicons name="eye" size={14} color={Colors.white} />
+                            <Text style={styles.photoViewBtnText}>View Photo / تصویر دیکھیں</Text>
+                          </TouchableOpacity>
+                        ) : (
+                          <View style={styles.photoPendingBadge}>
+                            <Ionicons name="time-outline" size={14} color={Colors.gold[400]} />
+                            <Text style={styles.photoPendingBadgeText}>Candidate Photo In Review</Text>
+                          </View>
+                        )
+                      ) : item.photo_declined_by_candidate ? (
+                        <View style={styles.photoPendingBadge}>
+                          <Ionicons name="shield-checkmark-outline" size={14} color={Colors.gold[400]} />
+                          <Text style={styles.photoPendingBadgeText}>Family Prefers No Photo</Text>
+                        </View>
+                      ) : item.photo_requested_by_me ? (
+                        <View style={styles.photoPendingBadge}>
+                          <Ionicons name="time-outline" size={14} color={Colors.gold[400]} />
+                          <Text style={styles.photoPendingBadgeText}>Photo Requested (Awaiting Candidate)</Text>
+                        </View>
+                      ) : (
+                        <TouchableOpacity
+                          style={styles.photoReqBtn}
+                          onPress={() => handleRequestPhoto(item)}
+                        >
+                          <Ionicons name="camera-outline" size={14} color={Colors.cyan[300]} />
+                          <Text style={styles.photoReqBtnText}>Request Photo</Text>
+                        </TouchableOpacity>
+                      )}
+
+                      {/* B. My Photo */}
+                      {item.my_photo_shared ? (
+                        <View style={styles.photoMySharedBadge}>
+                          <Ionicons name="checkmark-circle" size={13} color={Colors.emerald[400]} />
+                          <Text style={styles.photoMySharedBadgeText}>
+                            {item.my_photo_moderation_status === 'approved' ? 'My Photo Approved ✅' : 'My Photo In Review'}
+                          </Text>
+                        </View>
+                      ) : item.photo_declined_by_me ? (
+                        <TouchableOpacity
+                          style={styles.photoPendingBadge}
+                          onPress={() => handleOpenPhotoUpload(item)}
+                        >
+                          <Ionicons name="shield-outline" size={13} color={Colors.gold[400]} />
+                          <Text style={styles.photoPendingBadgeText}>Photo Skipped (Tap to Upload)</Text>
+                        </TouchableOpacity>
+                      ) : item.photo_requested_by_candidate ? (
+                        <>
+                          <TouchableOpacity
+                            style={styles.photoUploadReqBtn}
+                            onPress={() => handleOpenPhotoUpload(item)}
+                          >
+                            <Ionicons name="camera" size={14} color={Colors.white} />
+                            <Text style={styles.photoUploadReqBtnText}>Candidate Asked for Photo (Upload)</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={styles.cnicPendingBadge}
+                            onPress={() => handleDeclinePhoto(item)}
+                          >
+                            <Text style={styles.cnicPendingBadgeText}>Prefer No Photo</Text>
+                          </TouchableOpacity>
+                        </>
+                      ) : (
+                        <TouchableOpacity
+                          style={styles.photoShareBtn}
+                          onPress={() => handleOpenPhotoUpload(item)}
+                        >
+                          <Ionicons name="cloud-upload-outline" size={13} color={Colors.magenta[300]} />
+                          <Text style={styles.photoShareBtnText}>Share My Photo</Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </View>
+                )}
+
                 {/* Sent Actions (When Pending) */}
                 {isSender && item.status === 'pending' && (
                   <View style={styles.actionRow}>
@@ -1754,6 +1942,11 @@ export default function ProposalsScreen({ navigation, route }) {
                                 <Text style={styles.photoPendingBadgeText}>Candidate Photo In Review</Text>
                               </View>
                             )
+                          ) : item.photo_declined_by_candidate ? (
+                            <View style={styles.photoPendingBadge}>
+                              <Ionicons name="shield-checkmark-outline" size={14} color={Colors.gold[400]} />
+                              <Text style={styles.photoPendingBadgeText}>Family Prefers No Photo</Text>
+                            </View>
                           ) : item.photo_requested_by_me ? (
                             <View style={styles.photoPendingBadge}>
                               <Ionicons name="time-outline" size={14} color={Colors.gold[400]} />
@@ -1777,14 +1970,30 @@ export default function ProposalsScreen({ navigation, route }) {
                                 {item.my_photo_moderation_status === 'approved' ? 'My Photo Approved ✅' : 'My Photo In Review'}
                               </Text>
                             </View>
-                          ) : item.photo_requested_by_candidate ? (
+                          ) : item.photo_declined_by_me ? (
                             <TouchableOpacity
-                              style={styles.photoUploadReqBtn}
+                              style={styles.photoPendingBadge}
                               onPress={() => handleOpenPhotoUpload(item)}
                             >
-                              <Ionicons name="camera" size={14} color={Colors.white} />
-                              <Text style={styles.photoUploadReqBtnText}>Candidate Asked for Photo (Upload)</Text>
+                              <Ionicons name="shield-outline" size={13} color={Colors.gold[400]} />
+                              <Text style={styles.photoPendingBadgeText}>Photo Skipped (Tap to Upload)</Text>
                             </TouchableOpacity>
+                          ) : item.photo_requested_by_candidate ? (
+                            <>
+                              <TouchableOpacity
+                                style={styles.photoUploadReqBtn}
+                                onPress={() => handleOpenPhotoUpload(item)}
+                              >
+                                <Ionicons name="camera" size={14} color={Colors.white} />
+                                <Text style={styles.photoUploadReqBtnText}>Candidate Asked for Photo (Upload)</Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                style={styles.cnicPendingBadge}
+                                onPress={() => handleDeclinePhoto(item)}
+                              >
+                                <Text style={styles.cnicPendingBadgeText}>Prefer No Photo</Text>
+                              </TouchableOpacity>
+                            </>
                           ) : (
                             <TouchableOpacity
                               style={styles.photoShareBtn}
@@ -2842,9 +3051,9 @@ export default function ProposalsScreen({ navigation, route }) {
                 <View style={styles.securityWarningCard}>
                   <Ionicons name="shield-checkmark" size={18} color={Colors.cyan[400]} />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.securityWarningTitle}>100% Privacy & Admin Moderation</Text>
+                    <Text style={styles.securityWarningTitle}>Admin-Moderated &amp; Watermarked</Text>
                     <Text style={styles.securityWarningText}>
-                      تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ بالکل مفت کھلتی ہیں۔
+                      تمام تصاویر پہلے ایڈمن سے منظور ہوتی ہیں اور دیکھنے والے کے شناختی واٹر مارک کے ساتھ بالکل مفت کھلتی ہیں۔ تصویر شیئر کرنا مکمل طور پر اختیاری ہے۔
                     </Text>
                   </View>
                 </View>
@@ -2874,6 +3083,17 @@ export default function ProposalsScreen({ navigation, route }) {
                   onPress={handleSubmitUploadPhoto}
                   style={{ marginTop: 10, backgroundColor: Colors.magenta[600] }}
                 />
+
+                {photoTarget && !photoTarget.my_photo_shared && !photoTarget.photo_declined_by_me && (
+                  <TouchableOpacity
+                    onPress={() => handleDeclinePhoto(photoTarget)}
+                    style={{ alignSelf: 'center', paddingVertical: 6 }}
+                  >
+                    <Text style={{ fontSize: 12, color: Colors.gold[400], textDecorationLine: 'underline', fontWeight: '600' }}>
+                      Prefer not to share photo / تصویر شیئر نہیں کرنا چاہتے
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
             <Button
@@ -2996,9 +3216,16 @@ export default function ProposalsScreen({ navigation, route }) {
           setChatProposal(null);
           fetchRequests();
         }}
-        proposal={chatProposal}
+        proposal={
+          (chatProposal &&
+            requests.find(
+              (r) => String(r.request_code || r.id) === String(chatProposal.request_code || chatProposal.id)
+            )) ||
+          chatProposal
+        }
         onMessagesUpdated={() => fetchRequests()}
         onAcceptProposal={(propItem) => handleInitiateAccept(propItem)}
+        onPhotoAction={(propItem) => handleChatPhotoShortcut(propItem)}
       />
     </SafeAreaView>
   );

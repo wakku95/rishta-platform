@@ -132,6 +132,13 @@ class RishtaRequestResource extends JsonResource
             'receiver_questions' => $receiverQuestions,
             'sender_answers' => $senderAnswers,
             'photo_request_status' => $this->photo_request_status ?? 'none',
+            'can_exchange_photos' => $this->resource->canExchangePhotos(),
+            'photo_declined_by_me' => $isSender
+                ? (empty($this->sender_photo_path) && in_array($this->photo_request_status, ['sender_declined', 'both_declined'], true))
+                : (empty($this->receiver_photo_path) && in_array($this->photo_request_status, ['receiver_declined', 'both_declined'], true)),
+            'photo_declined_by_candidate' => $isSender
+                ? (empty($this->receiver_photo_path) && in_array($this->photo_request_status, ['receiver_declined', 'both_declined'], true))
+                : (empty($this->sender_photo_path) && in_array($this->photo_request_status, ['sender_declined', 'both_declined'], true)),
             'photo_requested_by_me' => ($isSender ? (bool) $this->sender_requested_photo : (bool) $this->receiver_requested_photo) || ($this->photo_requested_by === $currentUserId),
             'photo_requested_by_candidate' => ($isSender ? (bool) $this->receiver_requested_photo : (bool) $this->sender_requested_photo) || (!empty($this->photo_requested_by) && $this->photo_requested_by !== $currentUserId),
             'my_photo_shared' => $isSender ? !empty($this->sender_photo_path) : !empty($this->receiver_photo_path),

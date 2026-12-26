@@ -8,6 +8,7 @@ import {
   RefreshCw,
   CheckCircle,
   Lock,
+  Camera,
 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
@@ -26,6 +27,7 @@ export default function ProposalChatModal({
   request,
   onMessagesUpdated,
   onAcceptProposal,
+  onOpenPhotoExchange,
 }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -108,6 +110,7 @@ export default function ProposalChatModal({
   const otherRemaining = summary?.other_remaining ?? request.chat_summary?.other_remaining ?? 5;
   const maxPerSide = summary?.max_per_side ?? 5;
   const canSendNow = summary ? summary.can_send_now : false;
+  const canExchangePhotos = Boolean(summary?.can_exchange_photos ?? request.can_exchange_photos);
   const blockedReason = summary?.blocked_reason;
 
   return (
@@ -159,6 +162,17 @@ export default function ProposalChatModal({
             <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-navy-950/70 border border-white/10 text-slate-300">
               Other side: <strong className="text-white">{otherRemaining}/{maxPerSide}</strong> left
             </span>
+            {canExchangePhotos && onOpenPhotoExchange && (
+              <button
+                type="button"
+                onClick={() => onOpenPhotoExchange(request)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/40 text-[11px] font-bold text-cyan-200 transition cursor-pointer"
+                title="Private Photo Exchange"
+              >
+                <Camera className="w-3.5 h-3.5 text-cyan-300" />
+                <span>Photo</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={loadMessages}

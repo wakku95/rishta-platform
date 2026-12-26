@@ -1196,17 +1196,24 @@ export default function RequestsPage() {
                   </div>
                 )}
 
-                {/* Mutual Trust & Next Steps Gate (Phase 4.5) */}
-                {req.status === 'accepted' && req.admin_status === 'approved' && (!req.receiver_questions || req.sender_answers) && (
+                {/* Mutual Trust & Photo Exchange Gate (Unlocked on Pending after Receiver's 1st Reply, OR on Accepted) */}
+                {((req.status === 'accepted' && req.admin_status === 'approved' && (!req.receiver_questions || req.sender_answers)) ||
+                  (req.status === 'pending' && req.can_exchange_photos)) && (
                   <div className="w-full mt-2 p-3.5 bg-gradient-to-r from-navy-900 via-navy-850 to-navy-900 border border-magenta-500/30 rounded-xl space-y-2.5 shadow-sm">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                       <div>
                         <span className="text-xs font-bold text-white flex items-center gap-1.5">
                           <Sparkles className="w-4 h-4 text-magenta-400" />
-                          <span>Stage: Mutual Q&A Completed / سوال و جواب کا مرحلہ مکمل</span>
+                          <span>
+                            {req.status === 'accepted'
+                              ? 'Stage: Mutual Q&A Completed / سوال و جواب کا مرحلہ مکمل'
+                              : 'Optional Private Photo Exchange Unlocked / تصویر کا محفوظ تبادلہ (اختیاری)'}
+                          </span>
                         </span>
                         <p className="text-[11px] text-slate-400 mt-0.5">
-                          Carefully evaluate candidate answers. You may exchange photos with candidate before deciding to unlock contact details.
+                          {req.status === 'accepted'
+                            ? 'Carefully evaluate candidate answers. You may exchange photos with candidate before deciding to unlock contact details.'
+                            : 'Q&A conversation has started! You may optionally request or exchange watermarked photos before accepting (or politely skip photo sharing).'}
                         </p>
                       </div>
 
@@ -1222,6 +1229,17 @@ export default function RequestsPage() {
                           >
                             📷 View Candidate Photo
                           </Button>
+                        ) : req.photo_declined_by_candidate ? (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            icon={Camera}
+                            onClick={() => { setSelectedRequest(req); setPhotoModalOpen(true); }}
+                            className="text-xs font-semibold text-amber-300 border-amber-500/35"
+                            title="Candidate family prefers proceeding without photo exchange"
+                          >
+                            📷 Family Prefers No Photo
+                          </Button>
                         ) : req.photo_requested_by_candidate && req.photo_requested_by_me ? (
                           <Button
                             size="sm"
@@ -1230,7 +1248,11 @@ export default function RequestsPage() {
                             onClick={() => { setSelectedRequest(req); setPhotoModalOpen(true); }}
                             className="text-xs font-bold bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-sm"
                           >
-                            {req.my_photo_shared ? '📷 Mutual Photo: Awaiting Candidate' : '📷 Mutual Exchange: Upload My Photo'}
+                            {req.my_photo_shared
+                              ? '📷 Mutual Photo: Awaiting Candidate'
+                              : req.photo_declined_by_me
+                              ? '📷 Photo Skipped (Manage)'
+                              : '📷 Mutual Exchange: Upload My Photo'}
                           </Button>
                         ) : req.photo_requested_by_candidate ? (
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1241,7 +1263,11 @@ export default function RequestsPage() {
                               onClick={() => { setSelectedRequest(req); setPhotoModalOpen(true); }}
                               className="text-xs font-bold bg-gradient-to-r from-magenta-600 to-pink-600 text-white shadow-sm"
                             >
-                              {req.my_photo_shared ? '📷 Photo Exchanged' : '📷 Candidate Requested Photo (Upload)'}
+                              {req.my_photo_shared
+                                ? '📷 Photo Exchanged'
+                                : req.photo_declined_by_me
+                                ? '📷 Photo Skipped (Manage)'
+                                : '📷 Candidate Requested Photo (Respond)'}
                             </Button>
                             {!req.photo_requested_by_me && (
                               <Button
@@ -1274,22 +1300,18 @@ export default function RequestsPage() {
                             size="sm"
                             variant="secondary"
                             icon={Camera}
-                            disabled={actionLoading}
-                            onClick={() => {
-                              setPhotoRequestTarget(req);
-                              setConfirmPhotoRequestOpen(true);
-                            }}
-                            className="text-xs font-semibold"
+                            onClick={() => { setSelectedRequest(req); setPhotoModalOpen(true); }}
+                            className="text-xs font-semibold text-cyan-300 border-cyan-500/35 hover:bg-cyan-500/10"
                           >
-                            Request Photo
+                            📷 Request / Share Photo
                           </Button>
                         )}
 
-                        {/* CNIC Verified Status Badge (Safe & Admin Audited) */}
+                        {/* CNIC Status Badge */}
                         {req.candidate_nic_shared || req.candidate_is_identity_verified ? (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-emerald-300 bg-emerald-950/40 border border-emerald-500/30 rounded-lg shadow-sm">
                             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                            <span>CNIC & Identity Verified ✅</span>
+                            <span>CNIC Submitted ✅</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] text-slate-400 bg-slate-900/50 border border-slate-750 rounded-lg">
@@ -1298,19 +1320,39 @@ export default function RequestsPage() {
                           </span>
                         )}
 
-                        {/* Unlock Contact */}
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          icon={Unlock}
-                          onClick={() => {
-                            setUnlockRequest(req);
-                            setUnlockModalOpen(true);
-                          }}
-                          className="font-bold text-xs bg-gradient-to-r from-magenta-500 to-purple-600 shadow-md text-white"
-                        >
-                          Satisfied? Unlock Contact
-                        </Button>
+                        {/* Unlock Contact (Only when Accepted) OR Accept Proposal CTA (for Receiver when Pending) */}
+                        {req.status === 'accepted' ? (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            icon={Unlock}
+                            onClick={() => {
+                              setUnlockRequest(req);
+                              setUnlockModalOpen(true);
+                            }}
+                            className="font-bold text-xs bg-gradient-to-r from-magenta-500 to-purple-600 shadow-md text-white"
+                          >
+                            {req.is_contact_unlocked ? 'View Unlocked Contact' : 'Satisfied? Unlock Contact'}
+                          </Button>
+                        ) : !req.is_sender ? (
+                          <Button
+                            variant="success"
+                            size="sm"
+                            icon={CheckCircle}
+                            onClick={() => {
+                              setSelectedRequest(req);
+                              const isVerified = Boolean(req.i_am_identity_verified || user?.is_identity_verified);
+                              if (!isVerified) {
+                                setIdentityGateOpen(true);
+                              } else {
+                                setConfirmAcceptOpen(true);
+                              }
+                            }}
+                            className="font-bold text-xs shadow-sm"
+                          >
+                            Satisfied? Accept Proposal
+                          </Button>
+                        ) : null}
                       </div>
                     </div>
                   </div>
@@ -1436,7 +1478,10 @@ export default function RequestsPage() {
           setPhotoModalOpen(false);
           setSelectedRequest(null);
         }}
-        request={selectedRequest}
+        request={
+          (selectedRequest && requests.find((r) => r.request_code === selectedRequest.request_code)) ||
+          selectedRequest
+        }
         onSuccess={() => {
           fetchRequests(activeTab, page, statusFilter);
         }}
@@ -1522,8 +1567,15 @@ export default function RequestsPage() {
             setChatRequest(null);
             fetchRequests();
           }}
-          request={chatRequest}
+          request={
+            requests.find((r) => r.request_code === chatRequest.request_code) || chatRequest
+          }
           onMessagesUpdated={() => fetchRequests()}
+          onOpenPhotoExchange={(reqItem) => {
+            setChatModalOpen(false);
+            setSelectedRequest(reqItem);
+            setPhotoModalOpen(true);
+          }}
           onAcceptProposal={(reqItem) => {
             setSelectedRequest(reqItem);
             const isVerified = Boolean(reqItem.i_am_identity_verified || user?.is_identity_verified);
