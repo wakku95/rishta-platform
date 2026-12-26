@@ -479,7 +479,7 @@ export default function VerificationScreen({ navigation }) {
                         آپ کا شناختی کارڈ (CNIC) اور لائیو تصویر مکمل طور پر محفوظ اور پرائیویٹ رکھی جاتی ہے۔ یہ دستاویزات کسی بھی دوسرے صارف، امیدوار یا عوام کے ساتھ ہرگز شیئر نہیں کی جائیں گی۔ یہ صرف تصدیق (Verification) کے لیے ایڈمن ٹیم کے پاس محفوظ رہتی ہیں تاکہ جعلی پروفائلز کا سدِباب ہو سکے۔
                       </Text>
                       <Text style={styles.privacyCardEnglish}>
-                        Your CNIC documents and live selfie are strictly encrypted. They will NEVER be displayed on your profile or shared with other candidates. Used solely for one-time admin verification.
+                        Your CNIC / NICOP / Overseas Passport documents and live selfie are strictly encrypted. They will NEVER be displayed on your profile or shared with other candidates. Used solely for one-time admin verification.
                       </Text>
                     </View>
                   </View>
@@ -579,37 +579,37 @@ export default function VerificationScreen({ navigation }) {
 
                 <Text style={styles.sectionTitle}>
                   {holderType === 'guardian'
-                    ? 'Parent / Guardian CNIC Documents'
-                    : 'CNIC Documents / شناختی کارڈ'}
+                    ? 'Parent / Guardian ID (CNIC / NICOP / Passport)'
+                    : 'Identity Documents (CNIC / NICOP / Passport)'}
                 </Text>
 
-                {/* 1. CNIC Front */}
+                {/* 1. CNIC / NICOP / Passport Front */}
                 <DocumentUploadBox
                   label={
                     holderType === 'guardian'
-                      ? '1. Guardian CNIC Front / سرپرست شناختی کارڈ فرنٹ *'
-                      : '1. CNIC Front / شناختی کارڈ کا سامنے کا رخ *'
+                      ? '1. Guardian CNIC / NICOP / Passport Front *'
+                      : '1. CNIC / NICOP / Passport Front *'
                   }
                   hint="Select a clear photo from gallery or camera"
                   icon="card-outline"
-                  buttonText="Select CNIC Front (Gallery / Camera)"
+                  buttonText="Select ID Front (Gallery / Camera)"
                   image={frontImage}
-                  onPress={() => pickImage(setFrontImage, 'CNIC Front')}
+                  onPress={() => pickImage(setFrontImage, 'ID Front')}
                   onRemove={() => setFrontImage(null)}
                 />
 
-                {/* 2. CNIC Back */}
+                {/* 2. CNIC / NICOP / Passport Back */}
                 <DocumentUploadBox
                   label={
                     holderType === 'guardian'
-                      ? '2. Guardian CNIC Back / سرپرست شناختی کارڈ بیک *'
-                      : '2. CNIC Back / شناختی کارڈ کی پشت *'
+                      ? '2. Guardian CNIC / NICOP / Passport Back *'
+                      : '2. CNIC / NICOP / Passport Back (or Info Page) *'
                   }
                   hint="Select a clear photo from gallery or camera"
                   icon="card-outline"
-                  buttonText="Select CNIC Back (Gallery / Camera)"
+                  buttonText="Select ID Back (Gallery / Camera)"
                   image={backImage}
-                  onPress={() => pickImage(setBackImage, 'CNIC Back')}
+                  onPress={() => pickImage(setBackImage, 'ID Back')}
                   onRemove={() => setBackImage(null)}
                 />
 
@@ -630,7 +630,7 @@ export default function VerificationScreen({ navigation }) {
                 />
 
                 <Button
-                  title="Submit CNIC for Audit"
+                  title="Submit ID / CNIC for Audit"
                   variant="gold"
                   size="lg"
                   loading={submitting}

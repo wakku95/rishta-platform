@@ -32,6 +32,7 @@ class ProfilePreference extends Model
         'preferred_gender',
         'min_age',
         'max_age',
+        'preferred_countries',
         'preferred_cities',
         'preferred_religion',
         'preferred_sect',
@@ -53,6 +54,7 @@ class ProfilePreference extends Model
             'max_age' => 'integer',
             'min_height' => 'integer',
             'max_height' => 'integer',
+            'preferred_countries' => 'array',
             'preferred_cities' => 'array',
             'preferred_marital_status' => 'array',
         ];

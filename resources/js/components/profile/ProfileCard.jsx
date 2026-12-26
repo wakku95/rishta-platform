@@ -164,9 +164,18 @@ export default function ProfileCard({ profile, isInitiallyShortlisted = false, o
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-magenta-400 mt-1">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-magenta-400 mt-1 flex-wrap">
               <MapPin className="w-3.5 h-3.5 shrink-0" />
-              <span>{profile.city}</span>
+              <span>
+                {profile.is_overseas
+                  ? (profile.location_display || `${profile.city}, ${profile.country}`)
+                  : profile.city}
+              </span>
+              {profile.is_overseas && (
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  🌍 Overseas
+                </span>
+              )}
             </div>
           </div>
         </div>

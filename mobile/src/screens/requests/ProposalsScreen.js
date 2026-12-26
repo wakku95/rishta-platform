@@ -2453,10 +2453,21 @@ export default function ProposalsScreen({ navigation, route }) {
                   </View>
                 ) : null}
 
+                {contactData.country && contactData.country !== 'Pakistan' ? (
+                  <View style={styles.contactItemRow}>
+                    <Text style={styles.contactItemLabel}>Country / ملک:</Text>
+                    <Text style={[styles.contactItemVal, { fontSize: 13, color: Colors.cyan[300] }]}>
+                      🌍 {contactData.country}
+                    </Text>
+                  </View>
+                ) : null}
+
                 <View style={styles.contactInstructionBox}>
                   <Ionicons name="shield-checkmark" size={16} color={Colors.emerald[400]} />
                   <Text style={styles.contactInstructionText}>
-                    This contact has been verified via SMS OTP and CNIC audit. Please reach out directly with mutual respect and Islamic etiquette.
+                    {contactData.otp_channel === 'email'
+                      ? 'Overseas WhatsApp confirmed via Registered Email OTP & ID audit. Please reach out directly with mutual respect and Islamic etiquette.'
+                      : 'This contact has been verified via SMS OTP and ID audit. Please reach out directly with mutual respect and Islamic etiquette.'}
                   </Text>
                 </View>
 
@@ -2522,27 +2533,35 @@ export default function ProposalsScreen({ navigation, route }) {
               <View style={styles.contactLockedCard}>
                 <Ionicons name="phone-portrait-outline" size={36} color={Colors.magenta[400]} style={{ alignSelf: 'center', marginBottom: 10 }} />
                 <Text style={[styles.contactLockedTitle, { color: Colors.white }]}>
-                  Verify Mobile Number / فون نمبر کی تصدیق
+                  Verify Mobile / WhatsApp • رابطہ نمبر کی تصدیق
                 </Text>
                 <Text style={styles.contactLockedDesc}>
-                  {unlockStatus?.unlocked_via_credit
-                    ? 'Unlock credit applied! To ensure safety and authenticity, please verify your mobile number via OTP.'
-                    : 'Payment verified! To ensure safety and authenticity, please verify your mobile number via OTP.'}
+                  {unlockStatus?.my_is_overseas
+                    ? `🌍 Overseas Mode: Enter your international WhatsApp number with +country code (e.g. +44, +1, +971, +966). A 6-digit OTP will be sent free to your registered email${unlockStatus?.my_email ? ` (${unlockStatus.my_email})` : ''}.`
+                    : 'Pakistan numbers (03xx) receive SMS OTP. Overseas users can enter their international WhatsApp with +country code (e.g. +447700900123) to verify via Email OTP.'}
                 </Text>
 
                 {otpStep === 'input_phone' ? (
                   <View style={{ width: '100%', marginTop: 12 }}>
-                    <Text style={styles.fieldLabel}>Mobile Phone Number (03XX-XXXXXXX):</Text>
+                    <Text style={styles.fieldLabel}>
+                      {unlockStatus?.my_is_overseas
+                        ? 'International WhatsApp Number (with +country code):'
+                        : 'Mobile / WhatsApp Number (03xx or +country code):'}
+                    </Text>
                     <TextInput
                       style={[styles.textArea, { minHeight: 44, marginTop: 6 }]}
                       value={unlockPhone}
                       onChangeText={setUnlockPhone}
-                      placeholder="03001234567"
+                      placeholder={unlockStatus?.my_is_overseas ? '+447700900123 or +971501234567' : '03001234567 or +447700900123'}
                       placeholderTextColor={Colors.slate[500]}
                       keyboardType="phone-pad"
                     />
                     <Button
-                      title="Send OTP Code / کوڈ حاصل کریں"
+                      title={
+                        unlockStatus?.my_is_overseas || (unlockPhone.trim().startsWith('+') && !unlockPhone.trim().startsWith('+92'))
+                          ? 'Send 6-Digit Code to Email / ای میل پر کوڈ بھیجیں'
+                          : 'Send Verification Code / کوڈ حاصل کریں'
+                      }
                       variant="primary"
                       loading={sendingOtp}
                       onPress={handleSendOtp}
@@ -2777,7 +2796,10 @@ export default function ProposalsScreen({ navigation, route }) {
                   </View>
 
                   <Text style={{ fontSize: 10, color: Colors.slate[400], lineHeight: 14 }}>
-                    💡 Send Rs. {liveFeeFormatted} from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, NayaPay, SadaPay, or Raast) to Account Number or IBAN above, then submit TID and screenshot below.
+                    💡 Pakistan: Send Rs. {liveFeeFormatted} from any bank/wallet app (Askari, HBL, Meezan, JazzCash, Easypaisa, SadaPay, NayaPay, Raast) to Account Number or IBAN above.
+                  </Text>
+                  <Text style={{ fontSize: 10, color: Colors.cyan[300], lineHeight: 14, marginTop: 3 }}>
+                    🌍 Overseas: Transfer Rs. {liveFeeFormatted} PKR equivalent directly to the IBAN above via Wise, Remitly, TapTap Send, Roshan Digital, or family in Pakistan, then upload receipt screenshot.
                   </Text>
                 </View>
 

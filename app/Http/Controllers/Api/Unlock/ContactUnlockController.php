@@ -10,6 +10,7 @@ use App\Models\ContactUnlock;
 use App\Models\RishtaRequest;
 use App\Models\SystemSetting;
 use App\Notifications\ContactDetailsUnlockedNotification;
+use App\Notifications\OverseasContactOtpNotification;
 use App\Services\Credits\CreditAndCnicService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -129,6 +130,12 @@ class ContactUnlockController extends Controller
         }
 
         $feeConfig = SystemSetting::getContactUnlockFeeConfig();
+        $userProfile = $user->profile;
+        $myIsOverseas = (bool) $userProfile?->isOverseas();
+        $myCountry = $userProfile?->country ?: 'Pakistan';
+        $savedRolePhone = $unlock?->{"{$role}_phone"};
+        $myOtpChannel = $unlock?->{"{$role}_otp_channel"}
+            ?: ($savedRolePhone ? (str_starts_with((string) $savedRolePhone, '+92') ? 'sms' : 'email') : ($myIsOverseas ? 'email' : 'sms'));
 
         return $this->successResponse([
             'request_code' => $rishtaRequest->request_code,
@@ -141,11 +148,15 @@ class ContactUnlockController extends Controller
             'unlock_has_discount' => $feeConfig['has_discount'],
             'currency' => $feeConfig['currency'],
             'my_role' => $role,
+            'my_country' => $myCountry,
+            'my_is_overseas' => $myIsOverseas,
+            'my_email' => $user->email,
             'my_verified' => $myVerified,
             'other_verified' => $otherVerified,
             'is_unlocked' => (bool) $unlock?->isUnlocked(),
             'unlocked_at' => $unlock?->unlocked_at?->toIso8601String(),
-            'my_phone' => $unlock?->{"{$role}_phone"},
+            'my_phone' => $savedRolePhone ?: $user->phone,
+            'my_otp_channel' => $myOtpChannel,
             'cooldown_remaining' => $cooldownRemaining,
             'pending_payment' => $pendingPayment,
             'rejected_payment' => $rejectedPayment,
@@ -271,33 +282,58 @@ class ContactUnlockController extends Controller
 
         // 4. Generate 6-digit numeric OTP and normalized phone
         $normalizedPhone = $request->normalizedPhoneNumber();
+        $isPakistaniSms = $request->isPakistaniMobile();
+        $otpChannel = $isPakistaniSms ? 'sms' : 'email';
         $otp = sprintf('%06d', random_int(100000, 999999));
         $expiryMinutes = (int) config('rishta.otp.expiry_minutes', 10);
 
         // 5. Update Unlock State
         $unlock->update([
             "{$role}_phone" => $normalizedPhone,
+            "{$role}_otp_channel" => $otpChannel,
             "{$role}_otp_hash" => Hash::make($otp),
             "{$role}_otp_sent_at" => now(),
             "{$role}_otp_expires_at" => now()->addMinutes($expiryMinutes),
             "{$role}_otp_attempts" => 0, // Fresh code resets attempts
         ]);
 
-        // 6. Dispatch SMS
-        $dispatched = $this->smsService->sendSms(
-            $normalizedPhone,
-            "Your RaabtaNow verification code is: {$otp}. Valid for {$expiryMinutes} minutes."
-        );
+        // 6. Dispatch OTP via SMS (+92 Pakistan) or Registered Email (Overseas International WhatsApp)
+        if ($isPakistaniSms) {
+            $dispatched = $this->smsService->sendSms(
+                $normalizedPhone,
+                "Your RaabtaNow verification code is: {$otp}. Valid for {$expiryMinutes} minutes."
+            );
 
-        if (!$dispatched) {
-            Log::warning("[SMS] Failed to send OTP to {$normalizedPhone} for request {$request_code}");
+            if (!$dispatched) {
+                Log::warning("[SMS] Failed to send OTP to {$normalizedPhone} for request {$request_code}");
+            }
+
+            return $this->successResponse([
+                'phone' => $normalizedPhone,
+                'channel' => 'sms',
+                'expires_in_minutes' => $expiryMinutes,
+                'cooldown_seconds' => $cooldownSeconds,
+            ], 'Verification code sent via SMS to your mobile phone.');
+        }
+
+        try {
+            $user->notify(new OverseasContactOtpNotification(
+                $otp,
+                $normalizedPhone,
+                $expiryMinutes,
+                $rishtaRequest->request_code
+            ));
+        } catch (\Throwable $e) {
+            Log::warning("[Email OTP] Failed to send overseas unlock OTP to {$user->email} for request {$request_code}: {$e->getMessage()}");
         }
 
         return $this->successResponse([
             'phone' => $normalizedPhone,
+            'channel' => 'email',
+            'email' => $user->email,
             'expires_in_minutes' => $expiryMinutes,
             'cooldown_seconds' => $cooldownSeconds,
-        ], 'Verification code sent to your mobile phone.');
+        ], "Overseas WhatsApp mode: A 6-digit verification code has been sent to your registered email ({$user->email}).");
     }
 
     /**
@@ -515,19 +551,28 @@ class ContactUnlockController extends Controller
         if ($role === 'sender') {
             $otherUser = $rishtaRequest->receiver;
             $otherPhone = $unlock->receiver_phone;
+            $otherChannel = $unlock->receiver_otp_channel;
             $otherProfile = $rishtaRequest->receiver?->profile;
         } else {
             $otherUser = $rishtaRequest->sender;
             $otherPhone = $unlock->sender_phone;
+            $otherChannel = $unlock->sender_otp_channel;
             $otherProfile = $rishtaRequest->sender?->profile;
         }
 
-        $cleanPhoneForWhatsapp = ltrim($otherPhone, '+');
+        $resolvedChannel = $otherChannel ?: (str_starts_with((string) $otherPhone, '+92') ? 'sms' : 'email');
+        $cleanPhoneForWhatsapp = ltrim((string) $otherPhone, '+');
 
         return $this->successResponse([
             'profile_code' => $otherProfile?->profile_code ?? 'Candidate',
             'name' => $otherUser->name,
+            'country' => $otherProfile?->country ?: 'Pakistan',
+            'is_overseas' => (bool) $otherProfile?->isOverseas(),
             'phone' => $otherPhone,
+            'otp_channel' => $resolvedChannel,
+            'verification_label' => $resolvedChannel === 'email'
+                ? 'Overseas WhatsApp (Confirmed via Email OTP)'
+                : 'SMS OTP Verified Mobile',
             'whatsapp_url' => "https://wa.me/{$cleanPhoneForWhatsapp}",
             'email' => $otherUser->email,
             'unlocked_at' => $unlock->unlocked_at->toIso8601String(),

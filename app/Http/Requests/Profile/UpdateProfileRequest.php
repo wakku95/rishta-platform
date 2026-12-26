@@ -19,10 +19,22 @@ class UpdateProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $merges = [];
+
         if ($this->has('date_of_birth') && is_string($this->input('date_of_birth'))) {
-            $this->merge([
-                'date_of_birth' => ProfileOptions::normalizeDateOfBirth($this->input('date_of_birth')),
-            ]);
+            $merges['date_of_birth'] = ProfileOptions::normalizeDateOfBirth($this->input('date_of_birth'));
+        }
+
+        if ($this->has('country') && is_string($this->input('country'))) {
+            $merges['country'] = trim((string) $this->input('country'));
+        }
+
+        if ($this->has('city') && is_string($this->input('city'))) {
+            $merges['city'] = trim((string) $this->input('city'));
+        }
+
+        if (!empty($merges)) {
+            $this->merge($merges);
         }
     }
 
@@ -41,7 +53,10 @@ class UpdateProfileRequest extends FormRequest
             'date_of_birth' => ['sometimes', 'required', 'date', 'date_format:Y-m-d', 'before_or_equal:' . $maxDate, 'after_or_equal:' . $minDate],
             'religion' => ['sometimes', 'required', 'string', Rule::in(array_keys(ProfileOptions::RELIGIONS))],
             'sect' => ['nullable', 'string', Rule::in(array_keys(ProfileOptions::SECTS))],
-            'city' => ['sometimes', 'required', 'string', Rule::in(array_keys(ProfileOptions::CITIES))],
+            'country' => ['sometimes', 'required', 'string', Rule::in(array_keys(ProfileOptions::COUNTRIES))],
+            'city' => ($this->input('country') ?? $this->user()?->profile?->country ?? 'Pakistan') === 'Pakistan'
+                ? ['sometimes', 'required', 'string', Rule::in(array_keys(ProfileOptions::CITIES))]
+                : ['sometimes', 'required', 'string', 'min:2', 'max:60', 'regex:/^[\pL\s.\-\'()]+$/u'],
             'education' => ['sometimes', 'required', 'string', Rule::in(array_keys(ProfileOptions::EDUCATIONS))],
             'profession' => ['sometimes', 'required', 'string', Rule::in(array_keys(ProfileOptions::PROFESSIONS))],
             'marital_status' => [

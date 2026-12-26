@@ -25,6 +25,7 @@ class Profile extends Model
         'date_of_birth',
         'religion',
         'sect',
+        'country',
         'city',
         'education',
         'profession',
@@ -88,9 +89,15 @@ class Profile extends Model
             if (empty($profile->profile_code)) {
                 $profile->profile_code = static::generateUniqueProfileCode();
             }
+            if (empty($profile->country)) {
+                $profile->country = 'Pakistan';
+            }
         });
 
         static::saving(function (Profile $profile) {
+            if (empty($profile->country)) {
+                $profile->country = 'Pakistan';
+            }
             if ($profile->religion !== 'Islam') {
                 $profile->sect = null;
             }
@@ -145,6 +152,37 @@ class Profile extends Model
     public function inquiries(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(ProfileInquiry::class);
+    }
+
+    /**
+     * Whether this candidate resides outside Pakistan.
+     */
+    public function isOverseas(): bool
+    {
+        return !empty($this->country) && $this->country !== 'Pakistan';
+    }
+
+    /**
+     * Human-friendly location string (e.g. "Lahore" for Pakistan, "London, United Kingdom" for overseas).
+     */
+    public function getLocationDisplayAttribute(): string
+    {
+        $city = trim((string) $this->city);
+        $country = trim((string) ($this->country ?: 'Pakistan'));
+
+        if ($country === '' || $country === 'Pakistan') {
+            return $city;
+        }
+
+        if ($city === '' || strcasecmp($city, $country) === 0) {
+            return $country;
+        }
+
+        if (stripos($city, $country) !== false) {
+            return $city;
+        }
+
+        return "{$city}, {$country}";
     }
 
     /**
@@ -248,7 +286,10 @@ class Profile extends Model
             if (!empty($prefs->min_age) && !empty($prefs->max_age)) {
                 $score += 4;
             }
-            if (!empty($prefs->preferred_cities) && count($prefs->preferred_cities) > 0) {
+            if (
+                (!empty($prefs->preferred_cities) && count($prefs->preferred_cities) > 0) ||
+                (!empty($prefs->preferred_countries) && count($prefs->preferred_countries) > 0)
+            ) {
                 $score += 4;
             }
             if (!empty($prefs->preferred_religion)) {

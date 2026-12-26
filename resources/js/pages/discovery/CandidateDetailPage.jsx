@@ -412,18 +412,18 @@ export default function CandidateDetailPage() {
             <span className="text-2xl sm:text-3xl font-serif font-extrabold text-white">
               {profile.age} years
             </span>
-            {citySlug ? (
+            {citySlug && !profile.is_overseas ? (
               <Link
                 to={`/${citySlug}`}
                 className="text-xs font-semibold text-magenta-400 hover:text-magenta-300 capitalize flex items-center gap-1 mt-0.5 transition-colors"
               >
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                {profile.city}, Pakistan
+                {profile.city}, {profile.country || 'Pakistan'}
               </Link>
             ) : (
-              <span className="text-xs font-semibold text-magenta-400 capitalize flex items-center gap-1 mt-0.5">
+              <span className="text-xs font-semibold text-magenta-400 flex items-center gap-1 mt-0.5">
                 <MapPin className="w-3.5 h-3.5 shrink-0" />
-                {profile.city}, Pakistan
+                {profile.is_overseas ? '🌍 ' : ''}{profile.city}, {profile.country || 'Pakistan'}
               </span>
             )}
           </div>
@@ -532,6 +532,12 @@ export default function CandidateDetailPage() {
               <div className="flex justify-between py-0.5">
                 <span className="text-slate-400 font-medium">Faith & Sect</span>
                 <span className="font-bold text-white">{faithDisplay}</span>
+              </div>
+              <div className="flex justify-between py-0.5">
+                <span className="text-slate-400 font-medium">Country</span>
+                <span className="font-bold text-white">
+                  {profile.is_overseas ? `🌍 ${profile.country}` : (profile.country || 'Pakistan')}
+                </span>
               </div>
               <div className="flex justify-between py-0.5">
                 <span className="text-slate-400 font-medium">Current City</span>

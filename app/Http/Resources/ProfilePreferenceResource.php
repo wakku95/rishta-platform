@@ -19,6 +19,7 @@ class ProfilePreferenceResource extends JsonResource
             'preferred_gender' => $this->preferred_gender,
             'min_age' => $this->min_age,
             'max_age' => $this->max_age,
+            'preferred_countries' => $this->preferred_countries ?? [],
             'preferred_cities' => $this->preferred_cities ?? [],
             'preferred_religion' => $this->preferred_religion,
             'preferred_sect' => $this->preferred_religion === 'Islam' ? $this->preferred_sect : null,

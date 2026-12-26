@@ -29,6 +29,31 @@ class ProfileOptions
         'Prefer not to say' => 'Prefer not to say',
     ];
 
+    public const COUNTRIES = [
+        'Pakistan' => 'Pakistan',
+        'United Kingdom' => 'United Kingdom (UK)',
+        'United States' => 'United States (USA)',
+        'Canada' => 'Canada',
+        'United Arab Emirates' => 'United Arab Emirates (UAE)',
+        'Saudi Arabia' => 'Saudi Arabia (KSA)',
+        'Australia' => 'Australia',
+        'Qatar' => 'Qatar',
+        'Kuwait' => 'Kuwait',
+        'Oman' => 'Oman',
+        'Bahrain' => 'Bahrain',
+        'Germany' => 'Germany',
+        'Italy' => 'Italy',
+        'Spain' => 'Spain',
+        'France' => 'France',
+        'Norway' => 'Norway',
+        'Ireland' => 'Ireland',
+        'Malaysia' => 'Malaysia',
+        'Turkey' => 'Turkey',
+        'South Africa' => 'South Africa',
+        'New Zealand' => 'New Zealand',
+        'Other Overseas' => 'Other Overseas Country',
+    ];
+
     public const CITIES = [
         'Karachi' => 'Karachi',
         'Lahore' => 'Lahore',
@@ -136,6 +161,7 @@ class ProfileOptions
             'genders' => static::formatOptions(static::GENDERS),
             'religions' => static::formatOptions(static::RELIGIONS),
             'sects' => static::formatOptions(static::SECTS),
+            'countries' => static::formatOptions(static::COUNTRIES),
             'cities' => static::formatOptions(static::CITIES),
             'educations' => static::formatOptions(static::EDUCATIONS),
             'professions' => static::formatOptions(static::PROFESSIONS),

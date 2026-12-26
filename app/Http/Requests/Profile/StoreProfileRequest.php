@@ -19,10 +19,25 @@ class StoreProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $merges = [];
+
         if ($this->has('date_of_birth') && is_string($this->input('date_of_birth'))) {
-            $this->merge([
-                'date_of_birth' => ProfileOptions::normalizeDateOfBirth($this->input('date_of_birth')),
-            ]);
+            $merges['date_of_birth'] = ProfileOptions::normalizeDateOfBirth($this->input('date_of_birth'));
+        }
+
+        // Backwards-compatible default for older mobile app clients that do not send 'country'
+        if (!$this->filled('country')) {
+            $merges['country'] = $this->user()?->profile?->country ?: 'Pakistan';
+        } else {
+            $merges['country'] = trim((string) $this->input('country'));
+        }
+
+        if ($this->has('city') && is_string($this->input('city'))) {
+            $merges['city'] = trim((string) $this->input('city'));
+        }
+
+        if (!empty($merges)) {
+            $this->merge($merges);
         }
     }
 
@@ -47,7 +62,10 @@ class StoreProfileRequest extends FormRequest
                 'string',
                 Rule::in(array_keys(ProfileOptions::SECTS)),
             ],
-            'city' => ['required', 'string', Rule::in(array_keys(ProfileOptions::CITIES))],
+            'country' => ['nullable', 'string', Rule::in(array_keys(ProfileOptions::COUNTRIES))],
+            'city' => $this->input('country', 'Pakistan') === 'Pakistan'
+                ? ['required', 'string', Rule::in(array_keys(ProfileOptions::CITIES))]
+                : ['required', 'string', 'min:2', 'max:60', 'regex:/^[\pL\s.\-\'()]+$/u'],
             'education' => ['required', 'string', Rule::in(array_keys(ProfileOptions::EDUCATIONS))],
             'profession' => ['required', 'string', Rule::in(array_keys(ProfileOptions::PROFESSIONS))],
             'marital_status' => [
@@ -78,6 +96,7 @@ class StoreProfileRequest extends FormRequest
             'date_of_birth.after_or_equal' => 'Please enter a realistic date of birth.',
             'height.min' => 'Height must be at least 120 cm (approx 3\'11").',
             'height.max' => 'Height must not exceed 230 cm (approx 7\'6").',
+            'city.regex' => 'Please enter a valid city name (letters only, without numbers or symbols).',
         ];
     }
 }

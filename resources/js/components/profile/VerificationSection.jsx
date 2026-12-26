@@ -231,11 +231,11 @@ export default function VerificationSection() {
         <div className="p-5 rounded-2xl bg-navy-850 border border-slate-750 space-y-4 flex flex-col justify-between">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-white">Identity (CNIC / NIC)</span>
+              <span className="text-sm font-bold text-white">Identity (CNIC / NICOP / Passport)</span>
               {renderStatusBadge(identity)}
             </div>
             <p className="text-xs text-slate-300 leading-relaxed font-normal">
-              Confirm your identity with a secure CNIC submission. Documents are private and never shared publicly.
+              Confirm your identity with a secure CNIC, NICOP, POC, or Overseas Passport submission. Documents are private and never shared publicly.
             </p>
 
             {isEligibleForCnicCredit && identity?.status !== 'approved' && (
@@ -277,7 +277,7 @@ export default function VerificationSection() {
                   setIdentityModalOpen(true);
                 }}
               >
-                {identity?.status === 'rejected' ? 'Re-submit CNIC' : 'Submit CNIC'}
+                {identity?.status === 'rejected' ? 'Re-submit ID' : 'Submit ID / CNIC'}
               </Button>
             )}
           </div>
@@ -342,7 +342,7 @@ export default function VerificationSection() {
         title={
           <div className="flex items-center gap-2 text-white font-bold">
             <ShieldCheck className="w-5 h-5 text-magenta-400 shrink-0" />
-            <span>Identity Verification: CNIC & Face Photo</span>
+            <span>Identity Verification: CNIC / NICOP / Passport &amp; Face Photo</span>
           </div>
         }
       >
@@ -357,7 +357,7 @@ export default function VerificationSection() {
               آپ کا شناختی کارڈ (CNIC) اور لائیو تصویر مکمل طور پر محفوظ اور پرائیویٹ رکھی جاتی ہے۔ یہ دستاویزات کسی بھی دوسرے صارف، امیدوار یا عوام کے ساتھ ہرگز شیئر نہیں کی جائیں گی۔ یہ صرف تصدیق (Verification) کے لیے ایڈمن ٹیم کے پاس محفوظ رہتی ہیں تاکہ جعلی پروفائلز کا سدِباب ہو سکے۔
             </p>
             <p className="text-slate-400 text-[11px] leading-normal">
-              Your CNIC documents and live selfie are strictly encrypted. They will NEVER be displayed on your profile or shared with other candidates. Used solely for one-time admin verification.
+              Your CNIC / NICOP / Overseas Passport documents and live selfie are strictly encrypted. They will NEVER be displayed on your profile or shared with other candidates. Used solely for one-time admin verification.
             </p>
           </div>
 
@@ -454,7 +454,7 @@ export default function VerificationSection() {
               <label className="text-xs font-semibold text-slate-200 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>CNIC Front Side *</span>
+                  <span>CNIC / NICOP / Passport Front *</span>
                 </span>
                 {frontFile && (
                   <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-0.5">
@@ -490,7 +490,7 @@ export default function VerificationSection() {
               <label className="text-xs font-semibold text-slate-200 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>CNIC Back Side *</span>
+                  <span>CNIC / NICOP / Passport Back *</span>
                 </span>
                 {backFile && (
                   <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-0.5">

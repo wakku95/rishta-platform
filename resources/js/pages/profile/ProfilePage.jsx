@@ -256,7 +256,7 @@ export default function ProfilePage() {
             {profile.profession} ({profile.age} yrs)
           </h1>
           <p className="text-sm text-slate-300 font-normal">
-            {profile.city}, Pakistan • Managed by {getManagedByLabel(profile.managed_by)}
+            {profile.city}, {profile.country || 'Pakistan'} • Managed by {getManagedByLabel(profile.managed_by)}
           </p>
         </div>
 
@@ -474,7 +474,9 @@ export default function ProfilePage() {
                 <MapPin className="w-5 h-5 text-magenta-400 shrink-0 mt-0.5" />
                 <div>
                   <span className="text-xs font-bold text-slate-400 block uppercase">City & Location</span>
-                  <span className="text-sm font-bold text-white">{profile.city}, Pakistan</span>
+                  <span className="text-sm font-bold text-white">
+                    {profile.is_overseas ? '🌍 ' : ''}{profile.city}, {profile.country || 'Pakistan'}
+                  </span>
                 </div>
               </div>
 

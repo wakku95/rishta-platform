@@ -432,7 +432,11 @@ class SeoService
                     $age = $profile->age ? "{$profile->age} Yrs" : null;
                     $gender = $profile->gender ? ucfirst($profile->gender) : 'Candidate';
                     $cleanProfession = self::cleanDisplayValue($profile->profession ? ucwords(str_replace('_', ' ', $profile->profession)) : null);
-                    $cleanCity = self::cleanDisplayValue($profile->city ? ucwords($profile->city) : null);
+                    $cleanCity = self::cleanDisplayValue(
+                        $profile->isOverseas()
+                            ? $profile->location_display
+                            : ($profile->city ? ucwords($profile->city) : null)
+                    );
                     $cleanSect = ($profile->religion === 'Islam') ? self::cleanDisplayValue($profile->sect) : null;
                     $cleanEducation = self::cleanDisplayValue($profile->education);
                     $maritalStatus = $profile->marital_status ? ucwords(str_replace('_', ' ', $profile->marital_status)) : null;

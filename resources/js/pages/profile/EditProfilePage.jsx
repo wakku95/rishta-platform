@@ -36,6 +36,30 @@ const FALLBACK_OPTIONS = {
     { value: 'Other', label: 'Other' },
     { value: 'Prefer not to say', label: 'Prefer not to say' },
   ],
+  countries: [
+    { value: 'Pakistan', label: 'Pakistan' },
+    { value: 'United Kingdom', label: 'United Kingdom (UK)' },
+    { value: 'United States', label: 'United States (USA)' },
+    { value: 'Canada', label: 'Canada' },
+    { value: 'United Arab Emirates', label: 'United Arab Emirates (UAE)' },
+    { value: 'Saudi Arabia', label: 'Saudi Arabia (KSA)' },
+    { value: 'Australia', label: 'Australia' },
+    { value: 'Qatar', label: 'Qatar' },
+    { value: 'Kuwait', label: 'Kuwait' },
+    { value: 'Oman', label: 'Oman' },
+    { value: 'Bahrain', label: 'Bahrain' },
+    { value: 'Germany', label: 'Germany' },
+    { value: 'Italy', label: 'Italy' },
+    { value: 'Spain', label: 'Spain' },
+    { value: 'France', label: 'France' },
+    { value: 'Norway', label: 'Norway' },
+    { value: 'Ireland', label: 'Ireland' },
+    { value: 'Malaysia', label: 'Malaysia' },
+    { value: 'Turkey', label: 'Turkey' },
+    { value: 'South Africa', label: 'South Africa' },
+    { value: 'New Zealand', label: 'New Zealand' },
+    { value: 'Other Overseas', label: 'Other Overseas Country' },
+  ],
   cities: [
     { value: 'Karachi', label: 'Karachi' },
     { value: 'Lahore', label: 'Lahore' },
@@ -129,6 +153,7 @@ export default function EditProfilePage() {
     date_of_birth: '',
     religion: 'Islam',
     sect: 'Sunni',
+    country: 'Pakistan',
     city: 'Lahore',
     education: "Bachelor's",
     profession: 'Software / IT',
@@ -166,7 +191,8 @@ export default function EditProfilePage() {
             date_of_birth: d.date_of_birth || '',
             religion: d.religion || 'Islam',
             sect: (d.religion === 'Islam' || !d.religion) ? (d.sect || 'Sunni') : '',
-            city: d.city || 'Lahore',
+            country: d.country || 'Pakistan',
+            city: d.city || ((d.country && d.country !== 'Pakistan') ? '' : 'Lahore'),
             education: d.education || "Bachelor's",
             profession: d.profession || 'Software / IT',
             marital_status: d.marital_status || 'never_married',
@@ -198,6 +224,14 @@ export default function EditProfilePage() {
       }
       if (name === 'gender' && value !== 'male' && updated.marital_status === 'married') {
         updated.marital_status = 'never_married';
+      }
+      if (name === 'country') {
+        const pkCityValues = new Set((options.cities || []).map((c) => c.value));
+        if (value === 'Pakistan' && !pkCityValues.has(prev.city)) {
+          updated.city = 'Lahore';
+        } else if (value !== 'Pakistan' && pkCityValues.has(prev.city)) {
+          updated.city = '';
+        }
       }
       return updated;
     });
@@ -362,14 +396,44 @@ export default function EditProfilePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             <Select
-              label="Current City"
-              name="city"
-              value={formData.city}
+              label="Country of Residence"
+              name="country"
+              value={formData.country || 'Pakistan'}
               onChange={handleChange}
-              error={errors.city?.[0]}
-              options={options.cities}
+              error={errors.country?.[0]}
+              options={options.countries || FALLBACK_OPTIONS.countries}
+              helperText={
+                formData.country && formData.country !== 'Pakistan'
+                  ? '🌍 Overseas Mode: You can verify via NICOP/Passport and unlock contact using your international WhatsApp + Email OTP.'
+                  : undefined
+              }
               required
             />
+
+            {(!formData.country || formData.country === 'Pakistan') ? (
+              <Select
+                label="Current City"
+                name="city"
+                value={formData.city}
+                onChange={handleChange}
+                error={errors.city?.[0]}
+                options={options.cities}
+                required
+              />
+            ) : (
+              <Input
+                label="Current City / State"
+                name="city"
+                type="text"
+                maxLength={60}
+                placeholder="e.g. London, Dubai, Riyadh, Toronto, Houston"
+                value={formData.city}
+                onChange={handleChange}
+                error={errors.city?.[0]}
+                helperText={`Enter the city where the candidate currently resides in ${formData.country}.`}
+                required
+              />
+            )}
 
             <Select
               label="Religion"

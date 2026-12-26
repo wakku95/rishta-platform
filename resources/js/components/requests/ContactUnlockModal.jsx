@@ -79,6 +79,7 @@ export default function ContactUnlockModal({
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpStep, setOtpStep] = useState('input_phone'); // 'input_phone' | 'input_otp'
+  const [otpChannel, setOtpChannel] = useState(null); // 'sms' | 'email'
   const [sendingOtp, setSendingOtp] = useState(false);
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -311,15 +312,21 @@ export default function ContactUnlockModal({
     setFeedback(null);
     try {
       const res = await sendUnlockOtp(requestCode, phoneNumber);
+      const usedChannel = res.data?.channel || 'sms';
+      setOtpChannel(usedChannel);
       setFeedback({
         type: 'success',
-        message: 'A 6-digit verification code has been sent via SMS.',
+        message:
+          res.message ||
+          (usedChannel === 'email'
+            ? '6-digit verification code sent to your registered email address.'
+            : 'A 6-digit verification code has been sent via SMS.'),
       });
       setCooldown(res.data?.cooldown_seconds || 60);
       setOtpStep('input_otp');
     } catch (err) {
       console.error('Failed to send OTP:', err);
-      setError(err.response?.data?.message || 'Failed to send SMS OTP. Please check the phone number.');
+      setError(err.response?.data?.message || 'Failed to send verification code. Please check the phone/WhatsApp number.');
     } finally {
       setSendingOtp(false);
     }
@@ -355,6 +362,15 @@ export default function ContactUnlockModal({
   };
 
   const isSender = status?.my_role === 'sender';
+  const trimmedPhoneInput = (phoneNumber || '').trim();
+  const looksLikeForeignPhone =
+    (trimmedPhoneInput.startsWith('+') && !trimmedPhoneInput.startsWith('+92')) ||
+    (trimmedPhoneInput.startsWith('00') && !trimmedPhoneInput.startsWith('0092'));
+  const isOverseasOtpMode = Boolean(
+    otpChannel === 'email' ||
+    looksLikeForeignPhone ||
+    (status?.my_is_overseas && !trimmedPhoneInput.startsWith('03') && !trimmedPhoneInput.startsWith('+92'))
+  );
 
   return (
     <>
@@ -414,13 +430,17 @@ export default function ContactUnlockModal({
             </div>
 
             <div className="bg-white dark:bg-navy-850 border border-slate-200 dark:border-slate-750 rounded-2xl p-5 space-y-4 shadow-xl">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-750/80">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-750/80 gap-2 flex-wrap">
                 <div>
-                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Candidate Contact / امیدوار کا رابطہ</span>
+                  <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    Candidate Contact {contactData.is_overseas ? `• 🌍 ${contactData.country}` : '/ امیدوار کا رابطہ'}
+                  </span>
                   <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">{contactData.name}</h3>
                 </div>
                 <Badge variant="success" size="sm" className="font-bold text-xs">
-                  Verified Contact / تصدیق شدہ
+                  {contactData.otp_channel === 'email'
+                    ? 'Overseas WhatsApp (Email OTP)'
+                    : 'Verified Contact / تصدیق شدہ'}
                 </Badge>
               </div>
 
@@ -501,8 +521,10 @@ export default function ContactUnlockModal({
                   <Phone className="w-4 h-4 text-slate-500 shrink-0" />
                 )}
                 <div className="truncate text-left leading-tight">
-                  <div className="font-bold truncate">2. SMS OTP Verification</div>
-                  <div className="text-[10px] opacity-75 font-normal font-urdu" dir="rtl">موبائل تصدیق</div>
+                  <div className="font-bold truncate">
+                    {isOverseasOtpMode ? '2. WhatsApp & Email OTP' : '2. Phone OTP Verification'}
+                  </div>
+                  <div className="text-[10px] opacity-75 font-normal font-urdu" dir="rtl">موبائل / واٹس ایپ تصدیق</div>
                 </div>
               </div>
             </div>
@@ -820,9 +842,12 @@ export default function ContactUnlockModal({
                                   </div>
                                 </div>
 
-                                <div className="p-2.5 rounded-lg bg-navy-900/90 border border-slate-800 text-[11px] text-slate-300 leading-relaxed space-y-1">
+                                <div className="p-2.5 rounded-lg bg-navy-900/90 border border-slate-800 text-[11px] text-slate-300 leading-relaxed space-y-1.5">
                                   <p>
-                                    💡 <strong className="text-white">How to Pay:</strong> Send {feeLabel} from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, SadaPay, NayaPay, or Raast) to the <strong>Askari Bank Limited</strong> Account Number or IBAN above.
+                                    💡 <strong className="text-white">Pakistan Payment:</strong> Send {feeLabel} from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, SadaPay, NayaPay, or Raast) to the <strong>Askari Bank Limited</strong> Account Number or IBAN above.
+                                  </p>
+                                  <p className="text-cyan-200/90">
+                                    🌍 <strong className="text-cyan-300">Overseas Payment:</strong> Transfer {feeLabel} PKR equivalent directly to the IBAN above via <strong>Wise, Remitly, TapTap Send, Roshan Digital</strong>, or through family in Pakistan, then upload the receipt screenshot.
                                   </p>
                                 </div>
                               </div>
@@ -999,14 +1024,18 @@ export default function ContactUnlockModal({
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-0.5">
                     <h4 className="font-serif font-bold text-base text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                      <span>Mutual Mobile Phone Verification</span>
-                      <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ باہمی موبائل فون تصدیق</span>
+                      <span>Mutual Phone / WhatsApp Verification</span>
+                      <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ باہمی رابطہ نمبر تصدیق</span>
                     </h4>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
-                      Enter your Pakistani mobile number to receive a 6-digit SMS verification code.
+                      {isOverseasOtpMode
+                        ? `🌍 Overseas Mode: Enter your international WhatsApp number with country code (e.g. +44, +1, +971, +966). Your 6-digit OTP will be sent free to your verified email${status?.my_email ? ` (${status.my_email})` : ''}.`
+                        : 'Pakistan numbers (03xx) receive SMS OTP. Overseas users can enter their international WhatsApp number with +country code (e.g. +447700900123) to verify via Email OTP.'}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 font-urdu" dir="rtl">
-                      اپنا پاکستانی موبائل نمبر درج کریں تاکہ آپ کو 6 ہندسوں کا SMS تصدیقی کوڈ موصول ہو سکے۔
+                      {isOverseasOtpMode
+                        ? 'اوورسیز صارفین کنٹری کوڈ (+) کے ساتھ اپنا واٹس ایپ نمبر درج کریں — 6 ہندسوں کا کوڈ آپ کی رجسٹرڈ ای میل پر بھیجا جائے گا۔'
+                        : 'پاکستانی نمبر پر SMS کوڈ آئے گا، جبکہ بیرونِ ملک (+44, +1, +971 وغیرہ) واٹس ایپ نمبر دینے پر تصدیقی کوڈ آپ کی ای میل پر بھیجا جائے گا۔'}
                     </p>
                   </div>
                   {status?.my_verified && (
@@ -1064,12 +1093,27 @@ export default function ContactUnlockModal({
                     {otpStep === 'input_phone' ? (
                       <form onSubmit={handleSendOtp} className="space-y-3">
                         <Input
-                          label="Mobile Phone Number / موبائل فون نمبر"
-                          placeholder="03001234567 or +923001234567"
+                          label={
+                            isOverseasOtpMode
+                              ? 'International WhatsApp Number / واٹس ایپ نمبر (مع کنٹری کوڈ)'
+                              : 'Mobile / WhatsApp Number / موبائل یا واٹس ایپ نمبر'
+                          }
+                          placeholder={
+                            isOverseasOtpMode
+                              ? '+447700900123 or +971501234567 or +14155552671'
+                              : '03001234567 (Pakistan) or +447700900123 (Overseas)'
+                          }
                           value={phoneNumber}
-                          onChange={(e) => setPhoneNumber(e.target.value)}
+                          onChange={(e) => {
+                            setOtpChannel(null);
+                            setPhoneNumber(e.target.value);
+                          }}
                           disabled={sendingOtp}
-                          helperText="A 6-digit code will be sent to this number via SMS. / اس نمبر پر 6 ہندسوں کا SMS کوڈ آئے گا۔"
+                          helperText={
+                            isOverseasOtpMode
+                              ? `A 6-digit code will be sent to your registered email${status?.my_email ? ` (${status.my_email})` : ''} to confirm this WhatsApp number.`
+                              : 'Pakistan (+92/03xx): 6-digit code via SMS. Overseas (+44/+1/+971 etc.): 6-digit code via your registered Email.'
+                          }
                           required
                         />
 
@@ -1080,7 +1124,9 @@ export default function ContactUnlockModal({
                           loading={sendingOtp}
                           icon={Send}
                         >
-                          Send 6-Digit SMS Code / تصدیقی کوڈ بھیجیں
+                          {isOverseasOtpMode
+                            ? 'Send 6-Digit Code to My Email / ای میل پر کوڈ بھیجیں'
+                            : 'Send 6-Digit Verification Code / تصدیقی کوڈ بھیجیں'}
                         </Button>
                       </form>
                     ) : (
@@ -1118,7 +1164,11 @@ export default function ContactUnlockModal({
                             onClick={handleSendOtp}
                             className="text-xs font-semibold"
                           >
-                            {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend SMS / دوبارہ بھیجیں'}
+                            {cooldown > 0
+                              ? `Resend in ${cooldown}s`
+                              : isOverseasOtpMode
+                              ? 'Resend Email Code / دوبارہ بھیجیں'
+                              : 'Resend Code / دوبارہ بھیجیں'}
                           </Button>
 
                           <Button

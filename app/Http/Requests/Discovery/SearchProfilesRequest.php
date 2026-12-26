@@ -47,7 +47,12 @@ class SearchProfilesRequest extends FormRequest
                 'max:80',
                 Rule::when($this->filled('min_age'), ['gte:min_age']),
             ],
-            'city' => ['nullable', 'string', Rule::in(array_keys(ProfileOptions::CITIES))],
+            'country' => [
+                'nullable',
+                'string',
+                Rule::in(array_merge(['overseas'], array_keys(ProfileOptions::COUNTRIES))),
+            ],
+            'city' => ['nullable', 'string', 'max:60'],
             'religion' => ['nullable', 'string', Rule::in(array_keys(ProfileOptions::RELIGIONS))],
             'sect' => ['nullable', 'string', Rule::in(array_keys(ProfileOptions::SECTS))],
             'education' => ['nullable', 'string', Rule::in(array_keys(ProfileOptions::EDUCATIONS))],

@@ -23,6 +23,31 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 // Canonical fallback options matching website
+const COUNTRIES = [
+  { value: 'Pakistan', label: 'Pakistan' },
+  { value: 'United Kingdom', label: 'United Kingdom (UK)' },
+  { value: 'United States', label: 'United States (USA)' },
+  { value: 'Canada', label: 'Canada' },
+  { value: 'United Arab Emirates', label: 'United Arab Emirates (UAE)' },
+  { value: 'Saudi Arabia', label: 'Saudi Arabia (KSA)' },
+  { value: 'Australia', label: 'Australia' },
+  { value: 'Qatar', label: 'Qatar' },
+  { value: 'Kuwait', label: 'Kuwait' },
+  { value: 'Oman', label: 'Oman' },
+  { value: 'Bahrain', label: 'Bahrain' },
+  { value: 'Germany', label: 'Germany' },
+  { value: 'Italy', label: 'Italy' },
+  { value: 'Spain', label: 'Spain' },
+  { value: 'France', label: 'France' },
+  { value: 'Norway', label: 'Norway' },
+  { value: 'Ireland', label: 'Ireland' },
+  { value: 'Malaysia', label: 'Malaysia' },
+  { value: 'Turkey', label: 'Turkey' },
+  { value: 'South Africa', label: 'South Africa' },
+  { value: 'New Zealand', label: 'New Zealand' },
+  { value: 'Other Overseas', label: 'Other Overseas Country' },
+];
+
 const CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan',
   'Peshawar', 'Quetta', 'Hyderabad', 'Gujranwala', 'Sialkot', 'Bahawalpur',
@@ -118,6 +143,7 @@ export default function EditProfileScreen({ navigation }) {
   const [dobDay, setDobDay] = useState('');
   const [dobMonth, setDobMonth] = useState('');
   const [dobYear, setDobYear] = useState('');
+  const [country, setCountry] = useState('Pakistan');
   const [city, setCity] = useState('Lahore');
   const [height, setHeight] = useState(175);
   const [education, setEducation] = useState("Bachelor's");
@@ -160,7 +186,9 @@ export default function EditProfileScreen({ navigation }) {
             setDobMonth('');
             setDobDay('');
           }
-          setCity(d.city || 'Lahore');
+          const loadedCountry = d.country || 'Pakistan';
+          setCountry(loadedCountry);
+          setCity(d.city || (loadedCountry !== 'Pakistan' ? '' : 'Lahore'));
           setHeight(d.height || 175);
           setEducation(d.education || "Bachelor's");
           setProfession(d.profession || 'Software / IT');
@@ -247,12 +275,23 @@ export default function EditProfileScreen({ navigation }) {
       return;
     }
 
+    if (!city || city.trim().length < 2) {
+      Alert.alert(
+        'City Required',
+        country === 'Pakistan'
+          ? 'Please select your current city.'
+          : `Please enter the city where the candidate resides in ${country}.`
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
         gender,
         date_of_birth: dateOfBirth,
-        city,
+        country: country || 'Pakistan',
+        city: city.trim(),
         height: parseInt(height, 10),
         education,
         profession,
@@ -292,6 +331,7 @@ export default function EditProfileScreen({ navigation }) {
   const heightLabel = HEIGHT_OPTIONS.find((h) => h.value === height)?.label || `${height} cm`;
   const maritalLabel = MARITAL_STATUSES.find((m) => m.value === maritalStatus)?.label || maritalStatus;
   const managedLabel = MANAGED_BY.find((m) => m.value === managedBy)?.label || managedBy;
+  const countryLabel = COUNTRIES.find((c) => c.value === country)?.label || country || 'Pakistan';
 
   const currentYear = new Date().getFullYear();
   const dobYearOptions = Array.from({ length: 63 }, (_, i) => {
@@ -546,25 +586,71 @@ export default function EditProfileScreen({ navigation }) {
         </Card>
 
         {/* 2. Location & Faith */}
-        <Text style={styles.sectionHeader}>2. Location & Faith / شہر و مذہب</Text>
+        <Text style={styles.sectionHeader}>2. Location & Faith / ملک، شہر و مذہب</Text>
         <Card style={styles.card}>
-          {/* City */}
+          {/* Country */}
           <View style={styles.fieldRow}>
-            <Text style={styles.fieldLabel}>Current City / رہائشی شہر</Text>
+            <Text style={styles.fieldLabel}>Country of Residence / رہائشی ملک</Text>
             <TouchableOpacity
               style={styles.pickerTrigger}
               onPress={() =>
                 openPicker(
-                  'Select City / شہر منتخب کریں',
-                  CITIES.map((c) => ({ key: c, label: c })),
-                  city,
-                  (val) => setCity(val)
+                  'Select Country / رہائشی ملک',
+                  COUNTRIES.map((c) => ({ key: c.value, label: c.label })),
+                  country,
+                  (val) => {
+                    setCountry(val);
+                    if (val === 'Pakistan' && !CITIES.includes(city)) {
+                      setCity('Lahore');
+                    } else if (val !== 'Pakistan' && CITIES.includes(city)) {
+                      setCity('');
+                    }
+                  }
                 )
               }
             >
-              <Text style={styles.pickerTriggerText}>{city}</Text>
+              <Text style={styles.pickerTriggerText}>
+                {country !== 'Pakistan' ? `🌍 ${countryLabel}` : countryLabel}
+              </Text>
               <Ionicons name="chevron-down" size={16} color={Colors.slate[400]} />
             </TouchableOpacity>
+            {country !== 'Pakistan' && (
+              <Text style={[styles.helperText, { color: Colors.cyan[300] }]}>
+                🌍 Overseas Mode: Verify with NICOP/Passport &amp; unlock contact via International WhatsApp + Email OTP.
+              </Text>
+            )}
+          </View>
+
+          {/* City */}
+          <View style={styles.fieldRow}>
+            <Text style={styles.fieldLabel}>
+              {country === 'Pakistan' ? 'Current City / رہائشی شہر' : `City in ${country} / شہر کا نام`}
+            </Text>
+            {country === 'Pakistan' ? (
+              <TouchableOpacity
+                style={styles.pickerTrigger}
+                onPress={() =>
+                  openPicker(
+                    'Select City / شہر منتخب کریں',
+                    CITIES.map((c) => ({ key: c, label: c })),
+                    city,
+                    (val) => setCity(val)
+                  )
+                }
+              >
+                <Text style={styles.pickerTriggerText}>{city}</Text>
+                <Ionicons name="chevron-down" size={16} color={Colors.slate[400]} />
+              </TouchableOpacity>
+            ) : (
+              <TextInput
+                style={[styles.textArea, { minHeight: 44 }]}
+                value={city}
+                onChangeText={setCity}
+                maxLength={60}
+                placeholder="e.g. London, Dubai, Riyadh, Toronto, Houston"
+                placeholderTextColor={Colors.slate[500]}
+              />
+            )}
           </View>
 
           {/* Sect */}

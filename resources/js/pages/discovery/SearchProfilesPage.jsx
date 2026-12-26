@@ -26,6 +26,7 @@ const INITIAL_FILTERS = {
   gender: '',
   min_age: '',
   max_age: '',
+  country: '',
   city: '',
   religion: '',
   sect: '',
@@ -59,6 +60,7 @@ export default function SearchProfilesPage() {
   const [hiddenModalOpen, setHiddenModalOpen] = useState(false);
   const [hiddenList, setHiddenList] = useState([]);
   const [hiddenLoading, setHiddenLoading] = useState(false);
+  const [clientErrors, setClientErrors] = useState({});
 
   // Registered User Auto Match state
   const { user } = useContext(AuthContext);
@@ -78,6 +80,7 @@ export default function SearchProfilesPage() {
     genders: [],
     religions: [],
     sects: [],
+    countries: [],
     cities: [],
     educations: [],
     professions: [],
@@ -115,26 +118,30 @@ export default function SearchProfilesPage() {
         return acc;
       }, {});
 
+      if (cleanParams.profile_code) {
+        cleanParams.profile_code = String(cleanParams.profile_code).trim().replace(/^#+/, '');
+      }
+
+      const isAssistedOnlyPage = location.pathname === '/assisted-profiles';
       const [resProfiles, resListings] = await Promise.all([
-        searchProfiles(cleanParams),
-        searchAssistedListings(cleanParams).catch(() => ({ data: [] })),
+        isAssistedOnlyPage ? Promise.resolve({ data: [], meta: null }) : searchProfiles(cleanParams),
+        isAssistedOnlyPage
+          ? searchAssistedListings(cleanParams).catch(() => ({ data: [] }))
+          : Promise.resolve({ data: [], meta: null }),
       ]);
 
       const regularData = resProfiles.data || [];
       const listingsWithTag = (resListings?.data || []).map((l) => ({ ...l, is_assisted_listing: true }));
-      const combined = [...regularData, ...listingsWithTag];
-
-      const regularTotal = resProfiles.meta?.total ?? regularData.length;
-      const assistedTotal = resListings?.meta?.total ?? listingsWithTag.length;
-      const combinedTotal = regularTotal + assistedTotal;
+      const combined = isAssistedOnlyPage ? listingsWithTag : regularData;
+      const activeMeta = isAssistedOnlyPage ? resListings?.meta : resProfiles?.meta;
 
       return {
         profiles: combined,
         meta: {
-          current_page: resProfiles.meta?.current_page || 1,
-          last_page: resProfiles.meta?.last_page || 1,
-          per_page: resProfiles.meta?.per_page || 12,
-          total: combinedTotal,
+          current_page: activeMeta?.current_page || 1,
+          last_page: activeMeta?.last_page || 1,
+          per_page: activeMeta?.per_page || 12,
+          total: activeMeta?.total ?? combined.length,
         },
       };
     },
@@ -149,9 +156,10 @@ export default function SearchProfilesPage() {
         : (queryErrorObj.response?.data?.message || 'Unable to load candidate profiles.'))
     : null;
 
-  const validationErrors = queryErrorObj?.response?.status === 422
+  const apiValidationErrors = queryErrorObj?.response?.status === 422
     ? (queryErrorObj.response.data.errors || {})
     : {};
+  const validationErrors = { ...apiValidationErrors, ...clientErrors };
 
   const handleApplyAutoMatch = () => {
     if (!userProfile?.preferences) return;
@@ -162,6 +170,7 @@ export default function SearchProfilesPage() {
       gender: p.preferred_gender || '',
       min_age: p.min_age ? String(p.min_age) : '',
       max_age: p.max_age ? String(p.max_age) : '',
+      country: (Array.isArray(p.preferred_countries) && p.preferred_countries.length > 0) ? p.preferred_countries[0] : '',
       city: (Array.isArray(p.preferred_cities) && p.preferred_cities.length > 0) ? p.preferred_cities[0] : '',
       religion: p.preferred_religion || '',
       sect: p.preferred_sect || '',
@@ -196,26 +205,42 @@ export default function SearchProfilesPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams.toString()]);
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFilters((prev) => {
-      const next = { ...prev, [name]: value };
-      // Clear sect if religion is changed to non-Islam
-      if (name === 'religion' && value !== 'Islam') {
-        next.sect = '';
-      }
-      return next;
-    });
-
-    if (validationErrors[name]) {
-      setValidationErrors((prev) => ({ ...prev, [name]: undefined }));
+  const validateFilterRanges = (candidateFilters) => {
+    const nextErrs = {};
+    const minA = candidateFilters.min_age !== '' ? Number(candidateFilters.min_age) : null;
+    const maxA = candidateFilters.max_age !== '' ? Number(candidateFilters.max_age) : null;
+    if (minA !== null && (Number.isNaN(minA) || minA < 18 || minA > 80)) {
+      nextErrs.min_age = ['Minimum age must be between 18 and 80.'];
     }
+    if (maxA !== null && (Number.isNaN(maxA) || maxA < 18 || maxA > 80)) {
+      nextErrs.max_age = ['Maximum age must be between 18 and 80.'];
+    }
+    if (!nextErrs.min_age && !nextErrs.max_age && minA !== null && maxA !== null && maxA < minA) {
+      nextErrs.max_age = ['Max age must be greater than or equal to Min age.'];
+    }
+
+    const minH = candidateFilters.min_height !== '' ? Number(candidateFilters.min_height) : null;
+    const maxH = candidateFilters.max_height !== '' ? Number(candidateFilters.max_height) : null;
+    if (minH !== null && (Number.isNaN(minH) || minH < 120 || minH > 230)) {
+      nextErrs.min_height = ['Minimum height must be between 120 and 230 cm.'];
+    }
+    if (maxH !== null && (Number.isNaN(maxH) || maxH < 120 || maxH > 230)) {
+      nextErrs.max_height = ['Maximum height must be between 120 and 230 cm.'];
+    }
+    if (!nextErrs.min_height && !nextErrs.max_height && minH !== null && maxH !== null && maxH < minH) {
+      nextErrs.max_height = ['Max height must be greater than or equal to Min height.'];
+    }
+    return nextErrs;
   };
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    const nextFilters = { ...filters, page: 1 };
+  const applyFiltersToUrl = (targetFilters) => {
+    const rangeErrs = validateFilterRanges(targetFilters);
+    setClientErrors(rangeErrs);
+    if (Object.keys(rangeErrs).length > 0) {
+      return false;
+    }
 
+    const nextFilters = { ...targetFilters, page: 1 };
     const params = new URLSearchParams();
     Object.entries(nextFilters).forEach(([key, val]) => {
       if (val !== '' && val !== null && val !== undefined && !(key === 'page' && val === 1)) {
@@ -228,11 +253,59 @@ export default function SearchProfilesPage() {
     } else {
       setSearchParams(params);
     }
-    // Auto close filter panel on mobile after submitting
-    setFilterPanelOpen(false);
+    return true;
+  };
+
+  const AUTO_APPLY_SELECT_FIELDS = new Set([
+    'gender',
+    'country',
+    'religion',
+    'sect',
+    'education',
+    'profession',
+    'marital_status',
+  ]);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    const next = { ...filters, [name]: value };
+    // Clear sect if religion is changed to non-Islam
+    if (name === 'religion' && value !== 'Islam') {
+      next.sect = '';
+    }
+    if (name === 'country') {
+      next.city = '';
+    }
+    if (name === 'gender' && value === 'female' && next.marital_status === 'married') {
+      next.marital_status = '';
+    }
+    setFilters(next);
+
+    setClientErrors((prev) => {
+      if (!prev[name]) return prev;
+      const copy = { ...prev };
+      delete copy[name];
+      return copy;
+    });
+
+    // Auto-apply immediately when selecting from any dropdown (including Pakistani city dropdown)
+    const isPkCityDropdown = name === 'city' && (!next.country || next.country === 'Pakistan');
+    if (AUTO_APPLY_SELECT_FIELDS.has(name) || isPkCityDropdown) {
+      setIsAutoMatchActive(false);
+      applyFiltersToUrl(next);
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    setIsAutoMatchActive(false);
+    if (applyFiltersToUrl(filters)) {
+      setFilterPanelOpen(false);
+    }
   };
 
   const handleClearFilters = () => {
+    setClientErrors({});
     setFilters(INITIAL_FILTERS);
     setActiveFilters(INITIAL_FILTERS);
     setIsAutoMatchActive(false);
@@ -497,7 +570,7 @@ export default function SearchProfilesPage() {
             <Input
               label="Profile ID / Code"
               name="profile_code"
-              placeholder="e.g. RN-1001 or AP-1001"
+              placeholder="e.g. RK-7F4K92"
               value={filters.profile_code}
               onChange={handleInputChange}
               error={validationErrors.profile_code?.[0]}
@@ -543,18 +616,44 @@ export default function SearchProfilesPage() {
               </div>
             </div>
 
-            {/* City */}
+            {/* Country / Residence */}
             <Select
-              label="City"
-              name="city"
-              value={filters.city}
+              label="Country / Residence"
+              name="country"
+              value={filters.country}
               onChange={handleInputChange}
-              error={validationErrors.city?.[0]}
+              error={validationErrors.country?.[0]}
               options={[
-                { value: '', label: 'Any City' },
-                ...(options.cities || []),
+                { value: '', label: 'All Countries (Pakistan & Overseas)' },
+                { value: 'Pakistan', label: 'Pakistan Only' },
+                { value: 'overseas', label: '🌍 All Overseas Countries' },
+                ...((options.countries || []).filter((c) => c.value !== 'Pakistan')),
               ]}
             />
+
+            {/* City */}
+            {(!filters.country || filters.country === 'Pakistan') ? (
+              <Select
+                label="City"
+                name="city"
+                value={filters.city}
+                onChange={handleInputChange}
+                error={validationErrors.city?.[0]}
+                options={[
+                  { value: '', label: 'Any City' },
+                  ...(options.cities || []),
+                ]}
+              />
+            ) : (
+              <Input
+                label="Overseas City (Optional)"
+                name="city"
+                placeholder="e.g. London, Dubai, Toronto"
+                value={filters.city}
+                onChange={handleInputChange}
+                error={validationErrors.city?.[0]}
+              />
+            )}
 
             {/* Religion */}
             <Select

@@ -177,6 +177,7 @@ export default function MatchesScreen({ navigation }) {
             loading: false,
             loadingMore: false,
             refreshing: false,
+            errorMsg: null,
           };
 
           // Cache in TanStack Query client for instant re-use across navigation
@@ -189,6 +190,9 @@ export default function MatchesScreen({ navigation }) {
         });
       } catch (err) {
         console.warn(`Failed to fetch ${tab} candidates:`, err);
+        const apiMsg =
+          err.response?.data?.message ||
+          (err.response?.status === 422 ? 'Invalid search filter range. Please adjust your filters.' : null);
         setTabData((prev) => {
           const prevTab = prev[tab] || {};
           return {
@@ -199,6 +203,7 @@ export default function MatchesScreen({ navigation }) {
               loadingMore: false,
               refreshing: false,
               loaded: true,
+              errorMsg: apiMsg,
               candidates: shouldAppend ? prevTab.candidates || [] : [],
             },
           };
@@ -499,10 +504,57 @@ export default function MatchesScreen({ navigation }) {
     );
   };
 
+  const PK_CITY_SET = new Set([
+    'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan',
+    'Peshawar', 'Quetta', 'Hyderabad', 'Gujranwala', 'Sialkot', 'Bahawalpur',
+    'Sargodha', 'Abbottabad', 'Sukkur', 'Other',
+  ]);
+
+  const formatFilterChipLabel = (key, val) => {
+    const str = String(val);
+    switch (key) {
+      case 'profile_code':
+        return `Code: #${str}`;
+      case 'gender':
+        return str === 'female' ? 'Bride (Female)' : 'Groom (Male)';
+      case 'country':
+        return str === 'overseas' ? '🌍 All Overseas' : str === 'Pakistan' ? 'Pakistan Only' : `🌍 ${str}`;
+      case 'city':
+        return `City: ${str}`;
+      case 'min_age':
+        return `Min Age: ${str}`;
+      case 'max_age':
+        return `Max Age: ${str}`;
+      case 'religion':
+        return `Religion: ${str}`;
+      case 'sect':
+        return `Sect: ${str}`;
+      case 'education':
+        return `Min Edu: ${str}`;
+      case 'profession':
+        return str;
+      case 'marital_status': {
+        const map = {
+          never_married: 'Never Married',
+          divorced: 'Divorced',
+          widowed: 'Widowed',
+          separated: 'Separated',
+          married: '2nd/3rd Marriage',
+        };
+        return map[str] || str;
+      }
+      default:
+        return `${key}: ${str}`;
+    }
+  };
+
   const removeFilterKey = (key) => {
     setFilters((prev) => {
       const copy = { ...prev };
       delete copy[key];
+      if (key === 'country' && copy.city && !PK_CITY_SET.has(copy.city)) {
+        delete copy.city;
+      }
       return copy;
     });
   };
@@ -593,39 +645,6 @@ export default function MatchesScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Tab Switcher: Verified vs Assisted */}
-        <View style={styles.tabPillContainer}>
-          <TouchableOpacity
-            style={[styles.tabPill, activeTab === 'all' && styles.tabPillActive]}
-            onPress={() => setActiveTab('all')}
-            activeOpacity={0.8}
-          >
-            <Ionicons
-              name="shield-checkmark"
-              size={13}
-              color={activeTab === 'all' ? Colors.white : Colors.slate[400]}
-            />
-            <Text style={[styles.tabPillText, activeTab === 'all' && styles.tabPillTextActive]}>
-              All Rishtay / تمام رشتے
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.tabPill, activeTab === 'assisted' && styles.tabPillActive]}
-            onPress={() => setActiveTab('assisted')}
-            activeOpacity={0.8}
-          >
-            <Ionicons
-              name="people"
-              size={13}
-              color={activeTab === 'assisted' ? Colors.white : Colors.slate[400]}
-            />
-            <Text style={[styles.tabPillText, activeTab === 'assisted' && styles.tabPillTextActive]}>
-              Assisted / اسسٹڈ رشتے
-            </Text>
-          </TouchableOpacity>
-        </View>
-
         {/* Active Filter Chips */}
         {activeFilterCount > 0 && (
           <ScrollView
@@ -640,7 +659,7 @@ export default function MatchesScreen({ navigation }) {
               return (
                 <View key={key} style={styles.filterChip}>
                   <Text style={styles.filterChipText}>
-                    {key}: {String(val)}
+                    {formatFilterChipLabel(key, val)}
                   </Text>
                   <TouchableOpacity
                     onPress={() => removeFilterKey(key)}
@@ -748,12 +767,14 @@ export default function MatchesScreen({ navigation }) {
                 <View style={styles.emptyIconCircle}>
                   <Ionicons name="search-outline" size={40} color={Colors.slate[500]} />
                 </View>
-                <Text style={styles.emptyTitle}>No Matching Profiles</Text>
+                <Text style={styles.emptyTitle}>
+                  {currentTabState.errorMsg ? 'Filter Notice' : 'No Matching Profiles'}
+                </Text>
                 <Text style={styles.emptySubtitle}>
-                  {activeFilterCount > 0
+                  {currentTabState.errorMsg
+                    ? currentTabState.errorMsg
+                    : activeFilterCount > 0
                     ? 'No profiles match your current search criteria. Try removing or adjusting filters.'
-                    : activeTab === 'assisted'
-                    ? 'There are currently no active assisted matchmaking listings.'
                     : 'There are currently no verified profiles to display.'}
                 </Text>
                 {activeFilterCount > 0 && (

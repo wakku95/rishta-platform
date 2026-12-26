@@ -286,12 +286,12 @@ export default function CandidateDetailScreen({ route, navigation }) {
 
     if (!verified) {
       Alert.alert(
-        'CNIC Verification Required / شناختی کارڈ کی تصدیق لازمی ہے',
-        'To maintain a safe, family-vetted environment, CNIC (front & back) and live selfie verification is required before sending a proposal.\n\nIf parents or a guardian manage this profile for a daughter/son, the parent/guardian may submit their own CNIC and live selfie (no candidate photo needed).',
+        'Identity Verification Required / شناختی تصدیق لازمی ہے',
+        'To maintain a safe, family-vetted environment, CNIC / NICOP / Overseas Passport and live selfie verification is required before sending a proposal.\n\nIf parents or a guardian manage this profile for a daughter/son, the parent/guardian may submit their own ID and live selfie (no candidate photo needed).',
         [
           { text: 'Later', style: 'cancel' },
           {
-            text: 'Verify CNIC Now / تصدیق کریں',
+            text: 'Verify Identity Now / تصدیق کریں',
             style: 'default',
             onPress: () => navigation.navigate('Verification'),
           },
@@ -477,6 +477,11 @@ export default function CandidateDetailScreen({ route, navigation }) {
         <Card style={styles.detailsCard}>
           <DetailRow icon="calendar-outline" label="Age" value={candidate.age ? `${candidate.age} Years` : 'Not specified'} />
           <DetailRow icon="resize-outline" label="Height" value={candidate.height ? `${candidate.height} cm` : 'Not specified'} />
+          <DetailRow
+            icon="globe-outline"
+            label="Country"
+            value={candidate.is_overseas ? `🌍 ${candidate.country}` : (candidate.country || 'Pakistan')}
+          />
           <DetailRow icon="location-outline" label="City / Region" value={candidate.city || 'Not specified'} />
           <DetailRow icon="moon-outline" label="Religion & Sect" value={`${candidate.religion || 'Islam'} • ${candidate.sect || 'Sunni'}`} />
           <DetailRow icon="heart-outline" label="Marital Status" value={candidate.marital_status ? candidate.marital_status.replace('_', ' ').toUpperCase() : 'Never Married'} />

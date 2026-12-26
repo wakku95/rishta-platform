@@ -109,10 +109,31 @@ export default function CandidateCard({
           </View>
         )}
 
-        {candidate.city && (
-          <View style={styles.pill}>
-            <Ionicons name="location-outline" size={12} color={Colors.slate[400]} />
-            <Text style={styles.pillText}>{candidate.city}</Text>
+        {(candidate.city || candidate.country) && (
+          <View
+            style={[
+              styles.pill,
+              candidate.is_overseas && {
+                borderColor: 'rgba(6, 182, 212, 0.45)',
+                backgroundColor: 'rgba(6, 182, 212, 0.12)',
+              },
+            ]}
+          >
+            <Ionicons
+              name={candidate.is_overseas ? 'globe-outline' : 'location-outline'}
+              size={12}
+              color={candidate.is_overseas ? Colors.cyan[300] : Colors.slate[400]}
+            />
+            <Text
+              style={[
+                styles.pillText,
+                candidate.is_overseas && { color: Colors.cyan[200], fontWeight: '700' },
+              ]}
+            >
+              {candidate.is_overseas
+                ? (candidate.location_display || `${candidate.city}, ${candidate.country}`)
+                : candidate.city}
+            </Text>
           </View>
         )}
 

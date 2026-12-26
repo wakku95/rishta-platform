@@ -28,6 +28,8 @@ class UpdatePreferencesRequest extends FormRequest
             'preferred_gender' => ['required', 'string', Rule::in(array_keys(ProfileOptions::GENDERS))],
             'min_age' => ['required', 'integer', 'min:18', 'max:80'],
             'max_age' => ['required', 'integer', 'min:18', 'max:80', 'gte:min_age'],
+            'preferred_countries' => ['nullable', 'array'],
+            'preferred_countries.*' => ['string', Rule::in(array_keys(ProfileOptions::COUNTRIES))],
             'preferred_cities' => ['nullable', 'array'],
             'preferred_cities.*' => ['string', Rule::in(array_keys(ProfileOptions::CITIES))],
             'preferred_religion' => ['nullable', 'string', Rule::in(array_keys(ProfileOptions::RELIGIONS))],

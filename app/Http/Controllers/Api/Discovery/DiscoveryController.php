@@ -60,8 +60,10 @@ class DiscoveryController extends Controller
 
         // 3. Demographic & Code Filters
         if ($request->filled('profile_code')) {
-            $code = trim($request->profile_code);
-            $query->where('profile_code', 'like', "%{$code}%");
+            $code = ltrim(trim((string) $request->profile_code), '#');
+            if ($code !== '') {
+                $query->where('profile_code', 'like', "%{$code}%");
+            }
         }
 
         if ($request->filled('gender')) {
@@ -94,8 +96,28 @@ class DiscoveryController extends Controller
         }
 
         // Location & Education & Profession & Status Filters
+        if ($request->filled('country')) {
+            $countryFilter = trim((string) $request->country);
+            if ($countryFilter === 'overseas') {
+                $query->whereNotNull('country')->where('country', '!=', 'Pakistan');
+            } elseif ($countryFilter === 'Pakistan') {
+                $query->where(function ($q) {
+                    $q->whereNull('country')->orWhere('country', 'Pakistan');
+                });
+            } else {
+                $query->where('country', $countryFilter);
+            }
+        }
+
         if ($request->filled('city')) {
-            $query->where('city', $request->city);
+            $cityFilter = trim((string) $request->city);
+            if (strcasecmp($cityFilter, 'overseas') === 0) {
+                $query->whereNotNull('country')->where('country', '!=', 'Pakistan');
+            } elseif (isset(ProfileOptions::CITIES[$cityFilter])) {
+                $query->where('city', $cityFilter);
+            } else {
+                $query->where('city', 'like', "%{$cityFilter}%");
+            }
         }
 
         if ($request->filled('education')) {

@@ -18,21 +18,43 @@ class AssistedListingController extends Controller
         $query = AssistedListing::query()->where('listing_status', 'published');
 
         if ($request->filled('profile_code')) {
-            $code = trim($request->profile_code);
-            $query->where('listing_code', 'like', "%{$code}%");
+            $code = ltrim(trim((string) $request->profile_code), '#');
+            if ($code !== '') {
+                $query->where('listing_code', 'like', "%{$code}%");
+            }
         }
 
         if ($request->filled('listing_code')) {
-            $code = trim($request->listing_code);
-            $query->where('listing_code', 'like', "%{$code}%");
+            $code = ltrim(trim((string) $request->listing_code), '#');
+            if ($code !== '') {
+                $query->where('listing_code', 'like', "%{$code}%");
+            }
         }
 
         if ($request->filled('gender')) {
             $query->where('gender', $request->gender);
         }
 
+        // Assisted listings are domestic Pakistan listings unless city explicitly indicates otherwise
+        if ($request->filled('country')) {
+            $countryFilter = trim((string) $request->country);
+            $pkCities = array_keys(ProfileOptions::CITIES);
+            if ($countryFilter === 'overseas') {
+                $query->whereNotIn('city', $pkCities);
+            } elseif ($countryFilter !== 'Pakistan') {
+                $query->where('city', 'like', "%{$countryFilter}%");
+            }
+        }
+
         if ($request->filled('city')) {
-            $query->where('city', $request->city);
+            $cityFilter = trim((string) $request->city);
+            if (strcasecmp($cityFilter, 'overseas') === 0) {
+                $query->whereNotIn('city', array_keys(ProfileOptions::CITIES));
+            } elseif (isset(ProfileOptions::CITIES[$cityFilter])) {
+                $query->where('city', $cityFilter);
+            } else {
+                $query->where('city', 'like', "%{$cityFilter}%");
+            }
         }
 
         if ($request->filled('min_age')) {
@@ -51,7 +73,12 @@ class AssistedListingController extends Controller
         }
 
         if ($request->filled('sect')) {
-            $query->where('sect', $request->sect);
+            $sect = trim((string) $request->sect);
+            if (strcasecmp($sect, 'Ahle Hadith') === 0 || strcasecmp($sect, 'Ahle-Hadith') === 0) {
+                $query->whereIn('sect', ['Ahle-Hadith', 'Ahle Hadith']);
+            } else {
+                $query->where('sect', $sect);
+            }
         }
 
         // Education Filter (canonical matching at or above specified level)

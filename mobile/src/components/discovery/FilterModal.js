@@ -11,11 +11,33 @@ import {
   Platform,
   StatusBar,
   KeyboardAvoidingView,
+  Alert,
 } from 'react-native';
 import { Colors } from '../../constants/colors';
 import Button from '../common/Button';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const COUNTRIES = [
+  { label: 'All Countries', value: '' },
+  { label: 'Pakistan Only', value: 'Pakistan' },
+  { label: '🌍 All Overseas', value: 'overseas' },
+  { label: 'United Kingdom (UK)', value: 'United Kingdom' },
+  { label: 'United States (USA)', value: 'United States' },
+  { label: 'Canada', value: 'Canada' },
+  { label: 'UAE (Dubai/Abu Dhabi)', value: 'United Arab Emirates' },
+  { label: 'Saudi Arabia (KSA)', value: 'Saudi Arabia' },
+  { label: 'Australia', value: 'Australia' },
+  { label: 'Qatar', value: 'Qatar' },
+  { label: 'Kuwait', value: 'Kuwait' },
+  { label: 'Oman', value: 'Oman' },
+  { label: 'Bahrain', value: 'Bahrain' },
+  { label: 'Germany', value: 'Germany' },
+  { label: 'Italy', value: 'Italy' },
+  { label: 'Malaysia', value: 'Malaysia' },
+  { label: 'Turkey', value: 'Turkey' },
+  { label: 'Other Overseas', value: 'Other Overseas' },
+];
 
 const CITIES = [
   'All',
@@ -30,16 +52,60 @@ const CITIES = [
   'Sialkot',
   'Hyderabad',
   'Quetta',
-  'Overseas',
+  'Bahawalpur',
+  'Sargodha',
+  'Abbottabad',
+  'Sukkur',
 ];
 
-const SECTS = ['All', 'Sunni', 'Shia', 'Ahle-Hadith'];
+const RELIGIONS = [
+  { label: 'Any Religion', value: '' },
+  { label: 'Islam', value: 'Islam' },
+  { label: 'Christianity', value: 'Christianity' },
+  { label: 'Hinduism', value: 'Hinduism' },
+  { label: 'Sikhism', value: 'Sikhism' },
+  { label: 'Other', value: 'Other' },
+];
+
+const SECTS = ['All', 'Sunni', 'Shia', 'Ahle-Hadith', 'Other', 'Prefer not to say'];
+
+const EDUCATIONS = [
+  { label: 'Any Education', value: '' },
+  { label: 'Matric / O-Level', value: 'Matric / O-Level' },
+  { label: 'Intermediate / A-Level', value: 'Intermediate / A-Level' },
+  { label: 'Diploma', value: 'Diploma' },
+  { label: "Bachelor's", value: "Bachelor's" },
+  { label: "Master's", value: "Master's" },
+  { label: 'MPhil', value: 'MPhil' },
+  { label: 'PhD', value: 'PhD' },
+];
+
+const PROFESSIONS = [
+  { label: 'Any Profession', value: '' },
+  { label: 'Software / IT', value: 'Software / IT' },
+  { label: 'Engineering', value: 'Engineering' },
+  { label: 'Medical / Healthcare', value: 'Medical / Healthcare' },
+  { label: 'Education', value: 'Education' },
+  { label: 'Business', value: 'Business' },
+  { label: 'Finance / Banking', value: 'Finance / Banking' },
+  { label: 'Government', value: 'Government' },
+  { label: 'Law', value: 'Law' },
+  { label: 'Marketing / Sales', value: 'Marketing / Sales' },
+  { label: 'Freelance / Self-employed', value: 'Freelance / Self-employed' },
+  { label: 'Skilled Professional', value: 'Skilled Professional' },
+  { label: 'Student', value: 'Student' },
+  { label: 'Homemaker', value: 'Homemaker' },
+  { label: 'Retired', value: 'Retired' },
+  { label: 'Other', value: 'Other' },
+];
 
 const MARITAL_STATUSES = [
   { label: 'All', value: '' },
   { label: 'Never Married (غیر شادی شدہ)', value: 'never_married' },
   { label: 'Divorced (طلاق یافتہ)', value: 'divorced' },
   { label: 'Widowed (بیوہ / رنڈوا)', value: 'widowed' },
+  { label: 'Separated (علیحدگی)', value: 'separated' },
+  { label: 'Married (2nd / 3rd Marriage)', value: 'married' },
 ];
 
 export default function FilterModal({
@@ -52,8 +118,12 @@ export default function FilterModal({
   const insets = useSafeAreaInsets();
   const [profileCode, setProfileCode] = useState(initialFilters.profile_code || '');
   const [gender, setGender] = useState(initialFilters.gender || '');
+  const [country, setCountry] = useState(initialFilters.country || '');
   const [city, setCity] = useState(initialFilters.city || 'All');
+  const [religion, setReligion] = useState(initialFilters.religion || '');
   const [sect, setSect] = useState(initialFilters.sect || 'All');
+  const [education, setEducation] = useState(initialFilters.education || '');
+  const [profession, setProfession] = useState(initialFilters.profession || '');
   const [maritalStatus, setMaritalStatus] = useState(initialFilters.marital_status || '');
   const [minAge, setMinAge] = useState(initialFilters.min_age ? String(initialFilters.min_age) : '');
   const [maxAge, setMaxAge] = useState(initialFilters.max_age ? String(initialFilters.max_age) : '');
@@ -63,9 +133,13 @@ export default function FilterModal({
     if (visible) {
       setProfileCode(initialFilters.profile_code || '');
       setGender(initialFilters.gender || '');
+      setCountry(initialFilters.country || '');
       setCity(initialFilters.city || 'All');
+      setReligion(initialFilters.religion || '');
       const s = initialFilters.sect || 'All';
       setSect(s === 'Ahle Hadith' ? 'Ahle-Hadith' : s);
+      setEducation(initialFilters.education || '');
+      setProfession(initialFilters.profession || '');
       setMaritalStatus(initialFilters.marital_status || '');
       setMinAge(initialFilters.min_age ? String(initialFilters.min_age) : '');
       setMaxAge(initialFilters.max_age ? String(initialFilters.max_age) : '');
@@ -73,16 +147,41 @@ export default function FilterModal({
   }, [visible, initialFilters]);
 
   const handleApply = () => {
+    const cleanMin = minAge.trim();
+    const cleanMax = maxAge.trim();
+    const minNum = cleanMin !== '' ? parseInt(cleanMin, 10) : null;
+    const maxNum = cleanMax !== '' ? parseInt(cleanMax, 10) : null;
+
+    if (minNum !== null && (Number.isNaN(minNum) || minNum < 18 || minNum > 80)) {
+      Alert.alert('Invalid Minimum Age', 'Minimum age must be between 18 and 80 years.');
+      return;
+    }
+    if (maxNum !== null && (Number.isNaN(maxNum) || maxNum < 18 || maxNum > 80)) {
+      Alert.alert('Invalid Maximum Age', 'Maximum age must be between 18 and 80 years.');
+      return;
+    }
+    if (minNum !== null && maxNum !== null && maxNum < minNum) {
+      Alert.alert('Invalid Age Range', 'Maximum age must be greater than or equal to Minimum age.');
+      return;
+    }
+
     const filters = {};
-    if (profileCode.trim()) filters.profile_code = profileCode.trim();
+    const cleanCode = profileCode.trim().replace(/^#+/, '');
+    if (cleanCode) filters.profile_code = cleanCode;
     if (gender) filters.gender = gender;
-    if (city && city !== 'All') filters.city = city;
-    if (sect && sect !== 'All') {
+    if (country) filters.country = country;
+    if (city && city !== 'All' && city.trim() !== '') filters.city = city.trim();
+    if (religion) filters.religion = religion;
+    if ((!religion || religion === 'Islam') && sect && sect !== 'All') {
       filters.sect = sect === 'Ahle Hadith' ? 'Ahle-Hadith' : sect;
     }
-    if (maritalStatus) filters.marital_status = maritalStatus;
-    if (minAge.trim()) filters.min_age = minAge.trim();
-    if (maxAge.trim()) filters.max_age = maxAge.trim();
+    if (education) filters.education = education;
+    if (profession) filters.profession = profession;
+    if (maritalStatus && !(gender === 'female' && maritalStatus === 'married')) {
+      filters.marital_status = maritalStatus;
+    }
+    if (minNum !== null) filters.min_age = String(minNum);
+    if (maxNum !== null) filters.max_age = String(maxNum);
 
     onApply(filters);
     onClose();
@@ -91,8 +190,12 @@ export default function FilterModal({
   const handleReset = () => {
     setProfileCode('');
     setGender('');
+    setCountry('');
     setCity('All');
+    setReligion('');
     setSect('All');
+    setEducation('');
+    setProfession('');
     setMaritalStatus('');
     setMinAge('');
     setMaxAge('');
@@ -138,7 +241,7 @@ export default function FilterModal({
               <Ionicons name="search-outline" size={18} color={Colors.slate[400]} style={{ marginRight: 8 }} />
               <TextInput
                 style={styles.input}
-                placeholder="e.g. RN-1045 or Code"
+                placeholder="e.g. RK-7F4K92"
                 placeholderTextColor={Colors.slate[500]}
                 value={profileCode}
                 onChangeText={setProfileCode}
@@ -166,7 +269,12 @@ export default function FilterModal({
                   <TouchableOpacity
                     key={item.value}
                     style={[styles.chip, active && styles.chipActive]}
-                    onPress={() => setGender(item.value)}
+                    onPress={() => {
+                      setGender(item.value);
+                      if (item.value === 'female' && maritalStatus === 'married') {
+                        setMaritalStatus('');
+                      }
+                    }}
                   >
                     <Text style={[styles.chipText, active && styles.chipTextActive]}>
                       {item.label}
@@ -209,20 +317,23 @@ export default function FilterModal({
             </View>
           </View>
 
-          {/* City / Location */}
+          {/* Country / Residence */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>City / شہر</Text>
+            <Text style={styles.sectionLabel}>Country / رہائشی ملک</Text>
             <View style={styles.pillWrap}>
-              {CITIES.map((c) => {
-                const active = (city === c) || (!city && c === 'All');
+              {COUNTRIES.map((item) => {
+                const active = country === item.value;
                 return (
                   <TouchableOpacity
-                    key={c}
+                    key={item.value || 'all_countries'}
                     style={[styles.smallChip, active && styles.smallChipActive]}
-                    onPress={() => setCity(c)}
+                    onPress={() => {
+                      setCountry(item.value);
+                      setCity(item.value && item.value !== 'Pakistan' ? '' : 'All');
+                    }}
                   >
                     <Text style={[styles.smallChipText, active && styles.smallChipTextActive]}>
-                      {c}
+                      {item.label}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -230,20 +341,131 @@ export default function FilterModal({
             </View>
           </View>
 
-          {/* Sect / Religion */}
+          {/* City / Location */}
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Sect / مسلک</Text>
+            <Text style={styles.sectionLabel}>
+              {(!country || country === 'Pakistan') ? 'City / شہر' : 'Overseas City (Optional) / بیرونِ ملک شہر'}
+            </Text>
+            {(!country || country === 'Pakistan') ? (
+              <View style={styles.pillWrap}>
+                {CITIES.map((c) => {
+                  const active = (city === c) || (!city && c === 'All');
+                  return (
+                    <TouchableOpacity
+                      key={c}
+                      style={[styles.smallChip, active && styles.smallChipActive]}
+                      onPress={() => setCity(c)}
+                    >
+                      <Text style={[styles.smallChipText, active && styles.smallChipTextActive]}>
+                        {c}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ) : (
+              <View style={styles.inputContainer}>
+                <Ionicons name="globe-outline" size={18} color={Colors.cyan[400]} style={{ marginRight: 8 }} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. London, Dubai, Riyadh, Toronto"
+                  placeholderTextColor={Colors.slate[500]}
+                  value={city === 'All' ? '' : city}
+                  onChangeText={setCity}
+                />
+                {city && city !== 'All' ? (
+                  <TouchableOpacity onPress={() => setCity('')}>
+                    <Ionicons name="close-circle" size={18} color={Colors.slate[400]} />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            )}
+          </View>
+
+          {/* Religion */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Religion / مذہب</Text>
             <View style={styles.pillWrap}>
-              {SECTS.map((s) => {
-                const active = (sect === s) || (!sect && s === 'All') || (s === 'Ahle-Hadith' && sect === 'Ahle Hadith');
+              {RELIGIONS.map((r) => {
+                const active = religion === r.value;
                 return (
                   <TouchableOpacity
-                    key={s}
+                    key={r.value || 'any_religion'}
                     style={[styles.smallChip, active && styles.smallChipActive]}
-                    onPress={() => setSect(s)}
+                    onPress={() => {
+                      setReligion(r.value);
+                      if (r.value && r.value !== 'Islam') {
+                        setSect('All');
+                      }
+                    }}
                   >
                     <Text style={[styles.smallChipText, active && styles.smallChipTextActive]}>
-                      {s === 'Ahle-Hadith' ? 'Ahle-Hadith / اہل حدیث' : s}
+                      {r.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Sect (Shown for Any Religion or Islam) */}
+          {(!religion || religion === 'Islam') && (
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>Sect / مسلک</Text>
+              <View style={styles.pillWrap}>
+                {SECTS.map((s) => {
+                  const active = (sect === s) || (!sect && s === 'All') || (s === 'Ahle-Hadith' && sect === 'Ahle Hadith');
+                  return (
+                    <TouchableOpacity
+                      key={s}
+                      style={[styles.smallChip, active && styles.smallChipActive]}
+                      onPress={() => setSect(s)}
+                    >
+                      <Text style={[styles.smallChipText, active && styles.smallChipTextActive]}>
+                        {s === 'Ahle-Hadith' ? 'Ahle-Hadith / اہل حدیث' : s}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* Minimum Education */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Minimum Education / کم از کم تعلیم</Text>
+            <View style={styles.pillWrap}>
+              {EDUCATIONS.map((edu) => {
+                const active = education === edu.value;
+                return (
+                  <TouchableOpacity
+                    key={edu.value || 'any_edu'}
+                    style={[styles.smallChip, active && styles.smallChipActive]}
+                    onPress={() => setEducation(edu.value)}
+                  >
+                    <Text style={[styles.smallChipText, active && styles.smallChipTextActive]}>
+                      {edu.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Profession */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>Profession / پیشہ</Text>
+            <View style={styles.pillWrap}>
+              {PROFESSIONS.map((prof) => {
+                const active = profession === prof.value;
+                return (
+                  <TouchableOpacity
+                    key={prof.value || 'any_prof'}
+                    style={[styles.smallChip, active && styles.smallChipActive]}
+                    onPress={() => setProfession(prof.value)}
+                  >
+                    <Text style={[styles.smallChipText, active && styles.smallChipTextActive]}>
+                      {prof.label}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -255,11 +477,11 @@ export default function FilterModal({
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>Marital Status / ازدواجی حیثیت</Text>
             <View style={styles.pillWrap}>
-              {MARITAL_STATUSES.map((m) => {
+              {MARITAL_STATUSES.filter((m) => !(gender === 'female' && m.value === 'married')).map((m) => {
                 const active = maritalStatus === m.value;
                 return (
                   <TouchableOpacity
-                    key={m.value}
+                    key={m.value || 'any_marital'}
                     style={[styles.smallChip, active && styles.smallChipActive]}
                     onPress={() => setMaritalStatus(m.value)}
                   >
