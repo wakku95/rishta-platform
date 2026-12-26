@@ -46,9 +46,10 @@ export default function AdminUsersTab() {
   const [creditSaving, setCreditSaving] = useState(false);
   const [creditModalError, setCreditModalError] = useState('');
 
-  // Single-user CNIC entry modal
+  // Single-user CNIC / NICOP / Passport entry modal
   const [cnicModalUser, setCnicModalUser] = useState(null);
   const [cnicNumberInput, setCnicNumberInput] = useState('');
+  const [cnicIdType, setCnicIdType] = useState('cnic'); // 'cnic' | 'passport'
   const [cnicAllowRelink, setCnicAllowRelink] = useState(false);
   const [cnicAllowGuardianMulti, setCnicAllowGuardianMulti] = useState(false);
   const [cnicGrantBonus, setCnicGrantBonus] = useState(true);
@@ -294,6 +295,7 @@ export default function AdminUsersTab() {
     try {
       const res = await adminApi.saveUserCnic(cnicModalUser.id, {
         cnic_number: cnicNumberInput.trim(),
+        id_type: cnicIdType,
         allow_relink_deleted: cnicAllowRelink,
         allow_guardian_multi_link: cnicAllowGuardianMulti,
         holder_type: cnicAllowGuardianMulti ? 'guardian' : 'candidate',
@@ -302,6 +304,7 @@ export default function AdminUsersTab() {
       });
       setMessage({ type: 'success', text: res.message });
       setCnicModalUser(null);
+      setCnicIdType('cnic');
       setCnicAllowGuardianMulti(false);
       fetchUsers(pagination.current_page);
       fetchCreditSettings();
@@ -956,13 +959,13 @@ export default function AdminUsersTab() {
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <IdCard className="w-4 h-4 text-cyan-400" />
-                <span>Save CNIC — {cnicModalUser.name}</span>
+                <span>Save CNIC / NICOP / Passport — {cnicModalUser.name}</span>
               </h3>
               <button onClick={() => setCnicModalUser(null)} className="text-slate-400 hover:text-white text-sm">✕</button>
             </div>
             {cnicModalUser.cnic_record && (
               <p className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-lg font-mono">
-                Current CNIC on file: {cnicModalUser.cnic_record.cnic_masked}
+                Current ID on file: {cnicModalUser.cnic_record.cnic_masked}
               </p>
             )}
             {cnicModalError && (
@@ -971,13 +974,37 @@ export default function AdminUsersTab() {
               </div>
             )}
             <form onSubmit={handleSaveUserCnic} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">13-Digit CNIC Number *</label>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-300">
+                    {cnicIdType === 'passport' ? 'Passport Number *' : '13-Digit CNIC / NICOP *'}
+                  </label>
+                  <div className="inline-flex rounded-lg bg-navy-950 p-0.5 border border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setCnicIdType('cnic')}
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer ${
+                        cnicIdType === 'cnic' ? 'bg-magenta-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      CNIC / NICOP
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCnicIdType('passport')}
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer ${
+                        cnicIdType === 'passport' ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      Passport
+                    </button>
+                  </div>
+                </div>
                 <input
                   type="text"
                   value={cnicNumberInput}
                   onChange={(e) => setCnicNumberInput(e.target.value)}
-                  placeholder="35202-1234567-1"
+                  placeholder={cnicIdType === 'passport' ? 'AB1234567 or 543210987' : '35202-1234567-1'}
                   required
                   className="w-full px-3 py-2 bg-navy-800 border border-slate-700 rounded-xl text-sm text-white font-mono focus:outline-none focus:border-cyan-500"
                 />
@@ -1055,7 +1082,7 @@ export default function AdminUsersTab() {
                   type="text"
                   value={cnicSearch}
                   onChange={(e) => setCnicSearch(e.target.value)}
-                  placeholder="Search exact 13-digit CNIC, masked CNIC, name, or profile code..."
+                  placeholder="Search exact 13-digit CNIC/NICOP, Passport No., masked ID, name, or profile code..."
                   className="flex-1 px-3 py-2 bg-navy-800 border border-slate-700 rounded-xl text-xs text-white placeholder:text-slate-500"
                 />
                 <Button type="submit" size="sm" variant="primary">Search</Button>

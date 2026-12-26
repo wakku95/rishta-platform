@@ -36,7 +36,7 @@ class AdminVerificationController extends Controller
         $query = ProfileVerification::query()
             ->with([
                 'user:id,name,email,status,unlock_credits',
-                'user.profile:id,user_id,profile_code,gender,city,date_of_birth,education,managed_by',
+                'user.profile:id,user_id,profile_code,gender,city,country,date_of_birth,education,managed_by',
                 'user.cnicRecord:id,user_id,holder_type,guardian_relation,cnic_masked,free_credit_granted_at',
                 'user.cnicRecords:id,user_id,holder_type,guardian_relation,cnic_masked,free_credit_granted_at',
                 'reviewer:id,name,email',
@@ -149,18 +149,20 @@ class AdminVerificationController extends Controller
 
         $validated = $request->validate([
             'cnic_number' => ['nullable', 'string', 'max:30'],
+            'id_type' => ['nullable', 'string', 'in:auto,cnic,passport'],
             'allow_relink_deleted' => ['nullable', 'boolean'],
             'allow_guardian_multi_link' => ['nullable', 'boolean'],
         ]);
 
         $cnicResult = null;
         $rawCnic = trim((string) ($validated['cnic_number'] ?? ''));
+        $idType = $validated['id_type'] ?? 'auto';
 
         if ($rawCnic !== '' && $verification->type === ProfileVerification::TYPE_IDENTITY && $verification->user) {
             $holderType = $verification->holder_type ?: ProfileVerification::HOLDER_CANDIDATE;
             $guardianRelation = $verification->guardian_relation;
             $cnicNote = $holderType === ProfileVerification::HOLDER_GUARDIAN
-                ? 'Guardian CNIC (' . ucfirst($guardianRelation ?: 'Family') . ') — saved during identity verification approval'
+                ? 'Guardian ID (' . ucfirst($guardianRelation ?: 'Family') . ') — saved during identity verification approval'
                 : 'Saved during identity verification approval';
 
             try {
@@ -173,7 +175,8 @@ class AdminVerificationController extends Controller
                     true,
                     $holderType,
                     $guardianRelation,
-                    (bool) ($validated['allow_guardian_multi_link'] ?? false)
+                    (bool) ($validated['allow_guardian_multi_link'] ?? false),
+                    $idType
                 );
             } catch (InvalidArgumentException $e) {
                 return $this->errorResponse($e->getMessage(), [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INVALID_CNIC');

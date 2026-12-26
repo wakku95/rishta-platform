@@ -164,27 +164,29 @@ class AdminCreditController extends Controller
         }
 
         if ($search = trim((string) $request->input('search', ''))) {
-            $digits = preg_replace('/\D+/', '', $search) ?? '';
-            $query->where(function ($q) use ($search, $digits) {
-                if (strlen($digits) === 13) {
-                    $q->where('cnic_hash', CnicRecord::hashDigits($digits));
+            $hashes = CnicRecord::searchHashes($search);
+            $query->where(function ($q) use ($search, $hashes) {
+                if (!empty($hashes)) {
+                    $q->whereIn('cnic_hash', $hashes)
+                      ->orWhere('cnic_masked', 'like', "%{$search}%");
                 } else {
-                    $q->where('cnic_masked', 'like', "%{$search}%")
-                      ->orWhereHas('user', function ($uq) use ($search) {
-                          $uq->where('name', 'like', "%{$search}%")
-                             ->orWhere('email', 'like', "%{$search}%");
-                      })
-                      ->orWhereHas('user.profile', function ($pq) use ($search) {
-                          $pq->where('profile_code', 'like', "%{$search}%");
-                      })
-                      ->orWhereHas('linkedUsers', function ($luq) use ($search) {
-                          $luq->where('name', 'like', "%{$search}%")
-                              ->orWhere('email', 'like', "%{$search}%");
-                      })
-                      ->orWhereHas('linkedUsers.profile', function ($lpq) use ($search) {
-                          $lpq->where('profile_code', 'like', "%{$search}%");
-                      });
+                    $q->where('cnic_masked', 'like', "%{$search}%");
                 }
+
+                $q->orWhereHas('user', function ($uq) use ($search) {
+                    $uq->where('name', 'like', "%{$search}%")
+                       ->orWhere('email', 'like', "%{$search}%");
+                })
+                ->orWhereHas('user.profile', function ($pq) use ($search) {
+                    $pq->where('profile_code', 'like', "%{$search}%");
+                })
+                ->orWhereHas('linkedUsers', function ($luq) use ($search) {
+                    $luq->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                })
+                ->orWhereHas('linkedUsers.profile', function ($lpq) use ($search) {
+                    $lpq->where('profile_code', 'like', "%{$search}%");
+                });
             });
         }
 
@@ -252,6 +254,7 @@ class AdminCreditController extends Controller
 
         $validated = $request->validate([
             'cnic_number' => ['required', 'string', 'max:30'],
+            'id_type' => ['nullable', 'string', 'in:auto,cnic,passport'],
             'allow_relink_deleted' => ['nullable', 'boolean'],
             'allow_guardian_multi_link' => ['nullable', 'boolean'],
             'holder_type' => ['nullable', 'string', 'in:candidate,guardian'],
@@ -262,6 +265,7 @@ class AdminCreditController extends Controller
 
         $holderType = $validated['holder_type'] ?? (($validated['allow_guardian_multi_link'] ?? false) ? 'guardian' : 'candidate');
         $guardianRelation = $validated['guardian_relation'] ?? null;
+        $idType = $validated['id_type'] ?? 'auto';
 
         try {
             $result = $this->creditService->saveOrLinkCnic(
@@ -273,7 +277,8 @@ class AdminCreditController extends Controller
                 (bool) ($validated['grant_eligible_bonus'] ?? true),
                 $holderType,
                 $guardianRelation,
-                (bool) ($validated['allow_guardian_multi_link'] ?? false)
+                (bool) ($validated['allow_guardian_multi_link'] ?? false),
+                $idType
             );
         } catch (InvalidArgumentException $e) {
             return $this->errorResponse($e->getMessage(), [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INVALID_CNIC');

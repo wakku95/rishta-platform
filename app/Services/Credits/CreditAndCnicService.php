@@ -32,9 +32,10 @@ class CreditAndCnicService
         bool $grantEligibleBonus = true,
         string $holderType = 'candidate',
         ?string $guardianRelation = null,
-        bool $allowGuardianMultiLink = false
+        bool $allowGuardianMultiLink = false,
+        string $documentType = 'auto'
     ): array {
-        $digits = CnicRecord::normalize($rawCnic);
+        $digits = CnicRecord::normalize($rawCnic, $documentType);
         $hash = CnicRecord::hashDigits($digits);
         $masked = CnicRecord::maskDigits($digits);
         $encrypted = CnicRecord::encryptDigits($digits);

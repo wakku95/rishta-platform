@@ -61,8 +61,9 @@ export default function AdminVerificationsTab() {
   const [dobInput, setDobInput] = useState('');
   const [dobSaving, setDobSaving] = useState(false);
 
-  // CNIC entry & duplicate override state during verification approval
+  // CNIC / NICOP / Passport entry & duplicate override state during verification approval
   const [cnicInput, setCnicInput] = useState('');
+  const [idTypeInput, setIdTypeInput] = useState('cnic'); // 'cnic' | 'passport'
   const [allowRelinkDeleted, setAllowRelinkDeleted] = useState(false);
   const [allowGuardianMultiLink, setAllowGuardianMultiLink] = useState(false);
   const [approveError, setApproveError] = useState('');
@@ -262,6 +263,7 @@ export default function AdminVerificationsTab() {
     setEditingDobId(null);
     setDobInput('');
     setCnicInput('');
+    setIdTypeInput('cnic');
     setAllowRelinkDeleted(false);
     setAllowGuardianMultiLink(false);
     setApproveError('');
@@ -365,6 +367,7 @@ export default function AdminVerificationsTab() {
   const openReviewModal = (item, type = 'registered') => {
     setSelectedItem(item);
     setModalType(type);
+    setIdTypeInput(item?.user?.cnic_record?.cnic_masked?.startsWith('PASS:') ? 'passport' : 'cnic');
     setShowRejectForm(false);
     setRejectReason('');
     setGuardianDobInput('');
@@ -478,6 +481,7 @@ export default function AdminVerificationsTab() {
     const payload = {};
     if (cnicInput.trim()) {
       payload.cnic_number = cnicInput.trim();
+      payload.id_type = idTypeInput;
       payload.allow_relink_deleted = allowRelinkDeleted;
       payload.allow_guardian_multi_link = allowGuardianMultiLink;
     }
@@ -1523,25 +1527,62 @@ export default function AdminVerificationsTab() {
               </div>
             )}
 
-            {/* CNIC Number Recording (saves to cnic_records, checks duplicates, grants eligible bonus) */}
+            {/* CNIC / NICOP / Passport Number Recording (saves to cnic_records, checks duplicates, grants eligible bonus) */}
             {((modalType === 'registered' && selectedItem.type === 'identity') ||
               (modalType === 'magic_link' && ['candidate', 'profile'].includes(selectedItem.candidate_type) && selectedItem.document_type !== 'degree')) && (
               <div className="p-3.5 rounded-xl bg-navy-850 border border-slate-700/80 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-bold text-white">
-                    CNIC Number (Duplicate Check &amp; Credit Eligibility)
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="text-xs font-bold text-white">
+                      ID Number (CNIC / NICOP / Passport — Unique Check)
+                    </label>
+                    {selectedItem.user?.profile?.country && selectedItem.user.profile.country !== 'Pakistan' && (
+                      <span className="text-[10px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded">
+                        🌍 {selectedItem.user.profile.country}
+                      </span>
+                    )}
+                  </div>
                   {selectedItem.user?.cnic_record?.cnic_masked && (
                     <span className="text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded">
                       Saved: {selectedItem.user.cnic_record.cnic_masked}
                     </span>
                   )}
                 </div>
+
+                <div className="inline-flex rounded-lg bg-navy-950 p-0.5 border border-slate-700">
+                  <button
+                    type="button"
+                    onClick={() => setIdTypeInput('cnic')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
+                      idTypeInput === 'cnic'
+                        ? 'bg-magenta-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    CNIC / NICOP (13-Digit)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIdTypeInput('passport')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
+                      idTypeInput === 'passport'
+                        ? 'bg-cyan-600 text-white shadow-sm'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Passport (Overseas)
+                  </button>
+                </div>
+
                 <input
                   type="text"
                   value={cnicInput}
                   onChange={(e) => setCnicInput(e.target.value)}
-                  placeholder="Enter 13-digit CNIC (e.g. 35202-1234567-1)"
+                  placeholder={
+                    idTypeInput === 'passport'
+                      ? 'Enter Passport Number (e.g. AB1234567 or 543210987)'
+                      : 'Enter 13-digit CNIC or NICOP (e.g. 35202-1234567-1)'
+                  }
                   className="w-full px-3 py-2 bg-navy-900 border border-slate-700 rounded-lg text-xs text-white font-mono placeholder:text-slate-500 focus:outline-none focus:border-magenta-500"
                 />
                 <label className="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">

@@ -186,10 +186,12 @@ class CandidateVerificationLinkController extends Controller
         $validated = $request->validate([
             'notes' => ['nullable', 'string', 'max:500'],
             'cnic_number' => ['nullable', 'string', 'max:30'],
+            'id_type' => ['nullable', 'string', 'in:auto,cnic,passport'],
             'allow_relink_deleted' => ['nullable', 'boolean'],
         ]);
 
         $rawCnic = trim((string) ($validated['cnic_number'] ?? ''));
+        $idType = $validated['id_type'] ?? 'auto';
         $cnicResult = null;
 
         if ($rawCnic !== '' && in_array($record->candidate_type, ['candidate', 'profile'], true) && $record->document_type !== 'degree') {
@@ -202,7 +204,11 @@ class CandidateVerificationLinkController extends Controller
                         $request->user(),
                         (bool) ($validated['allow_relink_deleted'] ?? false),
                         'Saved during candidate link verification approval',
-                        true
+                        true,
+                        'candidate',
+                        null,
+                        false,
+                        $idType
                     );
                 } catch (InvalidArgumentException $e) {
                     return $this->errorResponse($e->getMessage(), [], Response::HTTP_UNPROCESSABLE_ENTITY, 'INVALID_CNIC');
