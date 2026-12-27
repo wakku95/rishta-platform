@@ -14,14 +14,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { searchProfiles } from '../../api/discovery';
-import { searchAssistedListings } from '../../api/listings';
 import SEOHead from '../../components/seo/SEOHead';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import LoadingState from '../../components/ui/LoadingState';
 import ProfileCard from '../../components/profile/ProfileCard';
-import AssistedListingCard from '../../components/profile/AssistedListingCard';
 import { seoLandingPages, getLandingPageBySlug } from '../../data/seoLandingPages';
 import { guidesData } from '../../data/guidesData';
 import NotFoundPage from '../NotFoundPage';
@@ -38,14 +36,8 @@ export default function SeoLandingPage({ slug }) {
   const { data: feedData, isLoading } = useQuery({
     queryKey: ['seoLandingFeed', slug, queryFilters],
     queryFn: async () => {
-      const [resProfiles, resListings] = await Promise.all([
-        searchProfiles(queryFilters).catch(() => ({ data: [] })),
-        searchAssistedListings(queryFilters).catch(() => ({ data: [] })),
-      ]);
-
-      const profiles = (resProfiles?.data || []).map((item) => ({ ...item, _itemType: 'profile' }));
-      const listings = (resListings?.data || []).map((item) => ({ ...item, _itemType: 'listing' }));
-      return [...profiles, ...listings].slice(0, 9);
+      const resProfiles = await searchProfiles(queryFilters).catch(() => ({ data: [] }));
+      return (resProfiles?.data || []).slice(0, 9);
     },
     enabled: Boolean(page),
     staleTime: 60 * 1000,
@@ -168,13 +160,9 @@ export default function SeoLandingPage({ slug }) {
           </div>
         ) : items.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {items.map((item) =>
-              item._itemType === 'listing' ? (
-                <AssistedListingCard key={`listing-${item.listing_code}`} listing={item} />
-              ) : (
-                <ProfileCard key={`profile-${item.profile_code}`} profile={item} />
-              )
-            )}
+            {items.map((item) => (
+              <ProfileCard key={`profile-${item.profile_code}`} profile={item} />
+            ))}
           </div>
         ) : (
           <Card className="p-6 sm:p-8 bg-navy-800/80 border border-slate-750 text-center space-y-3">

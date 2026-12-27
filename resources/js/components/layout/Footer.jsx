@@ -128,7 +128,6 @@ export default function Footer() {
                   Pricing &amp; Unlocking ({hasDiscount ? <><span className="line-through text-slate-500 mr-1">{originalFeeLabel}</span>{feeLabel}</> : feeLabel})
                 </Link>
               </li>
-              <li><Link to="/assisted-profile" className="text-amber-400 hover:text-amber-300 font-semibold transition-colors flex items-center gap-1"><span>Assisted Matchmaker (اسسٹڈ رشتے)</span></Link></li>
               <li><Link to="/about" className="hover:text-magenta-400 transition-colors">About Our Mission</Link></li>
               <li><Link to="/contact" className="hover:text-magenta-400 transition-colors">Contact Us & Services</Link></li>
               <li><Link to="/register" className="hover:text-magenta-400 transition-colors">Register Profile</Link></li>

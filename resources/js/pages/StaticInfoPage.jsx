@@ -215,83 +215,6 @@ export function HowItWorksPage() {
         ))}
       </div>
 
-      {/* Admin Assisted Matchmaker Guidance Card */}
-      <Card className="p-6 sm:p-8 bg-navy-800 border border-amber-500/30 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 bg-gradient-to-l from-amber-500 to-amber-600 text-slate-950 text-[10px] sm:text-xs font-black px-4 py-1.5 uppercase tracking-wider rounded-bl-xl shadow-md">
-          Assisted Service • ایڈمن معاونت
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-5 w-full h-56 sm:h-64 rounded-2xl overflow-hidden border border-slate-700/80 shadow-lg relative shrink-0">
-            <img
-              src="/images/raabtanow/family-discussion.jpg"
-              alt="Pakistani family consulting respectfully with matchmaker"
-              className="w-full h-full object-cover object-center"
-              loading="lazy"
-              decoding="async"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <div className="absolute bottom-3 left-3 right-3 text-white" data-keep-white>
-              <span className="text-xs font-semibold bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/20 inline-block">
-                Dedicated Family Matchmaker
-              </span>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 space-y-4 text-left">
-            <div>
-              <div className="inline-flex items-center gap-2 mb-1.5">
-                <Badge variant="gold" size="sm" className="font-bold">
-                  Personal Guidance
-                </Badge>
-                <span className="text-xs text-amber-500 dark:text-amber-400 font-semibold">• برائے والدین و بزرگ</span>
-              </div>
-              <h2 className="font-serif font-bold text-white text-xl sm:text-2xl tracking-tight">
-                Admin Assisted Matchmaker Service
-              </h2>
-              <p className="font-urdu text-lg sm:text-xl text-amber-500 dark:text-amber-400 font-bold mt-1" dir="rtl">
-                والدین اور خاندانوں کے لیے وقف رشتہ کونسلر و اسسٹڈ سروس
-              </p>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-300 leading-relaxed">
-              Prefer personal, hands-on guidance for your family? Our dedicated matchmakers coordinate directly between families on WhatsApp, vet proposals, verify credentials, and arrange respectful introductions aligned with Pakistani cultural and Islamic values.
-            </p>
-
-            <div className="bg-navy-850/80 dark:bg-navy-900/60 border border-slate-750/80 rounded-xl p-3.5 space-y-1" dir="rtl">
-              <p className="font-urdu text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-[2.1] font-normal">
-                اگر آپ والدین ہیں یا چاہتے ہیں کہ ہماری تجربہ کار ٹیم ذاتی طور پر آپ کی پسند اور شرائط کے مطابق موزوں رشتوں کی تلاش، نادرا تصدیق اور دونوں خاندانوں کے درمیان واٹس ایپ پر باعزت رابطہ کروائے، تو آپ ہماری ایڈمن اسسٹڈ سروس سے رہنمائی حاصل کر سکتے ہیں۔
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                to="/search"
-                className="gradient-btn text-white px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg hover:shadow-magenta-500/25 transition cursor-pointer"
-              >
-                <span>Browse Verified Profiles</span>
-                <span className="font-urdu text-xs font-normal">/ تمام رشتے دیکھیں</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/assisted-profile"
-                className="px-4 py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 dark:text-amber-400 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer"
-              >
-                <span>Create Assisted Profile</span>
-                <span className="font-urdu text-xs font-normal">/ اسسٹڈ رشتہ بنائیں</span>
-              </Link>
-              <a
-                href="tel:+923239225450"
-                className="px-4 py-2.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm font-semibold flex items-center gap-2 transition"
-              >
-                <PhoneCall className="w-4 h-4" />
-                <span>Call Helpline (+92 323 9225450)</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </Card>
-
       {/* Core Privacy & Trust Guarantees */}
       <Card className="p-6 sm:p-8 bg-navy-850 border border-slate-750 shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -409,17 +332,6 @@ export function PricingPage() {
           Pay via JazzCash App (QR / Till), IBAN bank transfer, or Safepay.
         </p>
       </Card>
-
-      {/* Admin Assisted Pricing Card */}
-      <Card className="text-center p-8 bg-navy-800 border border-amber-500/20 mt-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 bg-amber-500 text-slate-950 text-[10px] font-black px-3 py-1 uppercase tracking-wider rounded-bl-lg">
-          Assisted Service
-        </div>
-        <h2 className="font-serif text-2xl font-bold text-white mb-3 mt-2">Admin Assisted Services</h2>
-        <p className="text-sm text-slate-300 leading-relaxed max-w-md mx-auto">
-          Admin-assisted services are provided separately from the standard website flow. Service charges may vary depending on the type and level of assistance required. Payment arrangements are handled separately with RaabtaNow.
-        </p>
-      </Card>
     </div>
   );
 }
@@ -471,7 +383,7 @@ export function AboutPage() {
               <HeartHandshake className="w-4 h-4 text-purple-400" />
               Solemn Purpose
             </h4>
-            <p className="text-xs text-slate-400 leading-relaxed">Strictly matrimonial. Zero tolerance for casual dating, harassment, or fake accounts. Both self-registered individuals and admin-assisted real families are supported.</p>
+            <p className="text-xs text-slate-400 leading-relaxed">Strictly matrimonial. Zero tolerance for casual dating, harassment, or fake accounts. Profiles can be registered and managed by candidates, parents, elder siblings, or guardians.</p>
           </div>
         </div>
         </div>
@@ -628,7 +540,7 @@ export function TermsPage() {
         <div>
           <h3 className="font-bold text-base text-white mb-2">4. Fees, Unlock Credits & Payment Terms</h3>
           <p>
-            Registration, browsing, profile creation, receiving connection requests, and admin-approved private photo viewing (with anti-leak watermark protection) are completely free of charge. A one-time contact unlock fee of <strong className="text-white">{feeLabel} PKR</strong>{hasDiscount ? ` (introductory offer, regularly ${originalFeeLabel} PKR)` : ''} (or redemption of 1 eligible Unlock Credit) is levied only on the proposal initiator upon mutual proposal acceptance to unlock contact details and support two-way SMS OTP confirmation. All electronic payments are processed securely via Safepay, JazzCash, or official bank transfer. For Admin Assisted services, service charges may vary depending on the type and level of assistance required. Payment arrangements for Assisted services are handled separately with RaabtaNow and do not use the standard {feeLabel} flow.
+            Registration, browsing, profile creation, receiving connection requests, and admin-approved private photo viewing (with anti-leak watermark protection) are completely free of charge. A one-time contact unlock fee of <strong className="text-white">{feeLabel} PKR</strong>{hasDiscount ? ` (introductory offer, regularly ${originalFeeLabel} PKR)` : ''} (or redemption of 1 eligible Unlock Credit) is levied only on the proposal initiator upon mutual proposal acceptance to unlock contact details and support two-way SMS OTP confirmation. All electronic payments are processed securely via Safepay, JazzCash, or official bank transfer.
           </p>
           <p className="mt-2 text-xs text-slate-400">
             <strong className="text-slate-200">Promotional &amp; Unlock Credits:</strong> Any complimentary or promotional Unlock Credits (such as free credits awarded upon eligible CNIC verification) are non-transferable, carry no monetary or cash redemption value, and are strictly limited to a single claim per unique CNIC (including if an account is deleted and re-created). RaabtaNow reserves the right to modify, limit, or discontinue promotional credit programs at any time.
@@ -867,7 +779,7 @@ export function ContactUsPage() {
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Two-Way Mutual Consent Proposal Requests</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Secure Dual SMS OTP Verification ({feeLabel})</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Direct Family WhatsApp & Mobile Release</li>
-            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Dedicated Matchmaking Assistance</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Parent &amp; Family-Managed Profile Support</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Overseas Pakistani Matrimonial Search</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-magenta-400 shrink-0" /> Zero Public Photo / Phone Exposure Policy</li>
             </ul>

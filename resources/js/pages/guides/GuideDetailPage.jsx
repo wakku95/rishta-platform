@@ -10,7 +10,7 @@ import { seoLandingPages } from '../../data/seoLandingPages';
 
 function renderRichText(text) {
   if (!text) return null;
-  const tokenRegex = /(\*\*[^*\n]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s)]+)/g;
+  const tokenRegex = /(\[[^\]\n]+\]\((?:\/[A-Za-z0-9\-_/?=&%+]*|https?:\/\/[^\s)]+)\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s)]+)/g;
   const parts = [];
   let lastIndex = 0;
   let match;
@@ -20,7 +20,38 @@ function renderRichText(text) {
       parts.push(text.slice(lastIndex, match.index));
     }
     const token = match[0];
-    if (token.startsWith('**') && token.endsWith('**')) {
+    const mdLinkMatch = token.match(/^\[([^\]\n]+)\]\((\/[A-Za-z0-9\-_/?=&%+]*|https?:\/\/[^\s)]+)\)$/);
+
+    if (mdLinkMatch) {
+      const [, label, rawUrl] = mdLinkMatch;
+      const isRaabtaAbs = rawUrl.startsWith('https://raabtanow.com');
+      const isInternal = rawUrl.startsWith('/') || isRaabtaAbs;
+      const internalPath = isRaabtaAbs ? (rawUrl.slice('https://raabtanow.com'.length) || '/') : rawUrl;
+
+      if (isInternal) {
+        parts.push(
+          <Link
+            key={match.index}
+            to={internalPath}
+            className="text-magenta-400 hover:text-magenta-300 font-semibold underline underline-offset-2 transition-colors"
+          >
+            {label}
+          </Link>
+        );
+      } else {
+        parts.push(
+          <a
+            key={match.index}
+            href={rawUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-magenta-400 hover:text-magenta-300 underline underline-offset-2 transition-colors"
+          >
+            {label}
+          </a>
+        );
+      }
+    } else if (token.startsWith('**') && token.endsWith('**')) {
       parts.push(
         <strong key={match.index} className="text-white font-semibold">
           {token.slice(2, -2)}
@@ -36,17 +67,30 @@ function renderRichText(text) {
       const cleanUrl = token.replace(/[.,;!?]+$/, '');
       const trailing = token.slice(cleanUrl.length);
       const isInternal = cleanUrl.startsWith('https://raabtanow.com');
-      parts.push(
-        <a
-          key={match.index}
-          href={cleanUrl}
-          target={isInternal ? undefined : '_blank'}
-          rel={isInternal ? undefined : 'noopener noreferrer'}
-          className="text-magenta-400 hover:text-magenta-300 underline underline-offset-2 transition-colors break-all"
-        >
-          {cleanUrl}
-        </a>
-      );
+      if (isInternal) {
+        const internalPath = cleanUrl.slice('https://raabtanow.com'.length) || '/';
+        parts.push(
+          <Link
+            key={match.index}
+            to={internalPath}
+            className="text-magenta-400 hover:text-magenta-300 underline underline-offset-2 transition-colors break-all"
+          >
+            {cleanUrl}
+          </Link>
+        );
+      } else {
+        parts.push(
+          <a
+            key={match.index}
+            href={cleanUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-magenta-400 hover:text-magenta-300 underline underline-offset-2 transition-colors break-all"
+          >
+            {cleanUrl}
+          </a>
+        );
+      }
       if (trailing) parts.push(trailing);
     }
     lastIndex = tokenRegex.lastIndex;
@@ -112,7 +156,23 @@ export default function GuideDetailPage() {
     window.open(`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`, '_blank');
   };
 
-  const otherGuides = guidesData.filter((g) => g.slug !== guide.slug).slice(0, 4);
+  const otherGuides = (() => {
+    const preferred = (guide.relatedGuideSlugs || [])
+      .map((s) => guidesData.find((g) => g.slug === s))
+      .filter((g) => g && g.slug !== guide.slug);
+    const seen = new Set([guide.slug, ...preferred.map((g) => g.slug)]);
+    const fallback = guidesData.filter((g) => !seen.has(g.slug));
+    return [...preferred, ...fallback].slice(0, 4);
+  })();
+
+  const relevantLandingPages = (() => {
+    const preferred = (guide.relatedLandingSlugs || [])
+      .map((s) => seoLandingPages.find((lp) => lp.slug === s))
+      .filter(Boolean);
+    const seen = new Set(preferred.map((lp) => lp.slug));
+    const fallback = seoLandingPages.filter((lp) => !seen.has(lp.slug));
+    return [...preferred, ...fallback].slice(0, 12);
+  })();
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-12 pt-2 sm:pt-4">
@@ -315,19 +375,41 @@ export default function GuideDetailPage() {
           ))}
         </div>
 
+        {/* Topic-Specific Contextual Quick Links */}
+        {guide.quickLinks && guide.quickLinks.length > 0 && (
+          <div className="mt-8 p-4 sm:p-6 rounded-2xl bg-navy-900/80 border border-slate-750 space-y-3">
+            <h3 className="text-sm sm:text-base font-serif font-bold text-white flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>Explore Relevant Rishta Pages on RaabtaNow</span>
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {guide.quickLinks.map((ql, qIdx) => (
+                <Link
+                  key={qIdx}
+                  to={ql.href}
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-navy-800/90 border border-slate-750 hover:border-magenta-500/50 text-xs sm:text-sm font-medium text-slate-200 hover:text-magenta-300 transition-all group"
+                >
+                  <span>{ql.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-magenta-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* High-Converting CTA Box */}
         <div className="mt-10 p-5 sm:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-navy-900 via-magenta-950/40 to-navy-900 border border-magenta-500/30 text-center sm:text-left shadow-xl">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center sm:text-left">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-magenta-500/20 text-magenta-300 text-xs font-semibold">
                 <HeartHandshake className="w-3.5 h-3.5 text-magenta-400" />
-                Find Verified Rishtas in Pakistan
+                Find Serious Rishtas in Pakistan
               </span>
               <h3 className="text-xl sm:text-2xl font-serif font-bold text-white">
                 Looking for a Respectful Life Partner?
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
-                RaabtaNow provides private matrimonial profiles verified via NADRA CNIC. Zero public photos, no public phone numbers, and mutual consent before sharing contacts.
+                RaabtaNow provides private matrimonial biodatas with zero public photos, hidden phone numbers, optional ID/education badges, and two-way SMS OTP contact unlock strictly after mutual consent.
               </p>
               <div className="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
                 <span className="text-xs text-slate-400 font-medium">Need direct rishta guidance?</span>
@@ -408,7 +490,7 @@ export default function GuideDetailPage() {
             Explore Online Rishta by City, Overseas &amp; Category
           </h3>
           <div className="flex flex-wrap gap-2">
-            {seoLandingPages.slice(0, 12).map((lp) => (
+            {relevantLandingPages.map((lp) => (
               <Link
                 key={lp.slug}
                 to={`/${lp.slug}`}

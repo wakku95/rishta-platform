@@ -12,15 +12,12 @@ RaabtaNow modernizes traditional Pakistani matchmaking while respecting Islamic 
 - Search candidates by age, city, sect/religion, education, profession, and marital status.
 - Free to shortlist profiles and send or receive formal rishta proposals—with no monthly subscriptions.
 
-### 2. Dual Matchmaking Pathways
-- **Self-Service Mutual Rishta Proposals:**
-  1. Candidate sends a formal rishta proposal.
-  2. Recipient reviews public compatibility biodata and explicitly accepts or declines.
+### 2. Mutual-Consent Proposal & Contact Unlock Workflow
+- **Self-Service Family Matchmaking:**
+  1. Candidate (or parent/guardian) sends a formal rishta proposal for free.
+  2. Recipient reviews public compatibility biodata and explicitly accepts or declines with dignity.
   3. Private photo viewing after mutual agreement and admin moderation review is free (protected with dynamic viewer watermarks and hold-to-view controls).
   4. Only after mutual acceptance, the sender pays a transparent one-time contact unlock fee of Rs. 1,000 PKR (introductory launch offer, regularly Rs. 2,500 PKR) and both parties complete SMS OTP confirmation on their mobile numbers before contacts are revealed.
-- **Matchmaker Assisted Inquiry ("Inquire via Agent" / ایجنٹ رابطہ):**
-  - Users can submit inquiries on candidate profiles with their family background and contact details.
-  - RaabtaNow matchmaking agents coordinate between both parties on WhatsApp to facilitate respectful introductions.
 
 ### 3. Privacy & Safety Safeguards
 - **Zero Public Photos:** Candidate photos are never shown publicly.
@@ -48,6 +45,30 @@ RaabtaNow modernizes traditional Pakistani matchmaking while respecting Islamic 
 - Sunni Rishta Pakistan: https://raabtanow.com/sunni-rishta-pakistan
 - Shia Rishta Pakistan: https://raabtanow.com/shia-rishta-pakistan
 - Free Rishta Website Pakistan: https://raabtanow.com/free-rishta-website-pakistan
+
+## Pakistani Marriage Guides & Rishta Advice
+- Marriage Guides Hub: https://raabtanow.com/guides
+- 25 Questions to Ask in the First Rishta Meeting: https://raabtanow.com/guides/first-rishta-meeting-questions-pakistan
+- How to Write a Dignified Rishta Biodata: https://raabtanow.com/guides/how-to-write-rishta-biodata-pakistan
+- Sunnah Guidelines for Rishta, Nikah & Haq Mehr: https://raabtanow.com/guides/sunnah-guidelines-nikah-rishta-islam
+- Best Free Rishta Websites in Pakistan (Comparison): https://raabtanow.com/guides/best-free-rishta-websites-pakistan
+- How to Verify an Online Rishta Safely: https://raabtanow.com/guides/how-to-verify-online-rishta-safely-pakistan
+- Second Marriage & Divorced Rishta Guide: https://raabtanow.com/guides/second-marriage-divorced-rishta-pakistan
+- Overseas Pakistani Rishta Checklist: https://raabtanow.com/guides/overseas-pakistani-rishta-checklist
+- Joint Family vs Separate Living Discussion Guide: https://raabtanow.com/guides/joint-family-vs-nuclear-family-rishta-pakistan
+- Rishta Guide for Working Women & Female Doctors: https://raabtanow.com/guides/rishta-questions-for-working-women-pakistan
+- Pakistani Parents' Guide to Online Rishtas: https://raabtanow.com/guides/parents-guide-online-rishta-pakistan
+- Istikhara for Marriage (Rishta) Guide: https://raabtanow.com/guides/istikhara-for-marriage-rishta-guide
+- Haq Mehr & Nikahnama Clauses in Pakistan: https://raabtanow.com/guides/haq-mehr-in-pakistan-islamic-guide
+- Online Rishta Safety Tips & Scam Prevention: https://raabtanow.com/guides/rishta-safety-tips-avoid-scams-pakistan
+- Online Rishta Platforms vs Traditional Marriage Bureaus: https://raabtanow.com/guides/free-vs-paid-rishta-bureaus-pakistan
+- WhatsApp & Facebook Rishta Groups vs Private Matrimonial Websites: https://raabtanow.com/guides/whatsapp-rishta-groups-vs-private-matrimonial-pakistan
+- NADRA MRC & Spouse Visa Guide for Overseas Pakistani Marriages: https://raabtanow.com/guides/nadra-mrc-spouse-visa-guide-overseas-pakistani-marriage
+- Late Marriage & 30+ Rishta Guide in Pakistan: https://raabtanow.com/guides/late-marriage-30-plus-rishta-guide-pakistan
+- How to Decline a Rishta Politely in Pakistan: https://raabtanow.com/guides/how-to-decline-rishta-politely-pakistan
+- Jahez Pressure vs Simple Sunnah Nikah Budget Guide: https://raabtanow.com/guides/jahez-dowry-simple-nikah-budget-pakistan
+- Rishta Guide for Software Engineers, IT & Remote Workers: https://raabtanow.com/guides/it-professionals-software-engineer-rishta-pakistan
+- Pre-Marital Medical Tests & Thalassemia Screening in Pakistan: https://raabtanow.com/guides/pre-marital-medical-tests-thalassemia-pakistan
 
 ## Core Website Links
 - Main Platform: https://raabtanow.com/

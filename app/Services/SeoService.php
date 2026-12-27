@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\AssistedListing;
 use App\Models\Profile;
 
 class SeoService
@@ -85,6 +84,68 @@ class SeoService
         }
 
         return null;
+    }
+
+    /**
+     * Convert guide rich-text (markdown links, bold, italic, and bare URLs) into XSS-safe SSR HTML.
+     */
+    public static function renderGuideRichHtml(?string $text): string
+    {
+        if ($text === null || $text === '') {
+            return '';
+        }
+
+        $pattern = '/(\[[^\]\n]+\]\((?:\/[A-Za-z0-9\-_\/?=&%+]*|https?:\/\/[^\s)]+)\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*|https?:\/\/[^\s)]+)/u';
+        $parts = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (!is_array($parts)) {
+            return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        }
+
+        $html = '';
+        foreach ($parts as $part) {
+            if ($part === '') {
+                continue;
+            }
+
+            if (preg_match('/^\[([^\]\n]+)\]\((\/[A-Za-z0-9\-_\/?=&%+]*|https?:\/\/[^\s)]+)\)$/u', $part, $m)) {
+                $label = htmlspecialchars($m[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $rawUrl = $m[2];
+                if (str_starts_with($rawUrl, self::BASE_URL)) {
+                    $rawUrl = substr($rawUrl, strlen(self::BASE_URL)) ?: '/';
+                }
+                $href = htmlspecialchars($rawUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                if (str_starts_with($rawUrl, '/')) {
+                    $html .= '<a href="' . $href . '" style="color:#E11D74;text-decoration:underline;">' . $label . '</a>';
+                } else {
+                    $html .= '<a href="' . $href . '" target="_blank" rel="noopener noreferrer" style="color:#E11D74;text-decoration:underline;">' . $label . '</a>';
+                }
+            } elseif (str_starts_with($part, '**') && str_ends_with($part, '**') && strlen($part) > 4) {
+                $inner = htmlspecialchars(substr($part, 2, -2), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $html .= '<strong>' . $inner . '</strong>';
+            } elseif (str_starts_with($part, '*') && str_ends_with($part, '*') && strlen($part) > 2) {
+                $inner = htmlspecialchars(substr($part, 1, -1), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $html .= '<em>' . $inner . '</em>';
+            } elseif (str_starts_with($part, 'http://') || str_starts_with($part, 'https://')) {
+                $cleanUrl = rtrim($part, '.,;!?');
+                $trailing = substr($part, strlen($cleanUrl));
+                $href = $cleanUrl;
+                if (str_starts_with($href, self::BASE_URL)) {
+                    $href = substr($href, strlen(self::BASE_URL)) ?: '/';
+                }
+                $escapedHref = htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $escapedLabel = htmlspecialchars($cleanUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                $escapedTrailing = htmlspecialchars($trailing, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                if (str_starts_with($href, '/')) {
+                    $html .= '<a href="' . $escapedHref . '" style="color:#E11D74;text-decoration:underline;">' . $escapedLabel . '</a>' . $escapedTrailing;
+                } else {
+                    $html .= '<a href="' . $escapedHref . '" target="_blank" rel="noopener noreferrer" style="color:#E11D74;text-decoration:underline;">' . $escapedLabel . '</a>' . $escapedTrailing;
+                }
+            } else {
+                $html .= htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            }
+        }
+
+        return $html;
     }
 
     /**
@@ -275,20 +336,6 @@ class SeoService
                 'breadcrumb' => 'Search Profiles',
                 'h1' => 'Search Pakistani Rishta Profiles Online',
             ],
-            'assisted-profile' => [
-                'title' => 'Submit Assisted Matrimonial Profile | RaabtaNow',
-                'description' => 'Submit your matrimonial biodata for personalized matchmaker assistance and guided family coordination on RaabtaNow.',
-                'schema_type' => 'webpage',
-                'breadcrumb' => 'Assisted Profile',
-                'h1' => 'Submit an Assisted Matrimonial Profile',
-            ],
-            'assisted-profiles' => [
-                'title' => 'Browse Assisted Matrimonial Listings | RaabtaNow',
-                'description' => 'Explore assisted matrimonial listings coordinated by RaabtaNow matchmakers for families across Pakistan and abroad.',
-                'schema_type' => 'collection',
-                'breadcrumb' => 'Assisted Profiles',
-                'h1' => 'Browse Assisted Matrimonial Listings',
-            ],
             'guides' => [
                 'title' => 'Pakistani Marriage Guides & Rishta Advice | RaabtaNow',
                 'description' => 'Practical guides on Pakistani rishta meetings, biodata format, safety due diligence, second marriage, overseas checklists, and Sunnah Nikah advice.',
@@ -311,7 +358,7 @@ class SeoService
             if ($normalizedPath === 'guides') {
                 $ssr['type'] = 'guides_hub';
                 $ssr['guides'] = self::getGuides();
-            } elseif ($normalizedPath === 'search' || $normalizedPath === 'assisted-profiles') {
+            } elseif ($normalizedPath === 'search') {
                 $ssr['type'] = 'search';
                 $ssr['profiles'] = self::fetchSampleProfiles([], 12);
             }
@@ -378,10 +425,48 @@ class SeoService
                 $canonical = $baseUrl . '/guides/' . $guide['slug'];
                 $title = $guide['title'] . ' | RaabtaNow';
                 $description = $guide['metaDescription'] ?? $guide['excerpt'] ?? '';
-                $otherGuides = array_values(array_filter(
-                    self::getGuides(),
-                    fn (array $g) => ($g['slug'] ?? '') !== $guide['slug']
-                ));
+                $allGuides = self::getGuides();
+                $allLandings = self::getLandingPages();
+
+                $relatedGuides = [];
+                $seenGuideSlugs = [$guide['slug'] => true];
+                foreach ($guide['relatedGuideSlugs'] ?? [] as $rgSlug) {
+                    $foundG = self::findGuide((string) $rgSlug);
+                    if ($foundG !== null && empty($seenGuideSlugs[$foundG['slug']])) {
+                        $relatedGuides[] = $foundG;
+                        $seenGuideSlugs[$foundG['slug']] = true;
+                    }
+                }
+                foreach ($allGuides as $gItem) {
+                    if (count($relatedGuides) >= 5) {
+                        break;
+                    }
+                    $gSlug = $gItem['slug'] ?? '';
+                    if ($gSlug !== '' && empty($seenGuideSlugs[$gSlug])) {
+                        $relatedGuides[] = $gItem;
+                        $seenGuideSlugs[$gSlug] = true;
+                    }
+                }
+
+                $relatedLandings = [];
+                $seenLandingSlugs = [];
+                foreach ($guide['relatedLandingSlugs'] ?? [] as $rlSlug) {
+                    $foundLp = self::findLandingPage((string) $rlSlug);
+                    if ($foundLp !== null && empty($seenLandingSlugs[$foundLp['slug']])) {
+                        $relatedLandings[] = $foundLp;
+                        $seenLandingSlugs[$foundLp['slug']] = true;
+                    }
+                }
+                foreach ($allLandings as $lpItem) {
+                    if (count($relatedLandings) >= 10) {
+                        break;
+                    }
+                    $lpSlug = $lpItem['slug'] ?? '';
+                    if ($lpSlug !== '' && empty($seenLandingSlugs[$lpSlug])) {
+                        $relatedLandings[] = $lpItem;
+                        $seenLandingSlugs[$lpSlug] = true;
+                    }
+                }
 
                 $payload = [
                     'title' => $title,
@@ -391,13 +476,13 @@ class SeoService
                     'is_homepage' => false,
                     'schema_type' => 'article',
                     'breadcrumb' => $guide['title'],
-                    'article_lastmod' => $guide['lastmod'] ?? '2026-12-16',
+                    'article_lastmod' => $guide['lastmod'] ?? '2026-12-27',
                     'http_status' => 200,
                     'ssr' => [
                         'type' => 'guide',
                         'guide' => $guide,
-                        'related_guides' => array_slice($otherGuides, 0, 5),
-                        'landing_pages' => array_slice(self::getLandingPages(), 0, 8),
+                        'related_guides' => $relatedGuides,
+                        'landing_pages' => $relatedLandings,
                     ],
                 ];
                 $payload['json_ld'] = self::buildJsonLd($payload);
@@ -544,117 +629,9 @@ class SeoService
             return self::notFoundPayload($normalizedPath);
         }
 
-        // 6. Dynamic Assisted Listings (/listings/{code})
-        if (preg_match('#^listings/([A-Za-z0-9\-_]+)$#', $normalizedPath, $matches)) {
-            $listingCode = $matches[1];
-            try {
-                $listing = AssistedListing::where('listing_code', $listingCode)
-                    ->where('listing_status', 'published')
-                    ->first();
-
-                if ($listing) {
-                    $ageInt = $listing->date_of_birth ? $listing->date_of_birth->age : null;
-                    $age = $ageInt ? "{$ageInt} Yrs" : null;
-                    $gender = $listing->gender ? ucfirst($listing->gender) : 'Candidate';
-                    $cleanProfession = self::cleanDisplayValue($listing->profession ? ucwords(str_replace('_', ' ', $listing->profession)) : null);
-                    $cleanCity = self::cleanDisplayValue($listing->city ? ucwords($listing->city) : null);
-                    $cleanSect = ($listing->religion === 'Islam') ? self::cleanDisplayValue($listing->sect) : null;
-                    $cleanEducation = self::cleanDisplayValue($listing->education);
-                    $maritalStatus = $listing->marital_status ? ucwords(str_replace('_', ' ', $listing->marital_status)) : null;
-                    $managedBy = self::formatManagedBy($listing->managed_by);
-
-                    $titleParts = array_filter([
-                        $age,
-                        $cleanSect,
-                        $gender,
-                        $cleanProfession ? "({$cleanProfession})" : null,
-                        $cleanCity ? "in {$cleanCity}" : null,
-                    ]);
-                    $titleDesc = implode(' ', $titleParts) ?: 'Assisted Proposal';
-                    $title = "{$titleDesc} | Assisted Listing {$listing->listing_code} | RaabtaNow";
-
-                    $descParts = array_filter([
-                        $age,
-                        $cleanSect,
-                        $gender,
-                        $cleanEducation,
-                        $cleanProfession,
-                        $cleanCity ? "in {$cleanCity}" : null,
-                    ]);
-                    $descBio = implode(', ', $descParts) ?: "Listing #{$listing->listing_code}";
-                    $description = "Assisted matrimonial proposal for {$descBio}. Managed through RaabtaNow matchmaker support with family privacy.";
-                    $canonical = $baseUrl . '/listings/' . $listing->listing_code;
-
-                    $heightFormatted = null;
-                    if ($listing->height) {
-                        $totalInches = round($listing->height / 2.54);
-                        $heightFormatted = sprintf("%d'%d\" (%d cm)", floor($totalInches / 12), $totalInches % 12, $listing->height);
-                    }
-
-                    $summary = self::buildFactualProfileSummary(
-                        $listing->listing_code,
-                        $ageInt,
-                        $gender,
-                        $maritalStatus,
-                        $cleanSect,
-                        $cleanCity,
-                        $cleanEducation,
-                        $cleanProfession,
-                        $managedBy,
-                        true
-                    );
-
-                    $payload = [
-                        'title' => $title,
-                        'description' => $description,
-                        'canonical' => $canonical,
-                        'is_indexable' => true,
-                        'is_homepage' => false,
-                        'schema_type' => 'listing',
-                        'breadcrumb' => 'Listing ' . $listing->listing_code,
-                        'date_modified' => $listing->updated_at ? $listing->updated_at->toIso8601String() : null,
-                        'http_status' => 200,
-                        'ssr' => [
-                            'type' => 'profile',
-                            'profile' => [
-                                'code' => $listing->listing_code,
-                                'age' => $ageInt,
-                                'gender' => $gender,
-                                'gender_raw' => $listing->gender,
-                                'city' => $listing->city,
-                                'clean_city' => $cleanCity,
-                                'religion' => $listing->religion,
-                                'sect' => $cleanSect,
-                                'education' => $listing->education,
-                                'clean_education' => $cleanEducation,
-                                'profession' => $listing->profession,
-                                'clean_profession' => $cleanProfession,
-                                'marital_status' => $maritalStatus,
-                                'height_formatted' => $heightFormatted,
-                                'managed_by' => $managedBy,
-                                'summary' => $summary,
-                                'about' => $listing->public_about,
-                                'preferences' => [],
-                                'similar_profiles' => self::fetchSampleProfiles(
-                                    array_filter(['city' => $cleanCity, 'gender' => $listing->gender]),
-                                    4
-                                ),
-                                'city_slug' => self::mapCityToLandingSlug($listing->city),
-                                'profession_slug' => self::mapProfessionToLandingSlug($listing->profession),
-                                'sect_slug' => ($listing->religion === 'Islam') ? self::mapSectToLandingSlug($listing->sect) : null,
-                                'is_assisted' => true,
-                            ],
-                        ],
-                    ];
-                    $payload['json_ld'] = self::buildJsonLd($payload);
-
-                    return $payload;
-                }
-            } catch (\Throwable) {
-                // Fall through gracefully on DB issues
-            }
-
-            return self::notFoundPayload($normalizedPath);
+        // 6. Assisted Listings (/listings/{code}) — currently paused, keep non-indexed if visited
+        if (preg_match('#^listings/([A-Za-z0-9\-_]+)$#', $normalizedPath)) {
+            return self::privateSpaPayload($normalizedPath);
         }
 
         // 7. Known private / authenticated SPA routes (200 OK, strictly noindex)
@@ -685,6 +662,8 @@ class SeoService
             'shortlist',
             'requests',
             'proposals',
+            'assisted-profile',
+            'assisted-profiles',
             'admin',
         ];
 
@@ -1048,7 +1027,7 @@ class SeoService
                 '@id' => $baseUrl . '/#organization',
                 'name' => 'RaabtaNow',
                 'url' => $baseUrl . '/',
-                'description' => 'Privacy-first Pakistani matrimonial and online rishta platform for serious marriage proposals, mutual proposal consent, and optional matchmaker assistance.',
+                'description' => 'Privacy-first Pakistani matrimonial and online rishta platform for serious marriage proposals, zero public photos, and mutual-consent family matchmaking.',
                 'logo' => [
                     '@type' => 'ImageObject',
                     'url' => $baseUrl . '/favicon-192x192.png',
@@ -1317,8 +1296,6 @@ class SeoService
         $pages = [
             ['loc' => $baseUrl . '/', 'priority' => '1.0', 'changefreq' => 'daily', 'lastmod' => $today],
             ['loc' => $baseUrl . '/search', 'priority' => '0.9', 'changefreq' => 'daily', 'lastmod' => $today],
-            ['loc' => $baseUrl . '/assisted-profiles', 'priority' => '0.85', 'changefreq' => 'daily', 'lastmod' => $today],
-            ['loc' => $baseUrl . '/assisted-profile', 'priority' => '0.75', 'changefreq' => 'monthly', 'lastmod' => $today],
             ['loc' => $baseUrl . '/how-it-works', 'priority' => '0.9', 'changefreq' => 'monthly', 'lastmod' => $today],
             ['loc' => $baseUrl . '/pricing', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $today],
             ['loc' => $baseUrl . '/about', 'priority' => '0.8', 'changefreq' => 'monthly', 'lastmod' => $today],
@@ -1367,19 +1344,6 @@ class SeoService
                     'priority' => '0.75',
                     'changefreq' => 'weekly',
                     'lastmod' => $p->updated_at ? $p->updated_at->format('Y-m-d') : $today,
-                ];
-            }
-
-            $assistedListings = AssistedListing::where('listing_status', 'published')
-                ->select(['listing_code', 'updated_at'])
-                ->get();
-
-            foreach ($assistedListings as $l) {
-                $pages[] = [
-                    'loc' => $baseUrl . '/listings/' . $l->listing_code,
-                    'priority' => '0.75',
-                    'changefreq' => 'weekly',
-                    'lastmod' => $l->updated_at ? $l->updated_at->format('Y-m-d') : $today,
                 ];
             }
         } catch (\Throwable) {

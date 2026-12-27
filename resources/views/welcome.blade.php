@@ -289,19 +289,19 @@
                                 <h2 style="font-size:21px;font-weight:700;margin:0 0 8px;">{{ $sec['heading'] }}</h2>
                                 @endif
                                 @if(!empty($sec['content']))
-                                <p style="margin:0 0 10px;white-space:pre-line;opacity:0.9;">{{ $sec['content'] }}</p>
+                                <p style="margin:0 0 10px;white-space:pre-line;opacity:0.9;">{!! \App\Services\SeoService::renderGuideRichHtml($sec['content']) !!}</p>
                                 @endif
                                 @if(!empty($sec['bullets']))
                                 <ul style="padding-left:20px;margin:0 0 10px;display:grid;gap:6px;">
                                     @foreach($sec['bullets'] as $b)
-                                    <li>{{ $b }}</li>
+                                    <li>{!! \App\Services\SeoService::renderGuideRichHtml($b) !!}</li>
                                     @endforeach
                                 </ul>
                                 @endif
                                 @if(!empty($sec['numbered']))
                                 <ol style="padding-left:20px;margin:0 0 10px;display:grid;gap:6px;">
                                     @foreach($sec['numbered'] as $n)
-                                    <li>{{ $n }}</li>
+                                    <li>{!! \App\Services\SeoService::renderGuideRichHtml($n) !!}</li>
                                     @endforeach
                                 </ol>
                                 @endif
@@ -312,12 +312,19 @@
                                         <h3 style="font-size:17px;font-weight:700;margin:0 0 6px;">{{ $sub['heading'] }}</h3>
                                         @endif
                                         @if(!empty($sub['content']))
-                                        <p style="margin:0 0 8px;opacity:0.9;">{{ $sub['content'] }}</p>
+                                        <p style="margin:0 0 8px;opacity:0.9;">{!! \App\Services\SeoService::renderGuideRichHtml($sub['content']) !!}</p>
+                                        @endif
+                                        @if(!empty($sub['bullets']))
+                                        <ul style="padding-left:20px;margin:0 0 8px;display:grid;gap:4px;">
+                                            @foreach($sub['bullets'] as $sb)
+                                            <li>{!! \App\Services\SeoService::renderGuideRichHtml($sb) !!}</li>
+                                            @endforeach
+                                        </ul>
                                         @endif
                                         @if(!empty($sub['numbered']))
                                         <ol style="padding-left:20px;margin:0 0 8px;display:grid;gap:4px;">
                                             @foreach($sub['numbered'] as $sn)
-                                            <li>{{ $sn }}</li>
+                                            <li>{!! \App\Services\SeoService::renderGuideRichHtml($sn) !!}</li>
                                             @endforeach
                                         </ol>
                                         @endif
@@ -325,10 +332,24 @@
                                     @endforeach
                                 @endif
                                 @if(!empty($sec['afterContent']))
-                                <p style="margin:8px 0 0;opacity:0.9;">{{ $sec['afterContent'] }}</p>
+                                <p style="margin:8px 0 0;opacity:0.9;">{!! \App\Services\SeoService::renderGuideRichHtml($sec['afterContent']) !!}</p>
+                                @endif
+                                @if(!empty($sec['tip']))
+                                <p style="margin:8px 0 0;opacity:0.9;font-style:italic;">{!! \App\Services\SeoService::renderGuideRichHtml($sec['tip']) !!}</p>
                                 @endif
                             </section>
                             @endforeach
+
+                            @if(!empty($guide['quickLinks']))
+                            <section style="margin:24px 0;padding:16px;border:1px solid rgba(225,29,116,0.3);border-radius:12px;">
+                                <h2 style="font-size:18px;font-weight:700;margin:0 0 10px;">Explore Relevant Rishta Pages on RaabtaNow</h2>
+                                <ul style="padding-left:20px;margin:0;display:grid;gap:6px;">
+                                    @foreach($guide['quickLinks'] as $ql)
+                                    <li><a href="{{ $ql['href'] }}" style="color:#E11D74;font-weight:600;">{{ $ql['label'] }}</a></li>
+                                    @endforeach
+                                </ul>
+                            </section>
+                            @endif
                         </article>
 
                         @if(!empty($ssr['related_guides']))
@@ -339,6 +360,17 @@
                                 <li><a href="/guides/{{ $rg['slug'] }}" style="color:inherit;">{{ $rg['title'] }}</a></li>
                                 @endforeach
                             </ul>
+                        </section>
+                        @endif
+
+                        @if(!empty($ssr['landing_pages']))
+                        <section style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(148,163,184,0.2);">
+                            <h2 style="font-size:18px;font-weight:700;margin:0 0 10px;">Explore Online Rishta by City, Overseas &amp; Category</h2>
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                                @foreach($ssr['landing_pages'] as $lp)
+                                <a href="/{{ $lp['slug'] }}" style="padding:6px 12px;border:1px solid rgba(148,163,184,0.3);border-radius:8px;color:inherit;text-decoration:none;font-size:14px;">{{ $lp['shortLabel'] }}</a>
+                                @endforeach
+                            </div>
                         </section>
                         @endif
 
