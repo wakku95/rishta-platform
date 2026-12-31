@@ -144,7 +144,7 @@ class RishtaRequestController extends Controller
 
         // 6. Database transaction with concurrency lock and lazy expiration cleanup
         try {
-            $rishtaRequest = DB::transaction(function () use ($request, $sender, $receiver, $activePairHash) {
+            $rishtaRequest = DB::transaction(function () use ($request, $sender, $receiver, $targetProfile, $activePairHash) {
                 // Check if an active request exists between both candidates
                 $existing = RishtaRequest::where(function ($q) use ($sender, $receiver, $activePairHash) {
                     $q->where('active_pair_hash', $activePairHash)
@@ -178,11 +178,15 @@ class RishtaRequestController extends Controller
                     }
                 }
 
-                // Create new request with proposal questions and pending admin review
+                // Create new request with proposal questions, receiver demographic snapshot, and pending admin review
                 $created = RishtaRequest::create([
                     'request_code' => RishtaRequest::generateUniqueRequestCode(),
                     'sender_id' => $sender->id,
                     'receiver_id' => $receiver->id,
+                    'receiver_snapshot_dob' => $targetProfile->date_of_birth?->toDateString(),
+                    'receiver_snapshot_age' => $targetProfile->age,
+                    'receiver_snapshot_marital_status' => $targetProfile->marital_status,
+                    'receiver_snapshot_country' => $targetProfile->country ?: 'Pakistan',
                     'status' => RishtaRequest::STATUS_PENDING,
                     'sender_intro' => $request->input('sender_intro'),
                     'sender_questions' => $request->input('sender_questions'),

@@ -107,18 +107,19 @@ export default function VerificationScreen({ navigation }) {
         {
           text: 'Choose from Gallery / گیلری',
           onPress: async () => {
-            const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-            if (status !== 'granted') {
-              Alert.alert('Permission Denied', 'Media library permission is required to select document photos.');
-              return;
-            }
-            const result = await ImagePicker.launchImageLibraryAsync({
-              mediaTypes: ['images'],
-              quality: 0.8,
-              allowsEditing: true,
-            });
-            if (!result.canceled && result.assets && result.assets.length > 0) {
-              setter(result.assets[0]);
+            try {
+              // Android System Photo Picker & iOS PHPicker do not require broad media library permissions
+              const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                quality: 0.8,
+                allowsEditing: true,
+              });
+              if (!result.canceled && result.assets && result.assets.length > 0) {
+                setter(result.assets[0]);
+              }
+            } catch (err) {
+              console.warn('Gallery picker error:', err);
+              Alert.alert('Gallery Error', 'Unable to open photo gallery. Please try again.');
             }
           },
         },

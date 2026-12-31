@@ -30,6 +30,10 @@ class RishtaRequest extends Model
         'request_code',
         'sender_id',
         'receiver_id',
+        'receiver_snapshot_dob',
+        'receiver_snapshot_age',
+        'receiver_snapshot_marital_status',
+        'receiver_snapshot_country',
         'status',
         'sender_intro',
         'sender_questions',
@@ -80,6 +84,8 @@ class RishtaRequest extends Model
     ];
 
     protected $casts = [
+        'receiver_snapshot_dob' => 'date',
+        'receiver_snapshot_age' => 'integer',
         'sender_requested_photo' => 'boolean',
         'receiver_requested_photo' => 'boolean',
         'sender_photo_paid' => 'boolean',
@@ -229,6 +235,83 @@ class RishtaRequest extends Model
     public function isAdminInitiated(): bool
     {
         return !empty($this->initiated_by_admin_id);
+    }
+
+    /**
+     * Detect if the receiver's critical demographics (DOB/Age, Marital Status, or Country)
+     * changed after the sender originally submitted this proposal.
+     *
+     * @return array{changed: bool, changes: array<int, array{field: string, label: string, from: string, to: string}>, summary: string, summary_ur: string}|null
+     */
+    public function buildReceiverProfileChangeWarning(?Profile $receiverProfile): ?array
+    {
+        if (!$receiverProfile) {
+            return null;
+        }
+
+        $changes = [];
+
+        // 1. Check Date of Birth change (comparing actual DOB avoids false alerts on natural birthdays)
+        if ($this->receiver_snapshot_dob && $receiverProfile->date_of_birth) {
+            $snapDob = $this->receiver_snapshot_dob->toDateString();
+            $liveDob = $receiverProfile->date_of_birth->toDateString();
+            if ($snapDob !== $liveDob) {
+                $fromAge = $this->receiver_snapshot_age !== null
+                    ? "{$this->receiver_snapshot_age} yrs"
+                    : $snapDob;
+                $toAge = $receiverProfile->age !== null
+                    ? "{$receiverProfile->age} yrs"
+                    : $liveDob;
+                $changes[] = [
+                    'field' => 'age',
+                    'label' => 'Age / Date of Birth',
+                    'from' => $fromAge,
+                    'to' => $toAge,
+                ];
+            }
+        }
+
+        // 2. Check Marital Status change
+        if (!empty($this->receiver_snapshot_marital_status) && !empty($receiverProfile->marital_status)) {
+            if ($this->receiver_snapshot_marital_status !== $receiverProfile->marital_status) {
+                $formatStatus = static fn (string $s): string => ucwords(str_replace('_', ' ', $s));
+                $changes[] = [
+                    'field' => 'marital_status',
+                    'label' => 'Marital Status',
+                    'from' => $formatStatus($this->receiver_snapshot_marital_status),
+                    'to' => $formatStatus($receiverProfile->marital_status),
+                ];
+            }
+        }
+
+        // 3. Check Country change
+        if (!empty($this->receiver_snapshot_country)) {
+            $liveCountry = $receiverProfile->country ?: 'Pakistan';
+            if ($this->receiver_snapshot_country !== $liveCountry) {
+                $changes[] = [
+                    'field' => 'country',
+                    'label' => 'Country',
+                    'from' => $this->receiver_snapshot_country,
+                    'to' => $liveCountry,
+                ];
+            }
+        }
+
+        if (empty($changes)) {
+            return null;
+        }
+
+        $parts = array_map(
+            static fn (array $c): string => "{$c['label']} changed from {$c['from']} to {$c['to']}",
+            $changes
+        );
+
+        return [
+            'changed' => true,
+            'changes' => $changes,
+            'summary' => "Candidate's profile was updated after you sent this proposal: " . implode('; ', $parts) . '. Please review carefully before proceeding.',
+            'summary_ur' => 'آپ کی تجویز بھیجنے کے بعد امیدوار کی پروفائل کی اہم تفصیلات (عمر / ازدواجی حیثیت / ملک) میں تبدیلی ہوئی ہے۔ براہِ کرم آگے بڑھنے یا ادائیگی سے پہلے دوبارہ تسلی کر لیں۔',
+        ];
     }
 
     /**

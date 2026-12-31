@@ -275,10 +275,45 @@ class AdminProfileController extends Controller
             $updates['city'] = 'Other';
         }
 
+        $oldAge = $profile->age;
         $profile->update($updates);
         $profile->refresh();
 
         \Illuminate\Support\Facades\Log::info("[Admin] Profile #{$profile->profile_code} {$field} administratively modified from '{$oldValue}' to '{$value}' by admin user #{$request->user()->id}");
+
+        // Notify senders of any active (pending/accepted) incoming proposals when critical demographics change
+        if (in_array($field, ['date_of_birth', 'marital_status', 'country'], true) && $oldValue !== (string) $value) {
+            try {
+                $activeIncoming = \App\Models\RishtaRequest::where('receiver_id', $profile->user_id)
+                    ->whereIn('status', [
+                        \App\Models\RishtaRequest::STATUS_PENDING,
+                        \App\Models\RishtaRequest::STATUS_ACCEPTED,
+                    ])
+                    ->get();
+
+                if ($activeIncoming->isNotEmpty()) {
+                    $changeDetail = match ($field) {
+                        'date_of_birth' => "Age updated from {$oldAge} yrs to {$profile->age} yrs (verified via ID)",
+                        'marital_status' => 'Marital Status updated from ' . ucwords(str_replace('_', ' ', $oldValue)) . ' to ' . ucwords(str_replace('_', ' ', (string) $value)),
+                        'country' => 'Country updated from ' . ($oldValue ?: 'Pakistan') . " to {$value}",
+                        default => ucwords(str_replace('_', ' ', $field)) . ' updated',
+                    };
+
+                    foreach ($activeIncoming as $req) {
+                        \App\Models\Announcement::sendToUser(
+                            $req->sender_id,
+                            'Candidate Profile Updated ⚠️',
+                            "Candidate #{$profile->profile_code} had an administrative profile update ({$changeDetail}) after you sent proposal {$req->request_code}. Please review before proceeding.",
+                            'warning',
+                            '/requests',
+                            'Review Proposal'
+                        );
+                    }
+                }
+            } catch (\Throwable) {
+                // Non-blocking notification failure
+            }
+        }
 
         return $this->successResponse([
             'id' => $profile->id,

@@ -529,6 +529,27 @@ export default function ContactUnlockModal({
             </div>
 
             {/* STEP 1: PAYMENT (Sender Pays, Receiver Waits) */}
+            {!status?.is_paid && status?.profile_change_warning?.changed && (
+              <div className="p-3.5 rounded-2xl border border-amber-500/50 bg-amber-500/15 space-y-1.5 text-xs">
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1 flex-1">
+                    <p className="font-bold text-amber-200">
+                      Profile Details Updated After Proposal / پروفائل تفصیلات میں تبدیلی
+                    </p>
+                    <p className="text-amber-100/90 leading-relaxed">
+                      {status.profile_change_warning.summary}
+                    </p>
+                    {status.profile_change_warning.summary_ur && (
+                      <p className="font-urdu text-[11px] text-amber-200/90 leading-relaxed" dir="rtl">
+                        {status.profile_change_warning.summary_ur}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {!status?.is_paid && (
               <div className="p-3.5 sm:p-5 bg-slate-50 dark:bg-navy-850 border border-slate-200 dark:border-slate-750 rounded-2xl space-y-4">
                 <div className="flex items-start gap-3">

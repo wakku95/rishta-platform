@@ -421,17 +421,21 @@ export default function EditProfileScreen({ navigation }) {
             )}
           </View>
 
-          {/* Date of Birth (Locked if Identity is verified) */}
+          {/* Date of Birth (Locked once profile is created) */}
           <View style={styles.fieldRow}>
             <View style={styles.labelRow}>
               <Text style={styles.fieldLabel}>Date of Birth / تاریخِ پیدائش</Text>
-              {isIdentityVerified && <Text style={styles.lockedBadge}>🔒 CNIC Verified</Text>}
+              {(isExistingProfile || isIdentityVerified) && (
+                <Text style={styles.lockedBadge}>
+                  {isIdentityVerified ? '🔒 CNIC Verified' : '🔒 Locked'}
+                </Text>
+              )}
             </View>
             <View style={styles.dobRow}>
               {/* Day */}
               <TouchableOpacity
-                disabled={isIdentityVerified}
-                style={[styles.dobTrigger, isIdentityVerified && styles.disabledInput]}
+                disabled={isExistingProfile || isIdentityVerified}
+                style={[styles.dobTrigger, (isExistingProfile || isIdentityVerified) && styles.disabledInput]}
                 onPress={() =>
                   openPicker(
                     'Select Day / تاریخ منتخب کریں',
@@ -446,7 +450,7 @@ export default function EditProfileScreen({ navigation }) {
                   style={[
                     styles.dobTriggerText,
                     !dobDay && styles.dobPlaceholderText,
-                    isIdentityVerified && styles.disabledText,
+                    (isExistingProfile || isIdentityVerified) && styles.disabledText,
                   ]}
                   numberOfLines={1}
                 >
@@ -457,8 +461,8 @@ export default function EditProfileScreen({ navigation }) {
 
               {/* Month */}
               <TouchableOpacity
-                disabled={isIdentityVerified}
-                style={[styles.dobTrigger, styles.dobMonthTrigger, isIdentityVerified && styles.disabledInput]}
+                disabled={isExistingProfile || isIdentityVerified}
+                style={[styles.dobTrigger, styles.dobMonthTrigger, (isExistingProfile || isIdentityVerified) && styles.disabledInput]}
                 onPress={() =>
                   openPicker(
                     'Select Month / مہینہ منتخب کریں',
@@ -473,7 +477,7 @@ export default function EditProfileScreen({ navigation }) {
                   style={[
                     styles.dobTriggerText,
                     !selectedMonthObj && styles.dobPlaceholderText,
-                    isIdentityVerified && styles.disabledText,
+                    (isExistingProfile || isIdentityVerified) && styles.disabledText,
                   ]}
                   numberOfLines={1}
                 >
@@ -484,8 +488,8 @@ export default function EditProfileScreen({ navigation }) {
 
               {/* Year */}
               <TouchableOpacity
-                disabled={isIdentityVerified}
-                style={[styles.dobTrigger, isIdentityVerified && styles.disabledInput]}
+                disabled={isExistingProfile || isIdentityVerified}
+                style={[styles.dobTrigger, (isExistingProfile || isIdentityVerified) && styles.disabledInput]}
                 onPress={() =>
                   openPicker(
                     'Select Year / سال منتخب کریں',
@@ -500,7 +504,7 @@ export default function EditProfileScreen({ navigation }) {
                   style={[
                     styles.dobTriggerText,
                     !dobYear && styles.dobPlaceholderText,
-                    isIdentityVerified && styles.disabledText,
+                    (isExistingProfile || isIdentityVerified) && styles.disabledText,
                   ]}
                   numberOfLines={1}
                 >
@@ -538,7 +542,9 @@ export default function EditProfileScreen({ navigation }) {
             <Text style={styles.helperText}>
               {isIdentityVerified
                 ? 'Date of birth is verified and locked via CNIC identity document.'
-                : 'Must be 18 to 80 years old. DOB is strictly private; only calculated age is shown.'}
+                : isExistingProfile
+                ? 'Date of birth cannot be changed once profile is created. Contact Support if an administrative correction is required.'
+                : 'Must be 18 to 80 years old. DOB is strictly private; only calculated age is shown (locked once saved).'}
             </Text>
           </View>
 

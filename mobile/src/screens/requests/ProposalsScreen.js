@@ -591,17 +591,19 @@ export default function ProposalsScreen({ navigation, route }) {
         {
           text: 'Gallery / گیلری',
           onPress: async () => {
-            const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-            if (status !== 'granted') {
-              Alert.alert('Permission Denied', 'Media library permission is required.');
-              return;
-            }
-            const result = await ImagePicker.launchImageLibraryAsync({
-              quality: 0.65,
-              allowsEditing: true,
-            });
-            if (!result.canceled && result.assets && result.assets.length > 0) {
-              setUploadPhotoAsset(result.assets[0]);
+            try {
+              // Android System Photo Picker & iOS PHPicker do not require broad media library permissions
+              const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                quality: 0.65,
+                allowsEditing: true,
+              });
+              if (!result.canceled && result.assets && result.assets.length > 0) {
+                setUploadPhotoAsset(result.assets[0]);
+              }
+            } catch (err) {
+              console.warn('Proposal photo gallery error:', err);
+              Alert.alert('Gallery Error', 'Unable to open photo gallery. Please try again.');
             }
           },
         },
@@ -727,17 +729,19 @@ export default function ProposalsScreen({ navigation, route }) {
         {
           text: 'Gallery / گیلری',
           onPress: async () => {
-            const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-            if (status !== 'granted') {
-              Alert.alert('Permission Denied', 'Media library permission is required to select receipts.');
-              return;
-            }
-            const result = await ImagePicker.launchImageLibraryAsync({
-              quality: 0.65,
-              allowsEditing: true,
-            });
-            if (!result.canceled && result.assets && result.assets.length > 0) {
-              setReceiptAsset(result.assets[0]);
+            try {
+              // Android System Photo Picker & iOS PHPicker do not require broad media library permissions
+              const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ['images'],
+                quality: 0.65,
+                allowsEditing: true,
+              });
+              if (!result.canceled && result.assets && result.assets.length > 0) {
+                setReceiptAsset(result.assets[0]);
+              }
+            } catch (err) {
+              console.warn('Receipt gallery error:', err);
+              Alert.alert('Gallery Error', 'Unable to open photo gallery. Please try again.');
             }
           },
         },
@@ -1345,6 +1349,18 @@ export default function ProposalsScreen({ navigation, route }) {
                           <Text style={styles.accordionUnlockedText}>✓ Unlocked</Text>
                         </View>
                       )}
+                      {item.receiver_profile_change_warning?.changed && (
+                        <View
+                          style={[
+                            styles.accordionUnlockedPill,
+                            { backgroundColor: 'rgba(245, 158, 11, 0.18)', borderColor: 'rgba(245, 158, 11, 0.45)' },
+                          ]}
+                        >
+                          <Text style={[styles.accordionUnlockedText, { color: Colors.amber?.[300] || '#fcd34d' }]}>
+                            ⚠️ Updated
+                          </Text>
+                        </View>
+                      )}
                       {unreadMsgs > 0 && (
                         <View style={styles.chatUnreadBadge}>
                           <Text style={styles.chatUnreadBadgeText}>{unreadMsgs} new</Text>
@@ -1370,6 +1386,36 @@ export default function ProposalsScreen({ navigation, route }) {
                 {/* Complete Proposal Details (Shown only when expanded; max 1 open at a time) */}
                 {isExpanded && (
                   <View style={styles.accordionBody}>
+                {item.receiver_profile_change_warning?.changed && (
+                  <View
+                    style={{
+                      backgroundColor: 'rgba(245, 158, 11, 0.14)',
+                      borderColor: 'rgba(245, 158, 11, 0.45)',
+                      borderWidth: 1,
+                      borderRadius: 12,
+                      padding: 12,
+                      marginBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'flex-start',
+                      gap: 8,
+                    }}
+                  >
+                    <Ionicons name="alert-circle" size={18} color={Colors.amber?.[400] || '#fbbf24'} style={{ marginTop: 1 }} />
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text style={{ color: Colors.amber?.[200] || '#fde68a', fontSize: 12, fontWeight: '700' }}>
+                        Profile Updated After Proposal / اہم اطلاع
+                      </Text>
+                      <Text style={{ color: '#fef3c7', fontSize: 11.5, lineHeight: 16 }}>
+                        {item.receiver_profile_change_warning.summary}
+                      </Text>
+                      {item.receiver_profile_change_warning.summary_ur ? (
+                        <Text style={{ color: '#fde68a', fontSize: 11.5, lineHeight: 18, textAlign: 'right' }}>
+                          {item.receiver_profile_change_warning.summary_ur}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+                )}
                 <View style={styles.codeColFull}>
                   {candCode ? (
                     <View style={styles.candidateRow}>
@@ -2404,6 +2450,36 @@ export default function ProposalsScreen({ navigation, route }) {
             style={{ flex: 1 }}
           >
             <ScrollView contentContainerStyle={[styles.modalScroll, { paddingBottom: modalBottomPadding }]} keyboardShouldPersistTaps="handled">
+            {!contactLoading && !contactData?.phone && !contactData?.contact?.phone && !unlockStatus?.is_paid && unlockStatus?.profile_change_warning?.changed && (
+              <View
+                style={{
+                  backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                  borderColor: 'rgba(245, 158, 11, 0.5)',
+                  borderWidth: 1,
+                  borderRadius: 14,
+                  padding: 12,
+                  marginBottom: 12,
+                  flexDirection: 'row',
+                  alignItems: 'flex-start',
+                  gap: 8,
+                }}
+              >
+                <Ionicons name="alert-circle" size={18} color={Colors.amber?.[400] || '#fbbf24'} style={{ marginTop: 1 }} />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={{ color: Colors.amber?.[200] || '#fde68a', fontSize: 12, fontWeight: '700' }}>
+                    Profile Details Updated / پروفائل تفصیلات میں تبدیلی
+                  </Text>
+                  <Text style={{ color: '#fef3c7', fontSize: 11.5, lineHeight: 16 }}>
+                    {unlockStatus.profile_change_warning.summary}
+                  </Text>
+                  {unlockStatus.profile_change_warning.summary_ur ? (
+                    <Text style={{ color: '#fde68a', fontSize: 11.5, lineHeight: 18, textAlign: 'right' }}>
+                      {unlockStatus.profile_change_warning.summary_ur}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            )}
             {contactLoading ? (
               <View style={styles.centerContainer}>
                 <ActivityIndicator size="large" color={Colors.magenta[500]} />

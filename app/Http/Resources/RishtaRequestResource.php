@@ -182,6 +182,9 @@ class RishtaRequestResource extends JsonResource
             'is_contact_unlocked' => $isContactUnlocked,
             'is_payment_pending' => $isPaymentPending,
             'is_admin_initiated' => !empty($this->initiated_by_admin_id),
+            'receiver_profile_change_warning' => $isSender
+                ? $this->resource->buildReceiverProfileChangeWarning($targetProfile)
+                : null,
             'candidate_profile' => $targetProfile ? new PublicProfileResource($targetProfile) : null,
             'chat_summary' => (function () use ($currentUserId) {
                 try {

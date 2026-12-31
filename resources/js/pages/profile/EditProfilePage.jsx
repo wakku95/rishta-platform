@@ -341,17 +341,17 @@ export default function EditProfilePage() {
             />
 
             <Input
-              label={isIdentityVerified ? "Date of Birth (Locked)" : "Date of Birth"}
+              label={isExistingProfile ? "Date of Birth (Locked)" : "Date of Birth"}
               name="date_of_birth"
               type="date"
               value={formData.date_of_birth}
               onChange={handleChange}
               error={errors.date_of_birth?.[0]}
-              disabled={isIdentityVerified}
+              disabled={isExistingProfile}
               helperText={
-                isIdentityVerified
-                  ? "🔒 Date of birth is verified and locked via CNIC identity document. Contact Support if administrative correction is required."
-                  : "Candidate must be 18 to 80 years old. DOB is strictly private; only calculated age is shown to others."
+                isExistingProfile
+                  ? "🔒 Date of birth is locked once set to ensure proposal fairness. Contact Support if an administrative correction is required."
+                  : "Candidate must be 18 to 80 years old. DOB is strictly private; only calculated age is shown to others (locked once saved)."
               }
               required
             />

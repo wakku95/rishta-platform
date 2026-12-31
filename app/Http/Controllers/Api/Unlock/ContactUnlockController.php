@@ -55,7 +55,7 @@ class ContactUnlockController extends Controller
 
         $rishtaRequest = RishtaRequest::query()
             ->where('request_code', $request_code)
-            ->with(['contactUnlock.payment'])
+            ->with(['contactUnlock.payment', 'receiver.profile'])
             ->first();
 
         if (!$rishtaRequest) {
@@ -164,6 +164,9 @@ class ContactUnlockController extends Controller
             'hourly_attempts_remaining' => RateLimiter::remaining($hourlyKey, $maxHourlySends),
             'pending_payment' => $pendingPayment,
             'rejected_payment' => $rejectedPayment,
+            'profile_change_warning' => $isSender
+                ? $rishtaRequest->buildReceiverProfileChangeWarning($rishtaRequest->receiver?->profile)
+                : null,
         ], 'Unlock status retrieved successfully.');
     }
 
@@ -176,7 +179,7 @@ class ContactUnlockController extends Controller
 
         $rishtaRequest = RishtaRequest::query()
             ->where('request_code', $request_code)
-            ->with(['contactUnlock.payment'])
+            ->with(['contactUnlock.payment', 'receiver.profile'])
             ->first();
 
         if (!$rishtaRequest) {
@@ -228,7 +231,7 @@ class ContactUnlockController extends Controller
 
         $rishtaRequest = RishtaRequest::query()
             ->where('request_code', $request_code)
-            ->with(['contactUnlock.payment'])
+            ->with(['contactUnlock.payment', 'receiver.profile'])
             ->first();
 
         if (!$rishtaRequest) {

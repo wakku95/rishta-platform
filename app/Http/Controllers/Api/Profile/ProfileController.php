@@ -119,15 +119,15 @@ class ProfileController extends Controller
                 );
             }
 
-            // Date of Birth is locked once CNIC Identity Verification is approved
-            if ($user->isIdentityVerified() && isset($data['date_of_birth']) && $profile->date_of_birth) {
+            // Date of Birth is locked once profile is created. Only Admin can update DOB upon verified user request.
+            if (isset($data['date_of_birth']) && $profile->date_of_birth) {
                 $currentDob = $profile->date_of_birth->toDateString();
                 if ($data['date_of_birth'] !== $currentDob) {
                     return $this->errorResponse(
-                        'Date of Birth cannot be modified after CNIC Identity Verification has been approved. Please contact RaabtaNow Support if an administrative correction is required.',
-                        ['date_of_birth' => ['Date of Birth is locked following approved CNIC Identity Verification.']],
+                        'Date of Birth cannot be modified once set. Please contact RaabtaNow Support if an administrative correction is required.',
+                        ['date_of_birth' => ['Date of Birth cannot be modified once set.']],
                         Response::HTTP_UNPROCESSABLE_ENTITY,
-                        'DOB_LOCKED_AFTER_VERIFICATION'
+                        'DOB_LOCKED'
                     );
                 }
             }
@@ -166,7 +166,36 @@ class ProfileController extends Controller
                 }
             }
 
+            $oldMaritalStatus = $profile->marital_status;
             $profile->update($data);
+
+            // If an unverified candidate changes marital_status while having active incoming proposals, alert those senders
+            if ($oldMaritalStatus && isset($data['marital_status']) && $data['marital_status'] !== $oldMaritalStatus) {
+                try {
+                    $activeIncoming = \App\Models\RishtaRequest::where('receiver_id', $user->id)
+                        ->whereIn('status', [
+                            \App\Models\RishtaRequest::STATUS_PENDING,
+                            \App\Models\RishtaRequest::STATUS_ACCEPTED,
+                        ])
+                        ->get();
+
+                    $fromLabel = ucwords(str_replace('_', ' ', $oldMaritalStatus));
+                    $toLabel = ucwords(str_replace('_', ' ', (string) $data['marital_status']));
+
+                    foreach ($activeIncoming as $req) {
+                        \App\Models\Announcement::sendToUser(
+                            $req->sender_id,
+                            'Candidate Profile Updated ⚠️',
+                            "Candidate #{$profile->profile_code} updated their Marital Status from {$fromLabel} to {$toLabel} after your proposal ({$req->request_code}). Please review before proceeding.",
+                            'warning',
+                            '/requests',
+                            'Review Proposal'
+                        );
+                    }
+                } catch (\Throwable) {
+                    // Never fail profile update on notification issues
+                }
+            }
         }
 
         $profile->load('preferences');

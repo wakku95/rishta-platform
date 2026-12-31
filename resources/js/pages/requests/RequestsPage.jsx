@@ -818,6 +818,11 @@ export default function RequestsPage() {
                           ✓ Unlocked
                         </span>
                       )}
+                      {req.receiver_profile_change_warning?.changed && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          ⚠️ Profile Updated
+                        </span>
+                      )}
                       {unreadMsgs > 0 && (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
                           {unreadMsgs} new msg
@@ -858,6 +863,24 @@ export default function RequestsPage() {
                 {/* Expanded Complete Proposal Body (Only 1 open at a time) */}
                 {isExpanded && (
                   <div className="pt-3 border-t border-slate-750/70 flex flex-col gap-3 sm:gap-4">
+                {req.receiver_profile_change_warning?.changed && (
+                  <div className="p-3 sm:p-3.5 rounded-xl border border-amber-500/50 bg-amber-500/15 flex items-start gap-2.5 text-xs">
+                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <div className="space-y-1 flex-1">
+                      <p className="font-bold text-amber-200">
+                        Notice: Candidate Profile Updated After Your Proposal / اہم اطلاع
+                      </p>
+                      <p className="text-amber-100/90 leading-relaxed">
+                        {req.receiver_profile_change_warning.summary}
+                      </p>
+                      {req.receiver_profile_change_warning.summary_ur && (
+                        <p className="font-urdu text-[11px] text-amber-200/90 leading-relaxed" dir="rtl">
+                          {req.receiver_profile_change_warning.summary_ur}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
                   {/* Left: Candidate education/profession details */}
                   <div className="space-y-1">
