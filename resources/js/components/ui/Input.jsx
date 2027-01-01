@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import { AlertCircle } from 'lucide-react';
 
 /**
- * Mobile-first Input component with high-contrast borders and clear error states.
+ * Mobile-first Input component with crisp white surface, clear borders, and warm yellow focus ring.
  */
 const Input = forwardRef(function Input({
   label,
@@ -22,10 +22,10 @@ const Input = forwardRef(function Input({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-sm font-semibold text-slate-200"
+          className="block text-[14.5px] font-[580] text-[#51475D]"
         >
           {label}
-          {required && <span className="text-magenta-400 ml-1" aria-hidden="true">*</span>}
+          {required && <span className="text-rose-600 ml-1" aria-hidden="true">*</span>}
         </label>
       )}
 
@@ -39,14 +39,14 @@ const Input = forwardRef(function Input({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
           className={`
-            w-full px-4 py-2.5 min-h-[44px] text-sm font-medium text-white bg-navy-750
+            w-full px-4 py-2.5 min-h-[44px] text-[15px] font-medium text-[#29243A] bg-white
             border rounded-xl transition-all duration-150
-            placeholder:text-slate-500
-            focus:outline-none focus:ring-2 focus:ring-magenta-500/30 focus:border-magenta-500
-            disabled:bg-navy-850 disabled:text-slate-600 disabled:border-slate-800 disabled:cursor-not-allowed
+            placeholder:text-[#898294] placeholder:font-normal
+            focus:outline-none focus:ring-3 focus:ring-[#F5C84C]/30 focus:border-[#E5B229]
+            disabled:bg-[#F3EFF8] disabled:text-[#696276] disabled:border-[#E2DBE9] disabled:cursor-not-allowed
             ${error
-              ? 'border-rose-500 bg-rose-500/10 text-rose-200 focus:ring-rose-500/20 focus:border-rose-500'
-              : 'border-slate-700 hover:border-slate-600'}
+              ? '!border-rose-500 !bg-rose-50/50 text-rose-900 focus:!ring-rose-500/20 focus:!border-rose-500'
+              : 'border-[#D6CEE2] hover:border-[#BFB3D1]'}
             ${className}
           `}
           {...props}
@@ -57,15 +57,15 @@ const Input = forwardRef(function Input({
         <div
           id={`${inputId}-error`}
           role="alert"
-          className="flex items-center gap-1.5 text-xs font-semibold text-rose-300 bg-rose-950/40 border border-rose-800/60 px-2.5 py-1.5 rounded-lg"
+          className="flex items-center gap-1.5 text-[13px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1.5 rounded-lg"
         >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
 
       {helperText && !error && (
-        <p id={`${inputId}-helper`} className="text-xs text-slate-400 font-medium">
+        <p id={`${inputId}-helper`} className="text-[13.5px] text-[#625B6E] font-[450]">
           {helperText}
         </p>
       )}

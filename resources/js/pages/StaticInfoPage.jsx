@@ -127,14 +127,14 @@ export function HowItWorksPage() {
           </Badge>
         </div>
 
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+        <h1 className="text-[30px] sm:text-[40px] md:text-[46px] font-[750] text-[#29243A] tracking-tight leading-tight">
           How RaabtaNow Works
         </h1>
-        <p className="font-urdu text-xl sm:text-2xl text-magenta-500 dark:text-magenta-400 font-bold leading-relaxed" dir="rtl">
+        <p className="font-urdu text-xl sm:text-2xl text-[#6941A5] font-bold leading-relaxed" dir="rtl">
           رابطہ ناؤ پر رشتہ تلاش کرنے کا مکمل، محفوظ اور باوقار طریقہ کار
         </p>
 
-        <p className="text-sm sm:text-base text-slate-400 dark:text-slate-300 font-normal leading-relaxed pt-1">
+        <p className="text-base sm:text-[17px] text-[#514B5D] font-[450] leading-[1.65] pt-1">
           A transparent, family-centric matrimonial process built on privacy, mutual consent, and verified contact exchange.
         </p>
       </div>
@@ -159,52 +159,52 @@ export function HowItWorksPage() {
 
               {/* Step Number */}
               <div className="absolute top-3 left-3 z-10">
-                <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-magenta-500 to-purple-600 text-white font-extrabold text-base flex items-center justify-center shadow-lg border border-white/30 backdrop-blur-sm">
+                <span className="w-9 h-9 rounded-xl bg-[#F5C84C] text-[#29243A] font-extrabold text-base flex items-center justify-center shadow-md border border-[#E5B635]">
                   {step.num}
                 </span>
               </div>
 
               {/* Badge with English & Urdu text */}
               <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-                <Badge variant={step.badgeVariant} size="sm" className="shadow-lg font-bold px-2.5 py-1 flex items-center gap-1.5">
+                <span className="bg-white/95 text-[#29243A] border border-[#EEE9F1] rounded-full shadow-md font-bold text-[11px] px-3 py-1 flex items-center gap-1.5">
                   <span>{step.badge}</span>
-                  <span className="opacity-60">•</span>
-                  <span className="font-urdu text-[11px] font-normal">{step.badge_ur}</span>
-                </Badge>
+                  <span className="opacity-50">•</span>
+                  <span className="font-urdu text-[11px] font-semibold">{step.badge_ur}</span>
+                </span>
               </div>
             </div>
 
             {/* Step Content: English + Urdu Script */}
-            <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4 bg-navy-800">
+            <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4 bg-white">
               {/* English Section */}
               <div className="space-y-2">
-                <h2 className="font-serif font-bold text-white text-lg sm:text-xl tracking-tight group-hover:text-magenta-400 transition-colors">
+                <h2 className="font-bold text-[#30283D] text-[20px] sm:text-[22px] tracking-tight">
                   {step.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-300 leading-relaxed font-normal">
+                <p className="text-[15px] text-[#514B5D] leading-[1.65] font-[450]">
                   {step.desc}
                 </p>
               </div>
 
               {/* Urdu Section Callout */}
-              <div className="bg-navy-850/80 dark:bg-navy-900/60 border border-slate-750/80 rounded-xl p-3.5 sm:p-4 space-y-1.5" dir="rtl">
-                <h3 className="font-urdu font-bold text-magenta-600 dark:text-magenta-400 text-base sm:text-lg leading-snug">
+              <div className="bg-[#FAF8FC] border border-[#E7E0EE] rounded-xl p-3.5 sm:p-4 space-y-1.5" dir="rtl">
+                <h3 className="font-urdu font-bold text-[#6941A5] text-base sm:text-lg leading-snug">
                   {step.title_ur}
                 </h3>
-                <p className="font-urdu text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-[2.1] font-normal">
+                <p className="font-urdu text-[13.5px] sm:text-sm text-[#514B5D] leading-[2.1] font-normal">
                   {step.desc_ur}
                 </p>
               </div>
 
               {/* Bullet Key Highlights */}
-              <div className="pt-2 border-t border-slate-750/60 space-y-2">
+              <div className="pt-2 border-t border-[#E7E0EE] space-y-2">
                 {step.points.map((pt, idx) => (
-                  <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] sm:text-xs">
-                    <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  <div key={idx} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs sm:text-[13px]">
+                    <span className="flex items-center gap-1.5 text-emerald-800 font-semibold">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
                       <span>{pt.en}</span>
                     </span>
-                    <span className="font-urdu text-slate-600 dark:text-slate-400 text-right sm:text-left pr-5 sm:pr-0" dir="rtl">
+                    <span className="font-urdu text-[#625B6E] text-right sm:text-left pr-5 sm:pr-0" dir="rtl">
                       {pt.ur}
                     </span>
                   </div>

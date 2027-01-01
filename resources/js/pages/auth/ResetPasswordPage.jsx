@@ -5,6 +5,7 @@ import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Alert from '../../components/ui/Alert';
+import SectionDecorations from '../../components/ui/SectionDecorations';
 import { Lock, CheckCircle2, KeyRound } from 'lucide-react';
 
 export default function ResetPasswordPage() {
@@ -57,21 +58,22 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="relative isolate min-h-[75vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8 overflow-hidden">
+      <SectionDecorations variant="faq" />
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-magenta-500 to-purple-600 flex items-center justify-center text-white shadow-xl shadow-magenta-500/20 border border-white/20">
-            <Lock className="w-8 h-8 text-white" />
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-[#E9DFF2] border border-[#DDD0EA] flex items-center justify-center text-[#29243A] shadow-sm">
+            <Lock className="w-7 h-7 text-[#6B4E96]" />
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="text-[30px] sm:text-[34px] font-[750] tracking-tight text-[#29243A]">
             Set New Password
           </h1>
-          <p className="text-sm font-normal text-slate-400">
+          <p className="text-[15px] font-[450] text-[#514B5D]">
             Choose a new strong password to regain access to your account.
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-2xl">
+        <Card className="p-6 sm:p-8 bg-white border border-[#E7E0EE] shadow-[0_12px_36px_rgba(41,36,58,0.07)]">
           {!token && (
             <div className="mb-5">
               <Alert variant="warning" title="Missing Reset Token">
@@ -82,19 +84,19 @@ export default function ResetPasswordPage() {
 
           {isSuccess ? (
             <div className="space-y-6 text-center">
-              <div className="mx-auto w-16 h-16 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-xl shadow-emerald-500/10">
+              <div className="mx-auto w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shadow-sm">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-bold text-[#30283D]">
                   Password Updated Successfully
                 </h2>
-                <p className="text-sm text-slate-400 mt-1">
+                <p className="text-[14.5px] text-[#514B5D] mt-1">
                   Your new password is saved. You can now sign in with your updated credentials.
                 </p>
               </div>
               <Link to="/login" className="block w-full">
-                <Button variant="primary" size="lg" className="w-full justify-center text-base font-bold shadow-lg shadow-magenta-500/25">
+                <Button variant="primary" size="lg" className="w-full justify-center text-base font-bold">
                   Proceed to Sign In
                 </Button>
               </Link>
@@ -150,7 +152,7 @@ export default function ResetPasswordPage() {
                 size="lg"
                 isLoading={isLoading}
                 icon={KeyRound}
-                className="w-full justify-center text-base font-bold shadow-lg shadow-magenta-500/25 mt-2"
+                className="w-full justify-center text-base font-bold mt-2"
               >
                 Update Password & Save
               </Button>

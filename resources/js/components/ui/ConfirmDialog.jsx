@@ -31,10 +31,10 @@ export default function ConfirmDialog({
   const IconComponent = CustomIcon || TriangleAlert;
 
   const iconStyles = {
-    danger: 'bg-rose-950/60 text-rose-400 border border-rose-800/60',
-    primary: 'bg-cyan-950/60 text-cyan-400 border border-cyan-800/60',
-    info: 'bg-blue-950/60 text-blue-400 border border-blue-800/60',
-  }[modalVariant] || 'bg-magenta-950/60 text-magenta-400 border border-magenta-800/60';
+    danger: 'bg-rose-50 text-rose-600 border border-rose-200',
+    primary: 'bg-[#FEF7E0] text-[#8A6508] border border-[#F5C84C]/60',
+    info: 'bg-blue-50 text-blue-600 border border-blue-200',
+  }[modalVariant] || 'bg-[#F7F3FA] text-[#6B4E96] border border-[#E9DFF2]';
 
   return (
     <Modal
@@ -67,7 +67,7 @@ export default function ConfirmDialog({
         <div className={`p-2.5 rounded-xl shrink-0 ${iconStyles}`}>
           <IconComponent className="w-5 h-5" />
         </div>
-        <div className="text-sm text-slate-300 leading-relaxed pt-1">
+        <div className="text-sm text-[#4B445A] leading-relaxed pt-0.5">
           {modalDescription}
         </div>
       </div>

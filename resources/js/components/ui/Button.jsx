@@ -2,13 +2,13 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 /**
- * Enhanced, accessible Button component.
- * Ensures buttons always look like interactive buttons with clear boundaries and hover states.
+ * Accessible Button component styled for the RaabtaNow Premium Light Theme.
+ * Primary yellow (#F5C84C) pairs with #29243A dark text for 9.7:1 WCAG AAA contrast.
  */
 export default function Button({
   children,
   type = 'button',
-  variant = 'primary', // 'primary' | 'secondary' | 'gold' | 'danger' | 'ghost' | 'outline'
+  variant = 'primary', // 'primary' | 'secondary' | 'gold' | 'danger' | 'success' | 'ghost' | 'outline'
   size = 'md',        // 'sm' | 'md' | 'lg'
   isLoading = false,
   loading = false,
@@ -21,35 +21,48 @@ export default function Button({
   const isButtonLoading = isLoading || loading;
   const isDisabled = disabled || isButtonLoading;
 
-  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2';
+  const baseStyles =
+    'inline-flex items-center justify-center font-[620] rounded-xl transition-all duration-150 select-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#F5C84C]';
 
   const sizeStyles = {
-    sm: 'text-xs px-3.5 py-1.5 min-h-[36px] gap-1.5',
-    md: 'text-sm px-5 py-2.5 min-h-[44px] gap-2', // 44px touch target on mobile
-    lg: 'text-base px-6 py-3 min-h-[48px] gap-2.5',
+    sm: 'text-[13.5px] px-3.5 py-1.5 min-h-[38px] gap-1.5',
+    md: 'text-[14.5px] sm:text-[15px] px-5 py-2.5 min-h-[44px] gap-2',
+    lg: 'text-[15.5px] sm:text-base px-6 py-3 min-h-[48px] gap-2.5',
   };
 
   const variantStyles = {
-    // Primary: Vibrant Magenta-to-Purple gradient with hover glow
-    primary: 'gradient-btn text-white font-bold border border-white/20 shadow-md focus:ring-magenta-500',
-    // Secondary: Elevated Navy surface with crisp border
-    secondary: 'bg-navy-800 text-slate-100 hover:bg-navy-750 active:bg-navy-700 hover:text-white border border-slate-700/80 hover:border-magenta-500/50 shadow-xs focus:ring-purple-500',
-    // Gold: Warm amber accent button
-    gold: 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold hover:from-amber-400 hover:to-amber-500 border border-amber-400/40 shadow-sm focus:ring-amber-400',
-    // Danger: High-contrast Rose/Red
-    danger: 'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 border border-rose-500/40 shadow-sm focus:ring-rose-500',
-    // Outline: Glass transparent with subtle magenta/purple border
-    outline: 'bg-transparent text-slate-200 hover:text-white hover:bg-navy-800 border border-slate-700 hover:border-magenta-500 focus:ring-magenta-500',
-    // Ghost: Low-profile dark navy button
-    ghost: 'bg-transparent text-slate-300 hover:text-white hover:bg-navy-800/80 border border-transparent hover:border-slate-800 focus:ring-purple-500',
+    // Primary: Warm Yellow (#F5C84C) with deep charcoal-purple (#29243A) text
+    primary: 'gradient-btn font-[650]',
+    // Secondary: Crisp White surface with defined lavender-grey border
+    secondary:
+      'bg-white text-[#29243A] font-[600] hover:bg-[#F7F3FA] active:bg-[#EFE8F6] border border-[#DBD3E6] hover:border-[#C5B8D8] shadow-[0_2px_8px_-2px_rgba(41,36,58,0.06)]',
+    // Gold: Soft warm gold accent button
+    gold:
+      'bg-[#F5C84C] hover:bg-[#EAB935] text-[#29243A] font-[650] border border-[#E2B12C] shadow-xs',
+    // Success: Emerald green with crisp white text
+    success:
+      'bg-emerald-600 text-white font-[620] hover:bg-emerald-700 active:bg-emerald-800 border border-emerald-700/30 shadow-xs',
+    // Danger: Rose red with crisp white text
+    danger:
+      'bg-rose-600 text-white font-[620] hover:bg-rose-700 active:bg-rose-800 border border-rose-700/30 shadow-xs',
+    // Outline: Transparent with refined lavender border
+    outline:
+      'bg-transparent text-[#29243A] font-[600] hover:bg-[#F7F3FA] border border-[#D4CAE2] hover:border-[#BEB0D2]',
+    // Ghost: Clean readable text button
+    ghost:
+      'bg-transparent text-[#514B5D] font-[600] hover:text-[#29243A] hover:bg-[#F7F3FA] border border-transparent',
   };
 
-  const disabledStyles = 'opacity-40 cursor-not-allowed bg-navy-800! text-slate-500! border-slate-800! shadow-none! pointer-events-none';
+  const keepWhite = variant === 'danger' || variant === 'success';
+
+  const disabledStyles =
+    'cursor-not-allowed !bg-[#F2EDF7] !text-[#696276] !border-[#DFD8E8] !shadow-none pointer-events-none';
 
   return (
     <button
       type={type}
       disabled={isDisabled}
+      data-keep-white={keepWhite && !isDisabled ? 'true' : undefined}
       className={`
         ${baseStyles}
         ${sizeStyles[size] || sizeStyles.md}

@@ -488,42 +488,42 @@ export default function ContactUnlockModal({
              ========================================================================= */
           <div className="space-y-5">
             {/* Stepper Header */}
-            <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+            <div className="grid grid-cols-2 gap-2.5 text-[13.5px] font-bold">
               <div
-                className={`p-2.5 sm:p-3 rounded-xl border flex items-center gap-2 min-w-0 ${
+                className={`p-3 rounded-xl border flex items-center gap-2 min-w-0 ${
                   status?.is_paid
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-slate-100 dark:bg-navy-750 border-magenta-500/40 text-magenta-700 dark:text-magenta-300'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : 'bg-[#F7F3FA] border-[#B89CE0] text-[#29243A]'
                 }`}
               >
                 {status?.is_paid ? (
-                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 ) : (
-                  <CreditCard className="w-4 h-4 text-magenta-500 shrink-0" />
+                  <CreditCard className="w-4 h-4 text-[#6941A5] shrink-0" />
                 )}
                 <div className="truncate text-left leading-tight">
-                  <div className="font-bold truncate">1. Unlock Fee ({feeLabel})</div>
-                  <div className="text-[10px] opacity-75 font-normal font-urdu" dir="rtl">فیس ادائیگی</div>
+                  <div className="font-bold truncate text-[#29243A]">1. Unlock Fee ({feeLabel})</div>
+                  <div className="text-xs font-medium text-[#514B5D] font-urdu" dir="rtl">فیس ادائیگی</div>
                 </div>
               </div>
 
               <div
-                className={`p-2.5 sm:p-3 rounded-xl border flex items-center gap-2 min-w-0 ${
+                className={`p-3 rounded-xl border flex items-center gap-2 min-w-0 ${
                   status?.my_verified
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-slate-100 dark:bg-navy-850 border-slate-200 dark:border-slate-750 text-slate-600 dark:text-slate-400'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                    : 'bg-[#FAF8FC] border-[#DFD5EB] text-[#30283D]'
                 }`}
               >
                 {status?.my_verified ? (
-                  <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                 ) : (
-                  <Phone className="w-4 h-4 text-slate-500 shrink-0" />
+                  <Phone className="w-4 h-4 text-[#51475D] shrink-0" />
                 )}
                 <div className="truncate text-left leading-tight">
-                  <div className="font-bold truncate">
+                  <div className="font-bold truncate text-[#29243A]">
                     {isOverseasOtpMode ? '2. WhatsApp & Email OTP' : '2. Phone OTP Verification'}
                   </div>
-                  <div className="text-[10px] opacity-75 font-normal font-urdu" dir="rtl">موبائل / واٹس ایپ تصدیق</div>
+                  <div className="text-xs font-medium text-[#514B5D] font-urdu" dir="rtl">موبائل / واٹس ایپ تصدیق</div>
                 </div>
               </div>
             </div>
@@ -775,12 +775,12 @@ export default function ContactUnlockModal({
                             {/* Account Details Section */}
                             <div className="space-y-3 pb-3 border-b border-slate-800">
                               {/* Payment Particulars Box */}
-                              <div className="w-full bg-navy-950/80 border border-slate-800 rounded-xl p-3 sm:p-3.5 space-y-2.5 text-xs">
-                                <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-                                  <span className="text-slate-400 font-medium">Exact Amount:</span>
-                                  <span className="font-extrabold text-amber-600 dark:text-amber-300 text-sm flex items-center gap-1.5">
+                              <div className="w-full bg-white border border-[#DBD1E8] rounded-xl p-3.5 sm:p-4 space-y-3 text-[14px]">
+                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#EEE9F1]">
+                                  <span className="text-[#51475D] font-semibold">Exact Amount:</span>
+                                  <span className="font-bold text-[#8A5A00] text-[15.5px] flex items-center gap-1.5">
                                     {hasDiscount && (
-                                      <span className="line-through text-slate-500 font-normal text-xs">
+                                      <span className="line-through text-[#777080] font-normal text-xs">
                                         {originalFeeLabel}
                                       </span>
                                     )}
@@ -788,30 +788,30 @@ export default function ContactUnlockModal({
                                   </span>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-                                  <span className="text-slate-400 font-medium">Account Title:</span>
-                                  <span className="font-bold text-white tracking-wide">RAABTA NOW</span>
+                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#EEE9F1]">
+                                  <span className="text-[#51475D] font-semibold">Account Title:</span>
+                                  <span className="font-bold text-[#29243A] tracking-wide">RAABTA NOW</span>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
-                                  <span className="text-slate-400 font-medium">Bank Name:</span>
-                                  <span className="font-semibold text-white text-right">Askari Bank Limited</span>
+                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#EEE9F1]">
+                                  <span className="text-[#51475D] font-semibold">Bank Name:</span>
+                                  <span className="font-bold text-[#29243A] text-right">Askari Bank Limited</span>
                                 </div>
 
                                 {/* Account Number Row with Copy */}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2 border-b border-slate-800/80">
-                                  <span className="text-slate-400 font-medium">Account Number:</span>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2.5 border-b border-[#EEE9F1]">
+                                  <span className="text-[#51475D] font-semibold">Account Number:</span>
                                   <div className="flex items-center justify-between sm:justify-end gap-2">
-                                    <span className="font-mono font-bold text-amber-600 dark:text-amber-400 text-xs sm:text-sm tracking-wider select-all">
+                                    <span className="font-mono font-bold text-[#29243A] text-[14px] tracking-wider select-all">
                                       04910200000674
                                     </span>
                                     <button
                                       type="button"
                                       onClick={() => handleCopyTill('04910200000674')}
-                                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 shrink-0 ${
+                                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1 shrink-0 cursor-pointer ${
                                         copiedTill
-                                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                                          : 'bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600'
+                                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                                          : 'bg-[#F7F3FA] hover:bg-[#E9DFF2] text-[#29243A] border border-[#DBD1E8]'
                                       }`}
                                       title="Copy Account Number"
                                     >
@@ -832,18 +832,18 @@ export default function ContactUnlockModal({
 
                                 {/* IBAN Row with Copy */}
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1">
-                                  <span className="text-slate-400 font-medium">IBAN (Any Bank / Raast):</span>
+                                  <span className="text-[#51475D] font-semibold">IBAN (Any Bank / Raast):</span>
                                   <div className="flex items-center justify-between sm:justify-end gap-2">
-                                    <span className="font-mono font-bold text-cyan-400 text-xs sm:text-sm tracking-wider select-all break-all">
+                                    <span className="font-mono font-bold text-[#0B5F73] text-[13.5px] tracking-wider select-all break-all">
                                       PK05ASCM0004910200000674
                                     </span>
                                     <button
                                       type="button"
                                       onClick={() => handleCopyIban('PK05ASCM0004910200000674')}
-                                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 shrink-0 ${
+                                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1 shrink-0 cursor-pointer ${
                                         copiedIban
-                                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                                          : 'bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600'
+                                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                                          : 'bg-[#F7F3FA] hover:bg-[#E9DFF2] text-[#29243A] border border-[#DBD1E8]'
                                       }`}
                                       title="Copy IBAN Number"
                                     >
@@ -862,12 +862,12 @@ export default function ContactUnlockModal({
                                   </div>
                                 </div>
 
-                                <div className="p-2.5 rounded-lg bg-navy-900/90 border border-slate-800 text-[11px] text-slate-300 leading-relaxed space-y-1.5">
+                                <div className="p-3 rounded-xl bg-[#FAF8FC] border border-[#E7E0EE] text-[13px] text-[#3E374C] leading-relaxed space-y-2">
                                   <p>
-                                    💡 <strong className="text-white">Pakistan Payment:</strong> Send {feeLabel} from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, SadaPay, NayaPay, or Raast) to the <strong>Askari Bank Limited</strong> Account Number or IBAN above.
+                                    💡 <strong className="text-[#29243A]">Pakistan Payment:</strong> Send {feeLabel} from any banking or wallet app (Askari Bank, HBL, Meezan, JazzCash, Easypaisa, SadaPay, NayaPay, or Raast) to the <strong className="text-[#29243A]">Askari Bank Limited</strong> Account Number or IBAN above.
                                   </p>
-                                  <p className="text-cyan-200/90">
-                                    🌍 <strong className="text-cyan-300">Overseas Payment:</strong> Transfer {feeLabel} PKR equivalent directly to the IBAN above via <strong>Wise, Remitly, TapTap Send, Roshan Digital</strong>, or through family in Pakistan, then upload the receipt screenshot.
+                                  <p className="text-[#0B5F73]">
+                                    🌍 <strong className="text-[#0B5F73]">Overseas Payment:</strong> Transfer {feeLabel} PKR equivalent directly to the IBAN above via <strong>Wise, Remitly, TapTap Send, Roshan Digital</strong>, or through family in Pakistan, then upload the receipt screenshot.
                                   </p>
                                 </div>
                               </div>

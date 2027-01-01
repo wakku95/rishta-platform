@@ -17,11 +17,11 @@ export default function CopyButton({ text, className = '', iconSize = 'w-3.5 h-3
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors p-1 rounded hover:bg-white/10 ${className}`}
+      className={`inline-flex items-center gap-1 text-[#77717E] hover:text-[#29243A] transition-colors p-1 rounded-md hover:bg-[#F7F3FA] cursor-pointer ${className}`}
       title={copied ? 'Copied to clipboard!' : `Copy ${label || text}`}
     >
       {copied ? (
-        <Check className={`${iconSize} text-emerald-400`} />
+        <Check className={`${iconSize} text-emerald-600`} />
       ) : (
         <Copy className={`${iconSize}`} />
       )}

@@ -1,45 +1,36 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 
 const ThemeContext = createContext();
 
+/**
+ * Unified Premium Light Theme Provider.
+ * Locks the platform into the modern RaabtaNow Light Theme (#FFFDF9 / #F7F3FA / #29243A)
+ * while maintaining full hook compatibility across all existing components.
+ */
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem('raabtanow_theme');
-        if (stored === 'light' || stored === 'dark') {
-          return stored;
-        }
-      } catch (e) {
-        // LocalStorage access denied or error
-      }
-    }
-    return 'dark'; // Default platform theme is dark
-  });
-
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'light') {
-      root.classList.add('light');
-      root.classList.remove('dark');
-      root.setAttribute('data-theme', 'light');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
-      root.setAttribute('data-theme', 'dark');
-    }
+    root.classList.add('light');
+    root.classList.remove('dark');
+    root.setAttribute('data-theme', 'light');
 
     try {
-      localStorage.setItem('raabtanow_theme', theme);
+      localStorage.setItem('raabtanow_theme', 'light');
     } catch (e) {}
-  }, [theme]);
+  }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
+  const noop = () => {};
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, isDark: theme === 'dark', isLight: theme === 'light' }}>
+    <ThemeContext.Provider
+      value={{
+        theme: 'light',
+        setTheme: noop,
+        toggleTheme: noop,
+        isDark: false,
+        isLight: true,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

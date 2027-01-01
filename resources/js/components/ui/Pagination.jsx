@@ -3,22 +3,24 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from './Button';
 
 /**
- * Responsive Pagination component for server-side paginated queries.
+ * Responsive Pagination component supporting both lastPage and totalPages props.
  */
 export default function Pagination({
   currentPage = 1,
-  lastPage = 1,
+  lastPage,
+  totalPages,
   total = 0,
   onPageChange,
   className = '',
 }) {
-  if (lastPage <= 1) return null;
+  const finalLastPage = lastPage ?? totalPages ?? 1;
+  if (finalLastPage <= 1) return null;
 
   return (
-    <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-4 ${className}`}>
-      <p className="text-xs text-slate-400">
-        Page <span className="font-semibold text-white">{currentPage}</span> of{' '}
-        <span className="font-semibold text-white">{lastPage}</span>
+    <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 py-4 ${className}`}>
+      <p className="text-sm font-medium text-[#625B6E]">
+        Page <span className="font-bold text-[#29243A]">{currentPage}</span> of{' '}
+        <span className="font-bold text-[#29243A]">{finalLastPage}</span>
       </p>
 
       <div className="flex items-center gap-2">
@@ -35,7 +37,7 @@ export default function Pagination({
         <Button
           variant="secondary"
           size="sm"
-          disabled={currentPage >= lastPage}
+          disabled={currentPage >= finalLastPage}
           onClick={() => onPageChange(currentPage + 1)}
           icon={ChevronRight}
           iconPosition="right"

@@ -147,29 +147,29 @@ export default function ProposalChatModal({
               }`}
             />
             <div>
-              <div className="text-sm font-extrabold text-white">
+              <div className="text-[15px] font-bold text-[#29243A]">
                 {myRemaining > 0
                   ? `${myRemaining} of ${maxPerSide} messages left for you on this profile`
                   : `0 of ${maxPerSide} messages left for you`}
               </div>
-              <div className="text-[11px] text-slate-300 font-urdu" dir="rtl">
+              <div className="text-[13px] text-[#514B5D] font-urdu mt-0.5" dir="rtl">
                 اس پروفائل پر آپ کے پاس مزید {myRemaining} پیغامات باقی ہیں (دوسرے فریق کے پاس {otherRemaining} باقی ہیں)
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-center">
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-navy-950/70 border border-white/10 text-slate-300">
-              Other side: <strong className="text-white">{otherRemaining}/{maxPerSide}</strong> left
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#DFD5EB] text-[#514B5D]">
+              Other side: <strong className="text-[#29243A]">{otherRemaining}/{maxPerSide}</strong> left
             </span>
             {canExchangePhotos && onOpenPhotoExchange && (
               <button
                 type="button"
                 onClick={() => onOpenPhotoExchange(request)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/40 text-[11px] font-bold text-cyan-200 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#EFF9FA] hover:bg-[#DCF3F7] border border-[#A5E0EA] text-xs font-semibold text-[#0B5F73] transition cursor-pointer"
                 title="Private Photo Exchange"
               >
-                <Camera className="w-3.5 h-3.5 text-cyan-300" />
+                <Camera className="w-3.5 h-3.5 text-[#0B5F73]" />
                 <span>Photo</span>
               </button>
             )}
@@ -177,46 +177,46 @@ export default function ProposalChatModal({
               type="button"
               onClick={loadMessages}
               disabled={loading}
-              className="p-1.5 rounded-lg bg-navy-900 border border-slate-700 text-slate-300 hover:text-white transition"
+              className="p-2 rounded-lg bg-white border border-[#DFD5EB] text-[#51475D] hover:text-[#29243A] hover:bg-[#F7F3FA] transition cursor-pointer"
               title="Refresh messages"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
 
         {/* Initial Proposal Question Context */}
         {(request.sender_questions || request.sender_intro) && (
-          <div className="p-3 rounded-xl bg-navy-900/90 border border-slate-750 space-y-1.5 text-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-magenta-400 block">
+          <div className="p-3.5 rounded-xl bg-[#FAF8FC] border border-[#DFD5EB] space-y-2 text-[14px]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#6941A5] block">
               Initial Proposal Question / ابتدائی سوال
             </span>
             {request.sender_intro && (
-              <p className="text-slate-300 leading-relaxed">
-                <strong className="text-slate-200">Intro:</strong> {request.sender_intro}
+              <p className="text-[#29243A] leading-relaxed font-[450]">
+                <strong className="text-[#51475D] font-semibold">Intro:</strong> {request.sender_intro}
               </p>
             )}
             {request.sender_questions && (
-              <p className="text-cyan-200 leading-relaxed">
-                <strong className="text-cyan-400">Question:</strong> &ldquo;{request.sender_questions}&rdquo;
+              <p className="text-[#29243A] leading-relaxed font-[450]">
+                <strong className="text-[#0B5F73] font-semibold">Question:</strong> &ldquo;{request.sender_questions}&rdquo;
               </p>
             )}
           </div>
         )}
 
         {/* Messages Thread */}
-        <div className="bg-navy-950/70 border border-slate-800 rounded-2xl p-3.5 max-h-[320px] overflow-y-auto space-y-3">
+        <div className="bg-[#F7F3FA] border border-[#E2D6EE] rounded-2xl p-4 max-h-[340px] overflow-y-auto space-y-3.5">
           {loading ? (
             <div className="py-6">
               <LoadingState text="Loading messages..." />
             </div>
           ) : messages.length === 0 ? (
-            <div className="py-8 text-center space-y-1.5">
-              <MessageSquare className="w-7 h-7 text-slate-600 mx-auto" />
-              <p className="text-xs font-semibold text-slate-300">
+            <div className="py-8 text-center space-y-2">
+              <MessageSquare className="w-8 h-8 text-[#6941A5] mx-auto" />
+              <p className="text-[14.5px] font-semibold text-[#29243A]">
                 No Q&amp;A replies yet / ابھی کوئی پیغام نہیں
               </p>
-              <p className="text-[11px] text-slate-400 max-w-md mx-auto">
+              <p className="text-[13.5px] text-[#514B5D] max-w-md mx-auto leading-relaxed">
                 {!request.is_sender
                   ? 'You can reply to the proposal question safely without accepting yet. Proposal remains Pending until you decide.'
                   : 'Once the candidate replies to your initial question, you can exchange up to 5 Q&A messages here.'}
@@ -232,33 +232,33 @@ export default function ProposalChatModal({
                   className={`flex flex-col ${msg.is_mine ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border ${
+                    className={`max-w-[86%] rounded-2xl px-4 py-3 text-[14.5px] leading-relaxed border shadow-2xs ${
                       isRejected
-                        ? 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                        ? 'bg-rose-50 border-rose-200 text-rose-950'
                         : isPending
-                        ? 'bg-amber-950/30 border-amber-500/40 text-amber-100'
+                        ? 'bg-[#FEF9E7] border-[#F0D170] text-[#29243A]'
                         : msg.is_mine
-                        ? 'bg-magenta-600/25 border-magenta-500/40 text-white'
-                        : 'bg-navy-800 border-slate-700 text-slate-100'
+                        ? 'bg-[#E9DFF2] border-[#CDBCE3] text-[#29243A]'
+                        : 'bg-white border-[#DFD5EB] text-[#29243A]'
                     }`}
                   >
-                    <p className="whitespace-pre-line">{msg.message}</p>
+                    <p className="whitespace-pre-line font-[450]">{msg.message}</p>
 
                     {isPending && (
-                      <div className="mt-1.5 pt-1.5 border-t border-amber-500/25 flex items-center gap-1 text-[10px] font-bold text-amber-300">
-                        <Clock className="w-3 h-3 shrink-0" />
+                      <div className="mt-2 pt-1.5 border-t border-[#E6C766] flex items-center gap-1.5 text-xs font-semibold text-[#785100]">
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
                         <span>Under Admin Review (not delivered yet)</span>
                       </div>
                     )}
 
                     {isRejected && (
-                      <div className="mt-1.5 pt-1.5 border-t border-rose-500/25 text-[10px] text-rose-300">
+                      <div className="mt-2 pt-1.5 border-t border-rose-200 text-xs text-rose-800">
                         <strong>Not delivered:</strong> {msg.rejection_reason || 'Contact details are not allowed before unlock.'}{' '}
-                        <span className="text-emerald-300">(Slot restored)</span>
+                        <span className="text-emerald-700 font-semibold">(Slot restored)</span>
                       </div>
                     )}
                   </div>
-                  <span className="text-[10px] text-slate-500 mt-1 px-1">
+                  <span className="text-xs font-medium text-[#625B6E] mt-1 px-1">
                     {msg.is_mine ? 'You' : `Candidate #${candidate?.profile_code || ''}`} •{' '}
                     {msg.created_at ? new Date(msg.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : ''}
                   </span>
@@ -271,22 +271,22 @@ export default function ProposalChatModal({
 
         {/* Notices / Errors */}
         {infoNotice && (
-          <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200 flex items-start gap-2">
-            <Clock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-[13.5px] font-medium text-amber-900 flex items-start gap-2">
+            <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <span>{infoNotice}</span>
           </div>
         )}
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-[13.5px] font-medium text-rose-900 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Composer OR Blocked State */}
         {canSendNow ? (
-          <form onSubmit={handleSend} className="space-y-2">
+          <form onSubmit={handleSend} className="space-y-2.5">
             {/* 1-Tap Quick Replies for Receiver */}
             {!request.is_sender && (
               <div className="flex flex-wrap gap-1.5 pb-0.5">
@@ -295,15 +295,15 @@ export default function ProposalChatModal({
                     key={qr}
                     type="button"
                     onClick={() => setInputText(qr)}
-                    className="text-[10.5px] px-2.5 py-1 rounded-full bg-navy-900 hover:bg-cyan-500/15 border border-slate-700 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-200 transition cursor-pointer text-left"
+                    className="text-[13px] font-medium px-3 py-1.5 rounded-full bg-white hover:bg-[#E9DFF2] border border-[#DBD1E8] hover:border-[#B89CE0] text-[#30283D] transition cursor-pointer text-left"
                   >
                     💬 {qr}
                   </button>
                 ))}
               </div>
             )}
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-400 px-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[#514B5D] px-1">
+              <ShieldCheck className="w-4 h-4 text-[#6941A5] shrink-0" />
               <span>
                 🔒 No phone numbers, emails, or social handles before Contact Unlock.
               </span>
@@ -315,7 +315,7 @@ export default function ProposalChatModal({
                 onChange={(e) => setInputText(e.target.value)}
                 maxLength={500}
                 placeholder="Write a respectful reply or question... / باوقار جواب یا سوال لکھیں"
-                className="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 resize-none"
+                className="flex-1 bg-white border border-[#D6CEE2] rounded-xl px-3.5 py-2.5 text-[14.5px] text-[#29243A] placeholder:text-[#898294] focus:outline-none focus:border-[#E5B229] resize-none"
               />
               <Button
                 type="submit"
@@ -324,12 +324,12 @@ export default function ProposalChatModal({
                 icon={Send}
                 isLoading={sending}
                 disabled={inputText.trim().length < 2 || sending}
-                className="h-[46px] px-4 font-bold shrink-0"
+                className="h-[46px] px-4 shrink-0"
               >
                 Send
               </Button>
             </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-500 px-1">
+            <div className="flex items-center justify-between text-xs font-medium text-[#625B6E] px-1">
               <span>{inputText.length}/500 characters</span>
               {!request.is_sender && request.status === 'pending' && onAcceptProposal && (
                 <button
@@ -338,16 +338,16 @@ export default function ProposalChatModal({
                     onClose();
                     onAcceptProposal(request);
                   }}
-                  className="text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-1 cursor-pointer"
+                  className="text-emerald-700 hover:text-emerald-800 font-semibold inline-flex items-center gap-1 cursor-pointer"
                 >
-                  <CheckCircle className="w-3.5 h-3.5" />
+                  <CheckCircle className="w-4 h-4" />
                   <span>Satisfied? Accept Proposal</span>
                 </button>
               )}
             </div>
           </form>
         ) : (
-          <div className="p-3.5 rounded-xl bg-navy-900 border border-slate-750 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-3.5 rounded-xl bg-[#FAF8FC] border border-[#DFD5EB] text-[13.5px] text-[#514B5D] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-start gap-2">
               <Lock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <span>

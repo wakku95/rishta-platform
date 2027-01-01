@@ -2,12 +2,12 @@ import React from 'react';
 import { HeartHandshake } from 'lucide-react';
 
 /**
- * LoadingState with animated RaabtaNow brand logo.
+ * LoadingState with animated RaabtaNow original brand logo.
  */
 export default function LoadingState({
   message,
   text,
-  size = 'md', // 'sm' | 'md' | 'lg'
+  size = 'md',
   className = '',
 }) {
   const displayMsg = text || message || 'Loading...';
@@ -22,19 +22,15 @@ export default function LoadingState({
 
   return (
     <div className={`flex flex-col items-center justify-center p-8 text-center ${className}`}>
-      {/* Animated Glowing Brand Logo */}
       <div className="relative mb-3.5">
-        {/* Soft pulse glow ring */}
-        <div className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-magenta-500/30 to-purple-600/30 blur-md animate-pulse pointer-events-none" />
-
-        {/* Logo Container */}
-        <div className={`relative ${current.box} bg-gradient-to-tr from-magenta-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-magenta-500/30 border border-white/25 animate-pulse`}>
+        <div className="absolute -inset-2 rounded-2xl brand-logo-glow blur-md animate-pulse pointer-events-none" />
+        <div className={`relative ${current.box} brand-logo-gradient flex items-center justify-center text-white shadow-lg shadow-[#E11D74]/25 border border-white/30 animate-pulse`}>
           <HeartHandshake className={`${current.icon} text-white`} />
         </div>
       </div>
 
       {displayMsg && (
-        <p className={`${current.text} font-medium text-slate-300 animate-pulse`}>
+        <p className={`${current.text} font-medium text-[#77717E] animate-pulse`}>
           {displayMsg}
         </p>
       )}

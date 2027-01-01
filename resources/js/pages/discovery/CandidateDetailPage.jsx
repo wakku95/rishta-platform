@@ -27,6 +27,7 @@ import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import CopyButton from '../../components/ui/CopyButton';
+import ShareProfileButton from '../../components/ui/ShareProfileButton';
 import LoadingState from '../../components/ui/LoadingState';
 import Alert from '../../components/ui/Alert';
 import Modal from '../../components/ui/Modal';
@@ -336,10 +337,10 @@ export default function CandidateDetailPage() {
       <div className="flex items-center justify-between">
         <Link
           to="/search"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-magenta-400 hover:text-magenta-300 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#6941A5] hover:text-[#29243A] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Search Results
+          <span>Back to Search Results</span>
         </Link>
       </div>
 
@@ -354,11 +355,11 @@ export default function CandidateDetailPage() {
       )}
 
       {/* Main Candidate Header Card */}
-      <Card className="p-4 sm:p-6 lg:p-8 bg-navy-800 border border-slate-750 shadow-xl space-y-5 sm:space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 sm:pb-6 border-b border-slate-750/80">
+      <Card className="lp-card p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 sm:pb-6 border-b border-[#EEE9F1]">
           <div>
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              <span className="text-xs font-semibold text-[#777080] uppercase tracking-wider">
                 Matrimonial Biodata
               </span>
               {profile.verifications?.identity_verified && (
@@ -367,7 +368,7 @@ export default function CandidateDetailPage() {
                     variant="cyan"
                     size="sm"
                     title="Parent or Guardian CNIC & live selfie reviewed by Admin for family accountability (candidate photo not collected)."
-                    className="inline-flex items-center gap-1 text-[11px] !bg-cyan-500/20 !text-cyan-300 !border-cyan-400/50 font-bold"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>
@@ -378,70 +379,82 @@ export default function CandidateDetailPage() {
                     </span>
                   </Badge>
                 ) : (
-                  <Badge variant="success" size="sm" className="inline-flex items-center gap-1 text-[11px] bg-emerald-500/20 text-emerald-300 border-emerald-500/40">
+                  <Badge variant="success" size="sm" className="inline-flex items-center gap-1 text-[11px]">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>ID Submitted</span>
                   </Badge>
                 )
               )}
               {profile.verifications?.education_verified && (
-                <Badge variant="success" size="sm" className="inline-flex items-center gap-1 text-[11px] bg-purple-500/20 text-purple-300 border-purple-500/40">
+                <Badge variant="purple" size="sm" className="inline-flex items-center gap-1 text-[11px]">
                   <GraduationCap className="w-3.5 h-3.5" />
                   <span>Education Submitted</span>
                 </Badge>
               )}
               {profile.verifications?.email_verified && (
-                <Badge variant="secondary" size="sm" className="inline-flex items-center gap-1 text-[11px] bg-slate-800/80 text-slate-300 border-slate-700/80">
-                  <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
+                <Badge variant="secondary" size="sm" className="inline-flex items-center gap-1 text-[11px]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#77717E]" />
                   <span>Email Verified</span>
                 </Badge>
               )}
             </div>
             <div className="flex items-center gap-2">
-              <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              <h1 className="text-[30px] sm:text-[36px] font-[750] text-[#29243A] tracking-tight leading-tight">
                 Candidate #{profile.profile_code}
               </h1>
               <CopyButton text={profile.profile_code} iconSize="w-5 h-5" label="candidate profile number" />
             </div>
-            <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">
-              Profile managed by <strong className="text-white">{formatManagedBy(profile.managed_by)}</strong>
+            <p className="text-[14.5px] text-[#625B6E] font-medium mt-1">
+              Profile managed by <strong className="text-[#29243A] font-semibold">{formatManagedBy(profile.managed_by)}</strong>
             </p>
           </div>
 
           <div className="flex flex-col items-start sm:items-end">
-            <span className="text-2xl sm:text-3xl font-serif font-extrabold text-white">
+            <span className="text-[26px] sm:text-[32px] font-[750] text-[#29243A] tracking-tight">
               {profile.age} years
             </span>
             {citySlug && !profile.is_overseas ? (
               <Link
                 to={`/${citySlug}`}
-                className="text-xs font-semibold text-magenta-400 hover:text-magenta-300 capitalize flex items-center gap-1 mt-0.5 transition-colors"
+                className="text-[14px] font-semibold text-[#6941A5] hover:text-[#29243A] capitalize flex items-center gap-1 mt-0.5 transition-colors"
               >
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                <MapPin className="w-4 h-4 shrink-0 text-[#9D174D]" />
                 {profile.city}, {profile.country || 'Pakistan'}
               </Link>
             ) : (
-              <span className="text-xs font-semibold text-magenta-400 flex items-center gap-1 mt-0.5">
-                <MapPin className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-[14px] font-semibold text-[#6941A5] flex items-center gap-1 mt-0.5">
+                <MapPin className="w-4 h-4 shrink-0 text-[#9D174D]" />
                 {profile.is_overseas ? '🌍 ' : ''}{profile.city}, {profile.country || 'Pakistan'}
               </span>
             )}
           </div>
         </div>
 
-        {/* Action Bar (Shortlist & Rishta Request) */}
-        <div className="p-3 sm:p-4 bg-navy-850 rounded-2xl border border-slate-700/70 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Action Bar (Shortlist, Share & Rishta Request) */}
+        <div className="p-3 sm:p-4 bg-[#F7F3FA] rounded-2xl border border-[#EEE9F1] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Button
-              variant={isShortlisted ? 'secondary' : 'outline'}
+              variant="secondary"
               size="sm"
               icon={Bookmark}
               loading={shortlistLoading}
               onClick={handleToggleShortlist}
-              className={isShortlisted ? 'bg-magenta-500/20 border-magenta-500/40 text-magenta-300 font-semibold w-full sm:w-auto justify-center' : 'font-semibold w-full sm:w-auto justify-center'}
+              className={
+                isShortlisted
+                  ? '!bg-[#FEF7E0] !border-[#F3D77D] !text-[#8A6508] font-bold flex-1 sm:flex-initial justify-center'
+                  : 'font-semibold flex-1 sm:flex-initial justify-center'
+              }
             >
               {isShortlisted ? 'Shortlisted' : 'Save to Shortlist'}
             </Button>
+
+            <ShareProfileButton
+              profile={profile}
+              mode="button"
+              size="sm"
+              label="Share Profile"
+              className="flex-1 sm:flex-initial justify-center"
+            />
           </div>
 
           {/* Rishta Request Action Context */}
@@ -452,7 +465,7 @@ export default function CandidateDetailPage() {
                 size="sm"
                 icon={Send}
                 onClick={handleInitiateRequestClick}
-                className="font-bold w-full sm:w-auto justify-center shadow-md bg-gradient-to-r from-magenta-600 to-purple-600 hover:from-magenta-500 hover:to-purple-500"
+                className="font-bold w-full sm:w-auto justify-center shadow-md"
               >
                 Send Proposal / تجویز بھیجیں
               </Button>
@@ -520,59 +533,59 @@ export default function CandidateDetailPage() {
         {/* Structured Demographics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-2">
           {/* Faith & Origin */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-navy-850 border border-slate-750 space-y-3">
-            <h3 className="font-serif text-xs font-bold text-magenta-400 uppercase tracking-wider pb-1 border-b border-slate-750">
-              1. Demographics & Faith
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF8FC] border border-[#E7E0EE] space-y-3">
+            <h3 className="text-[14px] font-bold text-[#30283D] uppercase tracking-wider pb-2 border-b border-[#E7E0EE]">
+              1. Demographics &amp; Faith
             </h3>
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2.5 text-[14.5px]">
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Gender</span>
-                <span className="font-bold text-white capitalize">{profile.gender}</span>
+                <span className="text-[#51475D] font-[550]">Gender</span>
+                <span className="font-[650] text-[#29243A] capitalize">{profile.gender}</span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Faith & Sect</span>
-                <span className="font-bold text-white">{faithDisplay}</span>
+                <span className="text-[#51475D] font-[550]">Faith &amp; Sect</span>
+                <span className="font-[650] text-[#29243A]">{faithDisplay}</span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Country</span>
-                <span className="font-bold text-white">
+                <span className="text-[#51475D] font-[550]">Country</span>
+                <span className="font-[650] text-[#29243A]">
                   {profile.is_overseas ? `🌍 ${profile.country}` : (profile.country || 'Pakistan')}
                 </span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Current City</span>
-                <span className="font-bold text-white">{profile.city}</span>
+                <span className="text-[#51475D] font-[550]">Current City</span>
+                <span className="font-[650] text-[#29243A]">{profile.city}</span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Marital Status</span>
-                <span className="font-bold text-white">{formatMaritalStatus(profile.marital_status)}</span>
+                <span className="text-[#51475D] font-[550]">Marital Status</span>
+                <span className="font-[650] text-[#29243A]">{formatMaritalStatus(profile.marital_status)}</span>
               </div>
             </div>
           </div>
 
           {/* Education & Career */}
-          <div className="p-3.5 sm:p-4 rounded-xl bg-navy-850 border border-slate-750 space-y-3">
-            <h3 className="font-serif text-xs font-bold text-purple-400 uppercase tracking-wider pb-1 border-b border-slate-750">
-              2. Education & Vocation
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF8FC] border border-[#E7E0EE] space-y-3">
+            <h3 className="text-[14px] font-bold text-[#30283D] uppercase tracking-wider pb-2 border-b border-[#E7E0EE]">
+              2. Education &amp; Vocation
             </h3>
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2.5 text-[14.5px]">
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Education</span>
-                <span className="font-bold text-white">{profile.education}</span>
+                <span className="text-[#51475D] font-[550]">Education</span>
+                <span className="font-[650] text-[#29243A]">{profile.education}</span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Profession</span>
-                <span className="font-bold text-white">{profile.profession}</span>
+                <span className="text-[#51475D] font-[550]">Profession</span>
+                <span className="font-[650] text-[#29243A]">{profile.profession}</span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Height</span>
-                <span className="font-bold text-white">
+                <span className="text-[#51475D] font-[550]">Height</span>
+                <span className="font-[650] text-[#29243A]">
                   {profile.height_formatted || `${profile.height} cm`}
                 </span>
               </div>
               <div className="flex justify-between py-0.5">
-                <span className="text-slate-400 font-medium">Listing Status</span>
-                <span className="font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-md">
+                <span className="text-[#51475D] font-[550]">Listing Status</span>
+                <span className="font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md text-[13px]">
                   Active for Matrimonial
                 </span>
               </div>
@@ -583,28 +596,28 @@ export default function CandidateDetailPage() {
 
       {/* Guest Conversion Teaser Banner */}
       {!authenticated && (
-        <Card className="p-4 sm:p-6 lg:p-8 bg-gradient-to-r from-magenta-950/70 via-purple-950/60 to-navy-900 border border-magenta-500/40 shadow-2xl rounded-2xl space-y-4">
+        <Card className="p-5 sm:p-6 lg:p-8 bg-gradient-to-br from-[#F7F3FA] via-white to-[#FEF8E8] border border-[#DFD5EA] rounded-2xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-magenta-500/20 text-magenta-300 text-xs font-bold border border-magenta-500/30">
-                <Sparkles className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E9DFF2] text-[#29243A] text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5 text-[#C9961A]" />
                 <span>Free Matrimonial Registration</span>
               </div>
-              <h3 className="font-serif text-lg sm:text-xl font-extrabold text-white">
+              <h3 className="text-[20px] sm:text-[22px] font-semibold text-[#30283D]">
                 Connect with Candidate #{profile.profile_code}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+              <p className="text-[15px] text-[#514B5D] max-w-xl leading-relaxed font-[450]">
                 Register a free profile to shortlist this candidate, view their complete compatibility criteria, and send a formal halal Rishta proposal.
               </p>
             </div>
             <div className="flex sm:flex-col gap-2 shrink-0">
-              <Link to={`/register?redirect=${encodeURIComponent(`/profiles/${profile.profile_code}`)}`}>
-                <Button variant="primary" size="md" icon={UserPlus} className="font-bold shadow-lg w-full justify-center">
+              <Link to={`/register?redirect=${encodeURIComponent(`/profiles/${profile.profile_code}`)}`} className="flex-1 sm:flex-initial">
+                <Button variant="primary" size="md" icon={UserPlus} className="w-full justify-center">
                   Register Free Profile
                 </Button>
               </Link>
-              <Link to={`/login?redirect=${encodeURIComponent(`/profiles/${profile.profile_code}`)}`}>
-                <Button variant="outline" size="sm" className="w-full justify-center">
+              <Link to={`/login?redirect=${encodeURIComponent(`/profiles/${profile.profile_code}`)}`} className="flex-1 sm:flex-initial">
+                <Button variant="secondary" size="sm" className="w-full justify-center">
                   Log In
                 </Button>
               </Link>
@@ -615,15 +628,15 @@ export default function CandidateDetailPage() {
 
       {/* Approved Candidate Bio Statement */}
       {profile.about && (
-        <Card className="p-4 sm:p-6 lg:p-8 bg-navy-850 border border-slate-750 shadow-md rounded-2xl space-y-3">
-          <div className="flex items-center gap-2 pb-2 border-b border-white/5">
-            <span className="w-2 h-2 rounded-full bg-magenta-400"></span>
-            <h3 className="font-serif text-base font-bold text-white">About the Candidate</h3>
-            <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full ml-auto">
+        <Card className="lp-card p-4 sm:p-6 lg:p-8 rounded-2xl space-y-3">
+          <div className="flex items-center gap-2 pb-2.5 border-b border-[#E7E0EE]">
+            <span className="w-2 h-2 rounded-full bg-[#6941A5]" />
+            <h3 className="text-[19px] font-semibold text-[#30283D]">About the Candidate</h3>
+            <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full ml-auto">
               Reviewed ✓
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal whitespace-pre-line">
+          <p className="text-[15.5px] sm:text-[16px] text-[#514B5D] leading-[1.65] font-[450] whitespace-pre-line">
             {profile.about}
           </p>
         </Card>
@@ -631,36 +644,36 @@ export default function CandidateDetailPage() {
 
       {/* Approved Family Background Statement */}
       {profile.family_background && (
-        <Card className="p-4 sm:p-6 lg:p-8 bg-navy-850 border border-slate-750 shadow-md rounded-2xl space-y-3">
-          <div className="flex items-center gap-2 pb-2 border-b border-white/5">
-            <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
-            <h3 className="font-serif text-base font-bold text-white">Family Background / خاندانی پس منظر</h3>
-            <span className="text-[10px] font-semibold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full ml-auto">
+        <Card className="lp-card p-4 sm:p-6 lg:p-8 rounded-2xl space-y-3">
+          <div className="flex items-center gap-2 pb-2.5 border-b border-[#E7E0EE]">
+            <span className="w-2 h-2 rounded-full bg-[#C9961A]" />
+            <h3 className="text-[19px] font-semibold text-[#30283D]">Family Background / خاندانی پس منظر</h3>
+            <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full ml-auto">
               Reviewed ✓
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal whitespace-pre-line">
+          <p className="text-[15.5px] sm:text-[16px] text-[#514B5D] leading-[1.65] font-[450] whitespace-pre-line">
             {profile.family_background}
           </p>
         </Card>
       )}
 
       {/* Private Information Protection Notice Card */}
-      <Card className="p-4 sm:p-6 lg:p-8 bg-navy-850 border border-slate-750 shadow-md rounded-2xl space-y-4">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-navy-800 border border-slate-700 flex items-center justify-center text-magenta-400 shrink-0 mt-0.5">
+      <Card className="p-4 sm:p-6 lg:p-8 bg-[#F7F3FA] border border-[#E7E0EE] rounded-2xl space-y-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white border border-[#E2D6EE] flex items-center justify-center text-[#6941A5] shrink-0 mt-0.5">
             <Lock className="w-5 h-5" />
           </div>
           <div className="space-y-1.5">
-            <h3 className="font-serif text-base font-bold text-white">
+            <h3 className="text-[18px] sm:text-[20px] font-semibold text-[#30283D]">
               Private Information Strictly Protected
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+            <p className="text-[15px] sm:text-[15.5px] text-[#514B5D] leading-relaxed font-[450]">
               To protect the honor, safety, and privacy of all candidates and their families,
               phone numbers, email addresses, full date of birth, exact home addresses, and
               photographs are never publicly displayed.
             </p>
-            <p className="text-xs text-slate-400 font-normal">
+            <p className="text-[14px] text-[#625B6E] font-[450] leading-relaxed">
               Private contact details are released only after mutual rishta expression of interest,
               recipient acceptance, and explicit consent by both parties. Any About Candidate or
               Family Background text shown above has been reviewed by Admin.
@@ -790,12 +803,12 @@ export default function CandidateDetailPage() {
 
       {/* Related City / Category Internal Links */}
       {(citySlug || professionSlug || sectSlug) && (
-        <div className="p-4 rounded-2xl bg-navy-800/70 border border-slate-750/80 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-400 font-semibold mr-1">Explore related proposals:</span>
+        <div className="p-4 rounded-2xl bg-[#F7F3FA] border border-[#E7E0EE] flex flex-wrap items-center gap-2 text-[13.5px]">
+          <span className="text-[#51475D] font-semibold mr-1">Explore related proposals:</span>
           {citySlug && (
             <Link
               to={`/${citySlug}`}
-              className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#E4DDEA] hover:bg-[#E9DFF2] hover:border-[#D3C4E4] text-[#6941A5] hover:text-[#29243A] font-medium transition-colors"
             >
               Online Rishta in {profile.city}
             </Link>
@@ -803,7 +816,7 @@ export default function CandidateDetailPage() {
           {professionSlug && (
             <Link
               to={`/${professionSlug}`}
-              className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#E4DDEA] hover:bg-[#E9DFF2] hover:border-[#D3C4E4] text-[#6941A5] hover:text-[#29243A] font-medium transition-colors"
             >
               {profile.profession} Rishta
             </Link>
@@ -811,14 +824,14 @@ export default function CandidateDetailPage() {
           {sectSlug && (
             <Link
               to={`/${sectSlug}`}
-              className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#E4DDEA] hover:bg-[#E9DFF2] hover:border-[#D3C4E4] text-[#6941A5] hover:text-[#29243A] font-medium transition-colors"
             >
               {profile.sect} Rishta Pakistan
             </Link>
           )}
           <Link
             to="/search"
-            className="px-3 py-1 rounded-lg bg-navy-900 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-white border border-[#E4DDEA] hover:bg-[#E9DFF2] hover:border-[#D3C4E4] text-[#6941A5] hover:text-[#29243A] font-medium transition-colors"
           >
             All Pakistan Profiles
           </Link>

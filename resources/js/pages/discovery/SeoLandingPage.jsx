@@ -19,6 +19,7 @@ import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import LoadingState from '../../components/ui/LoadingState';
+import SectionDecorations from '../../components/ui/SectionDecorations';
 import ProfileCard from '../../components/profile/ProfileCard';
 import { seoLandingPages, getLandingPageBySlug } from '../../data/seoLandingPages';
 import { guidesData } from '../../data/guidesData';
@@ -70,34 +71,36 @@ export default function SeoLandingPage({ slug }) {
       />
 
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-400 px-1">
-        <Link to="/" className="hover:text-magenta-400 transition-colors">Home</Link>
-        <ChevronRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-        <Link to="/search" className="hover:text-magenta-400 transition-colors">Browse Profiles</Link>
-        <ChevronRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-        <span className="text-slate-200 font-medium">{page.shortLabel}</span>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[13.5px] text-[#625B6E] px-1">
+        <Link to="/" className="hover:text-[#6941A5] font-medium transition-colors">Home</Link>
+        <ChevronRight className="w-3.5 h-3.5 text-[#777080] shrink-0" />
+        <Link to="/search" className="hover:text-[#6941A5] font-medium transition-colors">Browse Profiles</Link>
+        <ChevronRight className="w-3.5 h-3.5 text-[#777080] shrink-0" />
+        <span className="text-[#29243A] font-semibold">{page.shortLabel}</span>
       </nav>
 
       {/* Hero Section */}
-      <section className="rounded-3xl bg-gradient-to-b from-navy-850 via-navy-800 to-navy-900 border border-slate-750/80 p-6 sm:p-10 lg:p-12 shadow-2xl space-y-6">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#F7F3FA] via-white to-[#FFFDF9] border border-[#E7E0EE] p-6 sm:p-10 lg:p-12 shadow-[0_12px_36px_-12px_rgba(41,36,58,0.08)] space-y-6">
+        <SectionDecorations variant="hero" />
+
         <div className="space-y-3 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-magenta-500/10 border border-magenta-500/30 text-magenta-300 text-xs font-semibold">
-            <MapPin className="w-3.5 h-3.5 text-magenta-400 shrink-0" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E9DFF2] text-[#29243A] text-[13px] font-semibold">
+            <MapPin className="w-3.5 h-3.5 text-[#9D174D] shrink-0" />
             <span>{page.badge}</span>
           </div>
 
-          <h1 className="font-serif text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-tight">
+          <h1 className="text-[30px] sm:text-[40px] lg:text-[44px] font-[750] text-[#29243A] tracking-tight leading-tight">
             {page.h1}
           </h1>
 
           {page.urduSubtitle && (
-            <p className="text-sm sm:text-base font-urdu text-amber-300/95 leading-relaxed" dir="rtl">
+            <p className="text-sm sm:text-base font-urdu text-[#6941A5] font-semibold leading-relaxed" dir="rtl">
               {page.urduSubtitle}
             </p>
           )}
         </div>
 
-        <div className="space-y-3 max-w-3xl text-sm sm:text-base text-slate-300 leading-relaxed">
+        <div className="space-y-3 max-w-3xl text-base sm:text-[16.5px] text-[#514B5D] leading-[1.65] font-[450]">
           {(page.intro || []).map((paragraph, idx) => (
             <p key={idx}>{paragraph}</p>
           ))}
@@ -109,9 +112,9 @@ export default function SeoLandingPage({ slug }) {
             {page.highlights.map((item, idx) => (
               <div
                 key={idx}
-                className="flex items-start gap-2.5 p-3.5 rounded-xl bg-navy-900/70 border border-slate-750/80 text-xs sm:text-sm text-slate-200"
+                className="flex items-start gap-2.5 p-3.5 rounded-xl bg-white border border-[#E7E0EE] shadow-2xs text-[14.5px] font-medium text-[#30283D]"
               >
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>{item}</span>
               </div>
             ))}
@@ -138,16 +141,16 @@ export default function SeoLandingPage({ slug }) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <Badge variant="magenta" size="sm">Active Profiles</Badge>
-            <h2 className="font-serif text-xl sm:text-2xl font-extrabold text-white mt-1.5">
+            <h2 className="text-[24px] sm:text-[30px] font-bold text-[#30283D] mt-1.5 leading-tight">
               Recent {page.shortLabel} Matrimonial Profiles
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="text-[14.5px] sm:text-[15.5px] text-[#514B5D] mt-1 font-[450]">
               Zero public photos or phone numbers. Register free to shortlist and send formal proposals.
             </p>
           </div>
           <Link
             to={fullSearchUrl}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-magenta-400 hover:text-magenta-300 transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#6941A5] hover:text-[#29243A] transition-colors shrink-0"
           >
             <span>View all in Search</span>
             <ArrowRight className="w-4 h-4" />
@@ -186,15 +189,15 @@ export default function SeoLandingPage({ slug }) {
       </section>
 
       {/* Privacy Notice Strip */}
-      <section className="rounded-2xl bg-navy-850/90 border border-slate-750 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="w-11 h-11 rounded-xl bg-magenta-500/15 border border-magenta-500/30 flex items-center justify-center text-magenta-400 shrink-0">
+      <section className="rounded-2xl bg-[#F7F3FA] border border-[#E7E0EE] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="w-11 h-11 rounded-xl bg-white border border-[#E2D6EE] flex items-center justify-center text-[#6941A5] shrink-0">
           <Lock className="w-5 h-5" />
         </div>
-        <div className="space-y-1 text-xs sm:text-sm text-slate-300">
-          <h3 className="font-bold text-white text-sm sm:text-base">
+        <div className="space-y-1 text-[14.5px] sm:text-[15.5px]">
+          <h3 className="font-semibold text-[#30283D] text-[18px] sm:text-[20px]">
             Privacy-First Process &amp; Independent Family Due Diligence
           </h3>
-          <p className="text-slate-400 leading-relaxed">
+          <p className="text-[#514B5D] leading-relaxed font-[450]">
             RaabtaNow keeps photos and phone numbers hidden from the public and requires mutual proposal acceptance before contact unlock. Because profile details are self-submitted by families and candidates, we always encourage independent real-world family verification before proceeding toward Nikah.
           </p>
         </div>
@@ -205,7 +208,7 @@ export default function SeoLandingPage({ slug }) {
         <section className="max-w-3xl mx-auto space-y-5">
           <div className="text-center space-y-1.5">
             <Badge variant="magenta" size="sm">Questions &amp; Answers</Badge>
-            <h2 className="font-serif text-xl sm:text-2xl font-extrabold text-white">
+            <h2 className="text-[24px] sm:text-[30px] font-bold text-[#30283D]">
               Frequently Asked Questions — {page.shortLabel}
             </h2>
           </div>
@@ -216,7 +219,7 @@ export default function SeoLandingPage({ slug }) {
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-navy-800 border border-slate-750 overflow-hidden"
+                  className="lp-card rounded-2xl overflow-hidden"
                 >
                   <button
                     type="button"
@@ -224,19 +227,23 @@ export default function SeoLandingPage({ slug }) {
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                     className="w-full text-left p-4 sm:p-5 flex items-center justify-between gap-4 focus:outline-none cursor-pointer"
                   >
-                    <h3 className="font-bold text-sm sm:text-base text-white">
+                    <h3 className="font-semibold text-[16px] sm:text-[17.5px] text-[#30283D]">
                       {faq.q}
                     </h3>
-                    <ChevronDown
-                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-magenta-400' : ''
+                    <span
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        isOpen ? 'bg-[#F5C84C] text-[#29243A]' : 'bg-[#F7F3FA] text-[#51475D]'
                       }`}
-                    />
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      />
+                    </span>
                   </button>
                   <div
                     className={`${
                       isOpen ? 'block' : 'hidden'
-                    } px-4 pb-5 sm:px-5 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-750/70 pt-3`}
+                    } px-4 pb-5 sm:px-5 text-[15px] sm:text-[16px] text-[#514B5D] leading-[1.65] border-t border-[#E7E0EE] pt-3.5 font-[450]`}
                   >
                     <p>{faq.a}</p>
                   </div>
@@ -250,7 +257,7 @@ export default function SeoLandingPage({ slug }) {
       {/* Cross-Linked Related Cities & Categories */}
       {relatedPages.length > 0 && (
         <section className="space-y-4">
-          <h2 className="font-serif text-lg sm:text-xl font-bold text-white">
+          <h2 className="text-[22px] sm:text-[26px] font-bold text-[#30283D]">
             Explore Related Cities, Overseas &amp; Rishta Categories
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -258,12 +265,12 @@ export default function SeoLandingPage({ slug }) {
               <Link
                 key={rel.slug}
                 to={`/${rel.slug}`}
-                className="p-3.5 rounded-xl bg-navy-800/80 hover:bg-navy-800 border border-slate-750 hover:border-magenta-500/50 transition-all group"
+                className="lp-card lp-card-hover p-3.5 rounded-xl transition-all group"
               >
-                <span className="block text-xs sm:text-sm font-bold text-white group-hover:text-magenta-300 transition-colors">
+                <span className="block text-[14px] font-semibold text-[#30283D] group-hover:text-[#6941A5] transition-colors">
                   {rel.shortLabel}
                 </span>
-                <span className="block text-[11px] text-slate-400 mt-0.5 truncate">
+                <span className="block text-xs text-[#625B6E] mt-0.5 truncate">
                   {rel.badge}
                 </span>
               </Link>
@@ -276,11 +283,11 @@ export default function SeoLandingPage({ slug }) {
       {relatedGuides.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-serif text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-magenta-400" />
+            <h2 className="text-[22px] sm:text-[26px] font-bold text-[#30283D] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#6941A5]" />
               <span>Helpful Pakistani Rishta Guides</span>
             </h2>
-            <Link to="/guides" className="text-xs font-semibold text-magenta-400 hover:text-magenta-300">
+            <Link to="/guides" className="text-[14px] font-semibold text-[#6941A5] hover:text-[#29243A]">
               All Guides →
             </Link>
           </div>
@@ -289,16 +296,16 @@ export default function SeoLandingPage({ slug }) {
               <Link
                 key={g.slug}
                 to={`/guides/${g.slug}`}
-                className="p-4 rounded-2xl bg-navy-800/80 hover:bg-navy-800 border border-slate-750 hover:border-magenta-500/50 transition-all flex flex-col justify-between gap-3 group"
+                className="lp-card lp-card-hover p-4 sm:p-5 rounded-2xl transition-all flex flex-col justify-between gap-3 group"
               >
                 <div>
-                  <span className="text-[11px] font-semibold text-magenta-300">{g.category}</span>
-                  <h3 className="text-sm font-bold text-white group-hover:text-magenta-300 transition-colors mt-1 leading-snug">
+                  <span className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F7F3FA] border border-[#E2D6EE] text-[#6941A5]">{g.category}</span>
+                  <h3 className="text-[16px] font-semibold text-[#30283D] group-hover:text-[#6941A5] transition-colors mt-2 leading-snug">
                     {g.title}
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1.5 line-clamp-2">{g.excerpt}</p>
+                  <p className="text-[14px] text-[#514B5D] mt-1.5 line-clamp-2">{g.excerpt}</p>
                 </div>
-                <span className="text-xs font-semibold text-magenta-400">Read Guide →</span>
+                <span className="text-[13.5px] font-semibold text-[#6941A5] group-hover:text-[#29243A]">Read Guide →</span>
               </Link>
             ))}
           </div>

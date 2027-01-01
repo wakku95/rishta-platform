@@ -37,23 +37,23 @@ export default function ShortlistPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-750">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E7E0EE]">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-magenta-950/60 text-magenta-400 border border-magenta-500/30">
+          <div className="flex items-center gap-2.5">
+            <span className="p-2.5 rounded-xl bg-[#E9DFF2] text-[#6941A5] border border-[#D8CAE8]">
               <Bookmark className="w-5 h-5" />
             </span>
-            <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-[28px] sm:text-[34px] font-[750] text-[#29243A] tracking-tight">
               My Saved Shortlist
             </h1>
           </div>
-          <p className="text-sm text-slate-400 font-normal mt-1">
+          <p className="text-[15px] text-[#514B5D] font-[450] mt-1.5">
             Private bookmarks of candidate profiles you are considering. Candidates are never notified.
           </p>
         </div>
 
         <Link to="/search">
-          <Button variant="secondary" size="sm" icon={Search} className="font-bold">
+          <Button variant="secondary" size="sm" icon={Search}>
             Discover Candidates
           </Button>
         </Link>

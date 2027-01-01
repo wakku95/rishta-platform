@@ -1,32 +1,34 @@
 import React from 'react';
 
 /**
- * Status and tag Badge component.
+ * Status and tag Badge component styled for the RaabtaNow Light Theme.
  */
 export default function Badge({
   children,
-  variant = 'default', // 'default' | 'burgundy' | 'gold' | 'success' | 'warning' | 'danger'
-  size = 'md',        // 'sm' | 'md'
+  variant = 'default',
+  size = 'md',
   className = '',
   icon: Icon = null,
   ...props
 }) {
   const sizeStyles = {
-    sm: 'text-[11px] px-2 py-0.5 font-medium gap-1',
-    md: 'text-xs px-2.5 py-1 font-medium gap-1.5',
+    sm: 'text-xs px-2.5 py-0.5 font-semibold gap-1',
+    md: 'text-[13px] px-3 py-1 font-semibold gap-1.5',
   };
 
   const variantStyles = {
-    default: 'bg-navy-750 text-slate-300 border border-slate-700/80',
-    burgundy: 'bg-magenta-500/15 text-magenta-400 border border-magenta-500/30',
-    magenta: 'bg-magenta-500/15 text-magenta-400 border border-magenta-500/30',
-    purple: 'bg-purple-500/15 text-purple-300 border border-purple-500/30',
-    cyan: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/35',
-    info: 'bg-sky-500/15 text-sky-300 border border-sky-500/35',
-    gold: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-    success: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
-    warning: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
-    danger: 'bg-rose-500/15 text-rose-400 border border-rose-500/30',
+    default: 'bg-[#F7F3FA] text-[#30283D] border border-[#DFD7E9]',
+    neutral: 'bg-[#F7F3FA] text-[#30283D] border border-[#DFD7E9]',
+    secondary: 'bg-[#F7F3FA] text-[#30283D] border border-[#DFD7E9]',
+    burgundy: 'bg-[#E9DFF2] text-[#29243A] border border-[#D4C5E4]',
+    magenta: 'bg-[#E9DFF2] text-[#29243A] border border-[#D4C5E4]',
+    purple: 'bg-[#F2ECF9] text-[#4C2E83] border border-[#D8C8EA]',
+    cyan: 'bg-[#EFF9FA] text-[#0E7490] border border-[#A5E8F0]',
+    info: 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]',
+    gold: 'bg-[#FEF7E0] text-[#785100] border border-[#F0D170]',
+    success: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+    warning: 'bg-amber-50 text-amber-800 border border-amber-200',
+    danger: 'bg-rose-50 text-rose-800 border border-rose-200',
   };
 
   return (

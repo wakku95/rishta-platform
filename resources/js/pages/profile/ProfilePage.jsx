@@ -7,10 +7,12 @@ import Card from '../../components/ui/Card';
 import SocialMediaPublicationCard from '../../components/profile/SocialMediaPublicationCard';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
+import ShareProfileButton from '../../components/ui/ShareProfileButton';
 import Alert from '../../components/ui/Alert';
 import LoadingState from '../../components/ui/LoadingState';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Modal from '../../components/ui/Modal';
+import SectionDecorations from '../../components/ui/SectionDecorations';
 import VerificationSection from '../../components/profile/VerificationSection';
 import {
   User,
@@ -135,16 +137,16 @@ export default function ProfilePage() {
   if (!profile) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Card className="p-8 sm:p-12 text-center space-y-6 bg-navy-800 border border-slate-750 shadow-2xl">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-magenta-500 to-purple-600 flex items-center justify-center text-white shadow-xl shadow-magenta-500/20 border border-white/20">
+        <Card className="p-8 sm:p-12 text-center space-y-6 lp-card">
+          <div className="w-16 h-16 mx-auto rounded-2xl brand-logo-gradient flex items-center justify-center text-white shadow-xl shadow-[#E11D74]/20 border border-white/20">
             <HeartHandshake className="w-8 h-8 text-white" />
           </div>
 
           <div className="space-y-2 max-w-md mx-auto">
-            <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-white">
+            <h1 className="text-[28px] sm:text-[34px] font-[750] text-[#29243A] tracking-tight">
               Create Your Matrimonial Profile
             </h1>
-            <p className="text-sm sm:text-base text-slate-400 font-normal leading-relaxed">
+            <p className="text-[15.5px] sm:text-base text-[#514B5D] font-[450] leading-relaxed">
               Create your profile using structured options. Your personal contact details and private introduction remain strictly protected.
             </p>
           </div>
@@ -156,7 +158,7 @@ export default function ProfilePage() {
                 size="lg"
                 icon={Sparkles}
                 iconPosition="right"
-                className="font-bold text-base px-8 py-3.5 shadow-lg shadow-magenta-500/25 hover:shadow-magenta-500/40"
+                className="px-8 py-3.5"
               >
                 Create My Profile
               </Button>
@@ -241,22 +243,23 @@ export default function ProfilePage() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-navy-800 via-navy-750 to-navy-800 rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-slate-750 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+      <div className="relative isolate overflow-hidden bg-gradient-to-br from-[#F7F3FA] via-white to-[#FFFDF9] rounded-3xl p-6 sm:p-8 shadow-[0_12px_36px_-12px_rgba(41,36,58,0.08)] border border-[#E7E0EE] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <SectionDecorations variant="hub" />
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs uppercase tracking-wider bg-navy-900/90 text-magenta-300 px-3 py-1 rounded-lg border border-slate-700 font-bold">
+            <span className="font-mono text-xs uppercase tracking-wider bg-[#E9DFF2] text-[#29243A] px-3 py-1 rounded-lg border border-[#D8CAE8] font-bold">
               {profile.profile_code}
             </span>
             {getStatusBadge(profile.profile_status)}
-            <Badge variant={(user?.unlock_credits ?? 0) > 0 ? 'gold' : 'neutral'} size="md" className="font-bold">
+            <Badge variant={(user?.unlock_credits ?? 0) > 0 ? 'gold' : 'neutral'} size="md" className="font-semibold">
               Unlock Credits: {user?.unlock_credits ?? 0}
             </Badge>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="text-[28px] sm:text-[34px] font-[750] tracking-tight text-[#29243A] leading-tight">
             {profile.profession} ({profile.age} yrs)
           </h1>
-          <p className="text-sm text-slate-300 font-normal">
-            {profile.city}, {profile.country || 'Pakistan'} • Managed by {getManagedByLabel(profile.managed_by)}
+          <p className="text-[15px] text-[#514B5D] font-[450]">
+            {profile.city}, {profile.country || 'Pakistan'} • Managed by <strong className="text-[#30283D] font-semibold">{getManagedByLabel(profile.managed_by)}</strong>
           </p>
         </div>
 
@@ -271,6 +274,16 @@ export default function ProfilePage() {
           >
             Public Preview
           </Button>
+
+          {/* Share Own Public Profile Button */}
+          <ShareProfileButton
+            profile={profile}
+            mode="button"
+            size="md"
+            label="Share My Profile"
+            isOwnProfile={true}
+            className="font-bold shadow-sm"
+          />
 
           <Link to="/profile/edit">
             <Button variant="secondary" size="md" icon={Edit} className="font-bold shadow-sm">
@@ -341,67 +354,67 @@ export default function ProfilePage() {
 
       {/* Activation Requirements Checklist Card (Shown when Draft or Hidden) */}
       {profile.profile_status !== 'active' && (
-        <Card className="p-6 bg-navy-800 border border-slate-750 shadow-md space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-700">
-            <h2 className="text-base font-serif font-extrabold text-white flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-magenta-400" />
+        <Card className="p-6 lp-card space-y-4">
+          <div className="flex items-center justify-between pb-2.5 border-b border-[#E7E0EE]">
+            <h2 className="text-[19px] font-bold text-[#30283D] flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-[#9D174D]" />
               Profile Activation Requirements
             </h2>
-            <span className="text-xs font-bold text-slate-400">
+            <span className="text-xs font-semibold text-[#625B6E]">
               {canActivate ? 'All Requirements Met ✓' : 'Incomplete'}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-medium">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[13.5px] font-medium">
             <div className={`p-3.5 rounded-xl border flex items-start gap-2.5 ${
-              isEmailOk ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300' : 'bg-rose-950/30 border-rose-500/40 text-rose-300'
+              isEmailOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
             }`}>
-              {isEmailOk ? <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> : <X className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
+              {isEmailOk ? <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> : <X className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />}
               <div>
-                <span className="font-bold block text-white">1. Verified Email</span>
+                <span className="font-semibold block text-[#29243A]">1. Verified Email</span>
                 <span>{isEmailOk ? 'Email address verified' : 'Email verification required'}</span>
               </div>
             </div>
 
             <div className={`p-3.5 rounded-xl border flex items-start gap-2.5 ${
-              isBasicComplete ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300' : 'bg-rose-950/30 border-rose-500/40 text-rose-300'
+              isBasicComplete ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
             }`}>
-              {isBasicComplete ? <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> : <X className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
+              {isBasicComplete ? <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> : <X className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />}
               <div>
-                <span className="font-bold block text-white">2. Basic Biodata (60%)</span>
+                <span className="font-semibold block text-[#29243A]">2. Basic Biodata (60%)</span>
                 <span>{isBasicComplete ? 'All 10 core fields filled' : 'Complete all 10 core fields'}</span>
               </div>
             </div>
 
             <div className={`p-3.5 rounded-xl border flex items-start gap-2.5 ${
-              isPreferencesSet ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300' : 'bg-rose-950/30 border-rose-500/40 text-rose-300'
+              isPreferencesSet ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'
             }`}>
-              {isPreferencesSet ? <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" /> : <X className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />}
+              {isPreferencesSet ? <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> : <X className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />}
               <div>
-                <span className="font-bold block text-white">3. Partner Preferences (30%)</span>
+                <span className="font-semibold block text-[#29243A]">3. Partner Preferences (30%)</span>
                 <span>{isPreferencesSet ? 'Preferences configured' : 'Set partner preferences'}</span>
               </div>
             </div>
           </div>
 
-          <p className="text-xs text-slate-400 font-normal">
-            💡 <em>Note:</em> "About Candidate" and "Family Background" (10%) are optional and not required to activate your profile.
+          <p className="text-[13.5px] text-[#625B6E]">
+            💡 <em>Note:</em> &ldquo;About Candidate&rdquo; and &ldquo;Family Background&rdquo; (10%) are optional and not required to activate your profile.
           </p>
         </Card>
       )}
 
       {/* Completion Meter Card */}
-      <Card className="p-6 bg-navy-800 border border-slate-750 shadow-md space-y-3">
+      <Card className="p-6 lp-card space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-magenta-400" />
-            <h2 className="text-base font-bold text-white">Profile Completion Score</h2>
+            <Sparkles className="w-5 h-5 text-[#6941A5]" />
+            <h2 className="text-[18px] font-bold text-[#30283D]">Profile Completion Score</h2>
           </div>
-          <span className="text-sm font-extrabold text-magenta-300">{completion}% / 100%</span>
+          <span className="text-sm font-bold text-[#6941A5]">{completion}% / 100%</span>
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full h-3 bg-navy-900 rounded-full overflow-hidden border border-slate-700">
+        <div className="w-full h-3 bg-[#F3EFF8] rounded-full overflow-hidden border border-[#E2D9EC]">
           <div
             className={`h-full transition-all duration-300 rounded-full ${
               completion >= 90

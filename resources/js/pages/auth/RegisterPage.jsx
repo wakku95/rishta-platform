@@ -7,6 +7,7 @@ import Card from '../../components/ui/Card';
 import Alert from '../../components/ui/Alert';
 import { HeartHandshake, ShieldCheck, UserPlus } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
+import SectionDecorations from '../../components/ui/SectionDecorations';
 
 const KNOWN_VALID_DOMAINS = new Set([
   'gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'yahoo.co.in', 'yahoo.ca',
@@ -242,30 +243,31 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="relative isolate min-h-[75vh] flex items-center justify-center px-4 py-10 sm:py-12 sm:px-6 lg:px-8 overflow-hidden rounded-3xl">
+      <SectionDecorations variant="trust" />
       <SEOHead
         title="Register Confidential Profile | RaabtaNow"
         isIndexable={false}
       />
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-magenta-500 to-purple-600 flex items-center justify-center text-white shadow-xl shadow-magenta-500/20 border border-white/20">
+          <div className="mx-auto w-14 h-14 rounded-2xl brand-logo-gradient flex items-center justify-center text-white shadow-xl shadow-[#E11D74]/20 border border-white/20">
             <HeartHandshake className="w-8 h-8 text-white" />
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="text-[30px] sm:text-[34px] font-[750] tracking-tight text-[#29243A]">
             Create Free Account
           </h1>
-          <p className="text-sm font-normal text-slate-400">
+          <p className="text-[15px] font-[450] text-[#514B5D]">
             Register to search or create private matrimonial profiles.
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-2xl">
+        <Card className="p-6 sm:p-8 bg-white border border-[#E7E0EE] shadow-[0_12px_36px_rgba(41,36,58,0.07)]">
           {/* Privacy Guarantee Pill */}
-          <div className="mb-6 flex items-start gap-3 p-3.5 rounded-xl bg-magenta-950/40 border border-magenta-500/30 text-xs text-magenta-200 leading-relaxed font-medium">
-            <ShieldCheck className="w-5 h-5 text-magenta-400 shrink-0 mt-0.5" />
+          <div className="mb-6 flex items-start gap-3 p-3.5 rounded-xl bg-[#F7F3FA] border border-[#E2D6EE] text-[13.5px] text-[#514B5D] leading-relaxed font-[450]">
+            <ShieldCheck className="w-5 h-5 text-[#6941A5] shrink-0 mt-0.5" />
             <span>
-              <strong className="text-white font-semibold">Privacy Guaranteed:</strong> Phone numbers and personal contacts are never published publicly. Contact exchange requires mutual acceptance and verified OTP.
+              <strong className="text-[#30283D] font-semibold">Privacy Guaranteed:</strong> Phone numbers and personal contacts are never published publicly. Contact exchange requires mutual acceptance and verified OTP.
             </span>
           </div>
 
@@ -364,17 +366,17 @@ export default function RegisterPage() {
               size="lg"
               isLoading={isLoading}
               icon={UserPlus}
-              className="w-full justify-center text-base font-bold shadow-lg shadow-magenta-500/25 mt-2"
+              className="w-full justify-center mt-2"
             >
-              Create & Register Account
+              Create &amp; Register Account
             </Button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-750 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-400">
+          <div className="mt-6 pt-5 border-t border-[#E7E0EE] flex flex-col sm:flex-row items-center justify-between gap-2 text-[14.5px] text-[#625B6E]">
             <span>Already registered?</span>
             <Link
               to="/login"
-              className="font-bold text-magenta-400 hover:text-magenta-300 underline hover:no-underline transition-colors"
+              className="font-semibold text-[#6941A5] hover:text-[#29243A] underline hover:no-underline transition-colors"
             >
               Sign In to Account →
             </Link>

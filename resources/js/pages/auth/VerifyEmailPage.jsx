@@ -4,6 +4,7 @@ import useAuth from '../../hooks/useAuth';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Alert from '../../components/ui/Alert';
+import SectionDecorations from '../../components/ui/SectionDecorations';
 import { MailCheck, CheckCircle2, RefreshCw, Send, LogOut, ArrowRight } from 'lucide-react';
 
 export default function VerifyEmailPage() {
@@ -63,33 +64,34 @@ export default function VerifyEmailPage() {
   const isFullyVerified = emailVerified || isVerifiedFromQuery;
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="relative isolate min-h-[75vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8 overflow-hidden">
+      <SectionDecorations variant="faq" />
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <div
-            className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-xl border ${
+            className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm border ${
               isFullyVerified
-                ? 'bg-gradient-to-tr from-emerald-500 to-teal-600 shadow-emerald-500/20 border-emerald-400/30'
-                : 'bg-gradient-to-tr from-magenta-500 to-purple-600 shadow-magenta-500/20 border-white/20'
+                ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                : 'bg-[#E9DFF2] text-[#6B4E96] border-[#DDD0EA]'
             }`}
           >
             {isFullyVerified ? (
-              <CheckCircle2 className="w-8 h-8 text-white" />
+              <CheckCircle2 className="w-7 h-7" />
             ) : (
-              <MailCheck className="w-8 h-8 text-white" />
+              <MailCheck className="w-7 h-7" />
             )}
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="text-[30px] sm:text-[34px] font-[750] tracking-tight text-[#29243A]">
             {isFullyVerified ? 'Email Verified' : 'Verify Your Email'}
           </h1>
-          <p className="text-sm font-normal text-slate-400">
+          <p className="text-[15px] font-[450] text-[#514B5D]">
             {isFullyVerified
               ? 'Your account identity is verified and in good standing.'
               : 'Please confirm your email address to unlock full matrimonial features.'}
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-2xl space-y-5">
+        <Card className="p-6 sm:p-8 bg-white border border-[#E7E0EE] shadow-[0_12px_36px_rgba(41,36,58,0.07)] space-y-5">
           {hasError && (
             <Alert variant="danger" title="Verification Issue">
               {hasError === 'expired'
@@ -110,7 +112,7 @@ export default function VerifyEmailPage() {
                   size="lg"
                   icon={ArrowRight}
                   iconPosition="right"
-                  className="w-full justify-center text-base font-bold shadow-lg shadow-magenta-500/25"
+                  className="w-full justify-center text-base font-bold"
                 >
                   Continue to Dashboard
                 </Button>
@@ -118,11 +120,11 @@ export default function VerifyEmailPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-navy-750 border border-slate-700 text-sm text-slate-300 leading-relaxed">
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+              <div className="p-4 rounded-xl bg-[#FAF8FC] border border-[#E7E0EE] text-sm text-[#514B5D] leading-relaxed">
+                <span className="text-xs font-semibold text-[#51475D] uppercase tracking-wider block mb-1">
                   Registered Email Address
                 </span>
-                <strong className="text-white break-all text-base">
+                <strong className="text-[#29243A] break-all text-base font-semibold">
                   {user?.email || 'your registered email'}
                 </strong>
               </div>
@@ -147,7 +149,7 @@ export default function VerifyEmailPage() {
                   isLoading={resendStatus.loading}
                   icon={Send}
                   onClick={handleResend}
-                  className="w-full justify-center text-sm font-bold shadow-lg shadow-magenta-500/25"
+                  className="w-full justify-center text-sm font-bold"
                 >
                   Resend Verification Email
                 </Button>
@@ -168,12 +170,12 @@ export default function VerifyEmailPage() {
           )}
 
           {user && (
-            <div className="pt-4 border-t border-slate-750 flex items-center justify-between text-xs text-slate-400">
-              <span>Signed in: <strong className="text-slate-200">{user.name}</strong></span>
+            <div className="pt-4 border-t border-[#E7E0EE] flex items-center justify-between text-[13.5px] text-[#625B6E]">
+              <span>Signed in: <strong className="text-[#29243A] font-semibold">{user.name}</strong></span>
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 font-bold text-magenta-400 hover:text-magenta-300 underline hover:no-underline cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#6941A5] hover:text-[#29243A] underline hover:no-underline cursor-pointer transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Log Out</span>

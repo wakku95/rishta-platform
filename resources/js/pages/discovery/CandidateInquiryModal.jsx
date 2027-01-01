@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, HeartHandshake, AlertCircle, CheckCircle, ShieldCheck } from 'lucide-react';
 import { submitProfileInquiry } from '../../api/discovery';
 import useAuth from '../../hooks/useAuth';
@@ -70,28 +71,37 @@ export default function CandidateInquiryModal({ isOpen, onClose, candidate }) {
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-      <div className="bg-navy-900 border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden flex flex-col shadow-2xl max-h-[90vh]">
-        
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-2.5 sm:p-4 bg-[#29243A]/50 backdrop-blur-[3px] overflow-y-auto overscroll-contain">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="my-auto bg-white border border-[#EEE9F1] rounded-2xl sm:rounded-3xl w-full max-w-lg overflow-hidden flex flex-col shadow-2xl max-h-[88dvh]"
+      >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-navy-800/50">
-          <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <HeartHandshake className="w-5 h-5 text-amber-500" />
-              Inquire via Matchmaker / رشتہ ایجنٹ کے ذریعے رابطہ
+        <div className="shrink-0 flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#EEE9F1] bg-[#FAF8FC]">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-lg font-bold text-[#29243A] flex items-center gap-2">
+              <HeartHandshake className="w-5 h-5 text-[#C9961A] shrink-0" />
+              <span>Inquire via Matchmaker / رشتہ ایجنٹ کے ذریعے رابطہ</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#77717E] mt-0.5">
               Direct Agent Inquiry • Candidate #{candidate.profile_code}
             </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition">
-            <X className="w-5 h-5" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="shrink-0 w-9 h-9 rounded-xl bg-[#F7F3FA] hover:bg-[#E9DFF2] border border-[#EEE9F1] text-[#77717E] hover:text-[#29243A] flex items-center justify-center transition cursor-pointer"
+          >
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 p-6 overflow-y-auto min-h-0">
+        <div className="flex-1 p-4 sm:p-6 overflow-y-auto overscroll-contain min-h-0">
           {success ? (
             <div className="text-center py-6">
               <div className="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -265,6 +275,7 @@ export default function CandidateInquiryModal({ isOpen, onClose, candidate }) {
         )}
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -19,6 +19,7 @@ import Alert from '../../components/ui/Alert';
 import Modal from '../../components/ui/Modal';
 import ProfileCard from '../../components/profile/ProfileCard';
 import AssistedListingCard from '../../components/profile/AssistedListingCard';
+import SectionDecorations from '../../components/ui/SectionDecorations';
 
 // Standard fallback options matching ProfileOptions
 const INITIAL_FILTERS = {
@@ -427,25 +428,26 @@ export default function SearchProfilesPage() {
         isIndexable={true}
       />
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="relative isolate rounded-3xl bg-[#F7F3FA] border border-[#E7E0EE] p-5 sm:p-7 overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <SectionDecorations variant="hub" />
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-magenta-400 uppercase tracking-widest block">
+            <span className="inline-block px-3 py-0.5 rounded-full bg-[#E9DFF2] text-[#29243A] text-xs font-semibold uppercase tracking-wider">
               Discover Matrimonial Matches
             </span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+          <h1 className="text-[30px] sm:text-[38px] font-[750] text-[#29243A] tracking-tight mt-2 leading-tight">
             Search Candidate Profiles
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">
-            Browse active matrimonial biodatas based on standardized criteria.
+          <p className="text-[15px] sm:text-[16px] text-[#514B5D] font-[450] mt-1">
+            Browse active matrimonial biodatas based on standardized criteria. Zero public photos or phone numbers.
           </p>
         </div>
 
         {/* Mobile Filter Toggle Button */}
         <div className="flex items-center gap-2 sm:hidden">
           <Button
-            variant="secondary"
+            variant={filterPanelOpen ? 'secondary' : 'primary'}
             size="sm"
             icon={SlidersHorizontal}
             onClick={() => setFilterPanelOpen(!filterPanelOpen)}
@@ -455,12 +457,12 @@ export default function SearchProfilesPage() {
           </Button>
           {activeFilterCount > 0 && (
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               icon={RotateCcw}
               onClick={handleClearFilters}
               title="Clear Filters"
-              className="shrink-0 text-slate-400 hover:text-white"
+              className="shrink-0"
             >
               Clear
             </Button>
@@ -471,21 +473,21 @@ export default function SearchProfilesPage() {
       {/* Auto Match Feature Bar for Registered Users */}
       {user ? (
         userProfile?.preferences ? (
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-navy-800 via-purple-950/40 to-navy-800 border border-magenta-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md shadow-magenta-500/5">
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-[#F7F3FA] via-white to-[#FEF9EC] border border-[#E5DFEC] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-magenta-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-magenta-500/20 shrink-0">
-                <Sparkles className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-[#E9DFF2] text-[#29243A] flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 text-[#6B4E96]" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">1-Click Auto Match</h3>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-[16px] font-semibold text-[#30283D]">1-Click Auto Match</h3>
                   {isAutoMatchActive && (
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                       Active
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-300">
+                <p className="text-[14px] text-[#514B5D]">
                   {isAutoMatchActive
                     ? `Showing matches tailored for your profile (${userProfile.profile_code || 'My Profile'})`
                     : 'Instantly filter candidates based on your saved partner preferences.'}
@@ -500,7 +502,7 @@ export default function SearchProfilesPage() {
                   variant="secondary"
                   icon={RotateCcw}
                   onClick={handleClearFilters}
-                  className="text-xs font-bold text-slate-300 hover:text-white"
+                  className="text-xs font-bold w-full sm:w-auto"
                 >
                   Show All Candidates
                 </Button>
@@ -510,7 +512,7 @@ export default function SearchProfilesPage() {
                   variant="primary"
                   icon={Sparkles}
                   onClick={handleApplyAutoMatch}
-                  className="text-xs font-bold shadow-md shadow-magenta-500/20"
+                  className="text-xs font-bold w-full sm:w-auto"
                 >
                   Apply My Preferences
                 </Button>
@@ -518,23 +520,23 @@ export default function SearchProfilesPage() {
             </div>
           </div>
         ) : (
-          <div className="p-3.5 rounded-xl bg-navy-800/80 border border-slate-700/80 flex items-center justify-between text-xs text-slate-300">
+          <div className="p-3.5 rounded-2xl bg-[#F7F3FA] border border-[#E7E0EE] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px] text-[#514B5D]">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>Configure your <strong>Partner Preferences</strong> to unlock 1-click Auto Match.</span>
+              <Sparkles className="w-4 h-4 text-[#C9961A] shrink-0" />
+              <span>Configure your <strong className="text-[#30283D]">Partner Preferences</strong> to unlock 1-click Auto Match.</span>
             </div>
-            <Link to="/profile/preferences" className="font-bold text-magenta-400 hover:underline">
+            <Link to="/profile/preferences" className="font-semibold text-[#6941A5] hover:text-[#29243A] hover:underline shrink-0">
               Set Preferences →
             </Link>
           </div>
         )
       ) : (
-        <div className="p-3 rounded-xl bg-navy-800/50 border border-white/5 flex items-center justify-between text-xs text-slate-400">
+        <div className="p-3.5 rounded-2xl bg-[#F7F3FA] border border-[#E7E0EE] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px] text-[#514B5D]">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-magenta-400" />
-            <span>Looking for personalized rishtas? Registered members get instant <strong>Auto Match</strong> based on preferences.</span>
+            <Sparkles className="w-4 h-4 text-[#6941A5] shrink-0" />
+            <span>Looking for personalized rishtas? Registered members get instant <strong className="text-[#30283D]">Auto Match</strong> based on preferences.</span>
           </div>
-          <Link to="/login" className="font-bold text-magenta-400 hover:underline shrink-0">
+          <Link to="/login" className="font-semibold text-[#6941A5] hover:text-[#29243A] underline underline-offset-4 shrink-0">
             Sign In →
           </Link>
         </div>
@@ -548,18 +550,18 @@ export default function SearchProfilesPage() {
 
       {/* Filter Section (Responsive: Always visible on desktop, toggleable on mobile) */}
       <Card
-        className={`p-4 sm:p-6 bg-navy-800 border border-slate-750 shadow-xl rounded-2xl transition-all duration-200 ${
+        className={`p-4 sm:p-6 bg-white border border-[#EEE9F1] rounded-2xl transition-all duration-200 ${
           filterPanelOpen ? 'block' : 'hidden sm:block'
         }`}
       >
         <form onSubmit={handleSearchSubmit} className="space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-750/80">
-            <span className="font-serif text-sm font-bold text-white flex items-center gap-2">
-              <Filter className="w-4 h-4 text-magenta-400" />
+          <div className="flex items-center justify-between pb-3 border-b border-[#E7E0EE]">
+            <span className="text-[16px] font-semibold text-[#30283D] flex items-center gap-2">
+              <Filter className="w-4 h-4 text-[#6941A5]" />
               Filter Candidates
             </span>
             {activeFilterCount > 0 && (
-              <span className="text-xs font-semibold text-magenta-300 bg-magenta-500/15 px-2.5 py-0.5 rounded-full border border-magenta-500/30">
+              <span className="text-xs font-semibold text-[#29243A] bg-[#E9DFF2] px-2.5 py-0.5 rounded-full border border-[#D8C8E8]">
                 {activeFilterCount} active {activeFilterCount === 1 ? 'filter' : 'filters'}
               </span>
             )}
@@ -591,7 +593,7 @@ export default function SearchProfilesPage() {
 
             {/* Age Range */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-200">Age Range</label>
+              <label className="block text-[14.5px] font-[580] text-[#51475D]">Age Range</label>
               <div className="grid grid-cols-2 gap-2">
                 <Input
                   name="min_age"
@@ -724,7 +726,7 @@ export default function SearchProfilesPage() {
 
             {/* Height Range (cm) */}
             <div className="space-y-1.5 sm:col-span-2 lg:col-span-2">
-              <label className="block text-sm font-semibold text-slate-200">Height Range (cm)</label>
+              <label className="block text-[14.5px] font-[580] text-[#51475D]">Height Range (cm)</label>
               <div className="grid grid-cols-2 gap-2">
                 <Input
                   name="min_height"
@@ -751,14 +753,13 @@ export default function SearchProfilesPage() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-stone-100">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3 pt-3.5 border-t border-[#EEE9F1]">
             <Button
               type="button"
               variant="secondary"
               size="sm"
               icon={RotateCcw}
               onClick={handleClearFilters}
-              className="text-stone-600 hover:text-stone-900"
             >
               Clear Filters
             </Button>
@@ -768,7 +769,7 @@ export default function SearchProfilesPage() {
               variant="primary"
               size="sm"
               icon={Search}
-              className="px-6 font-bold shadow-xs"
+              className="px-6 font-bold"
             >
               Search Profiles
             </Button>
@@ -777,10 +778,10 @@ export default function SearchProfilesPage() {
       </Card>
 
       {/* Results Header: Candidate Matches & Hidden Profiles */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-magenta-400" />
-          <span className="text-sm font-bold text-white">
+          <Users className="w-4 h-4 text-[#6941A5]" />
+          <span className="text-[15.5px] font-semibold text-[#30283D]">
             {loading ? 'Searching profiles...' : 'Available Candidate Profiles / دستیاب رشتے'}
           </span>
         </div>
@@ -790,10 +791,10 @@ export default function SearchProfilesPage() {
             <button
               type="button"
               onClick={handleOpenHiddenModal}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition px-2.5 py-1 rounded-lg bg-navy-800 border border-white/5 hover:border-white/10"
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#514B5D] hover:text-[#29243A] transition px-3 py-1.5 rounded-xl bg-white border border-[#DBD3E6] hover:bg-[#F7F3FA] cursor-pointer"
               title="View and unhide candidates you marked as Not Interested"
             >
-              <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+              <EyeOff className="w-3.5 h-3.5 text-[#625B6E]" />
               <span>Hidden Profiles</span>
             </button>
           )}
@@ -802,7 +803,7 @@ export default function SearchProfilesPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="text-xs font-semibold text-magenta-400 hover:text-magenta-300 underline cursor-pointer"
+              className="text-[13.5px] font-semibold text-[#6941A5] hover:text-[#29243A] underline underline-offset-4 cursor-pointer"
             >
               Reset all filters
             </button>
@@ -840,6 +841,7 @@ export default function SearchProfilesPage() {
                   key={`profile-${candidate.profile_code}`} 
                   profile={candidate} 
                   onHide={handleHideProfile}
+                  currentUserProfile={userProfile}
                 />
               )
             ))}
@@ -857,19 +859,19 @@ export default function SearchProfilesPage() {
 
       {/* Undo Floating Toast */}
       {undoToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-navy-900/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-magenta-500/40 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-sm">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-20 z-50 flex items-center gap-3 bg-white text-[#29243A] px-4 py-3 rounded-2xl shadow-xl border border-[#E5DFEC] animate-in fade-in slide-in-from-bottom-4 duration-200 max-w-sm mx-auto sm:mx-0">
           <div className="flex-1 text-xs">
-            <span className="font-semibold text-slate-200">
-              #{undoToast.code} marked as Not Interested.
+            <span className="font-semibold text-[#29243A]">
+              #{undoToast.code} hidden from feed.
             </span>
           </div>
           <button
             type="button"
             onClick={handleUndoHide}
-            className="inline-flex items-center gap-1 text-xs font-bold text-magenta-400 hover:text-magenta-300 px-2.5 py-1 rounded-lg bg-magenta-500/10 hover:bg-magenta-500/20 border border-magenta-500/30 transition shrink-0"
+            className="lp-btn-yellow inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Show Back
+            <span>Show Back</span>
           </button>
           <button
             type="button"
@@ -877,7 +879,7 @@ export default function SearchProfilesPage() {
               if (undoToast.timerId) clearTimeout(undoToast.timerId);
               setUndoToast(null);
             }}
-            className="text-slate-500 hover:text-white transition p-1"
+            className="text-[#77717E] hover:text-[#29243A] transition p-1 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -943,8 +945,8 @@ export default function SearchProfilesPage() {
       </Modal>
 
       {/* Quick Browse by City, Overseas & Category (Internal SEO Links) */}
-      <section className="pt-6 border-t border-slate-800/80 space-y-3">
-        <h2 className="text-sm font-bold text-white">
+      <section className="pt-6 border-t border-[#E7E0EE] space-y-3">
+        <h2 className="text-[18px] sm:text-[20px] font-semibold text-[#30283D]">
           Quick Browse Rishta by City, Overseas &amp; Category
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -952,7 +954,7 @@ export default function SearchProfilesPage() {
             <Link
               key={lp.slug}
               to={`/${lp.slug}`}
-              className="px-3 py-1.5 rounded-xl bg-navy-800/80 border border-slate-750 hover:border-magenta-500/50 text-xs text-slate-300 hover:text-magenta-300 transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-[#F7F3FA] border border-[#E4DDEA] hover:bg-[#E9DFF2] hover:border-[#D3C4E4] text-[13.5px] font-medium text-[#30283D] hover:text-[#29243A] transition-colors"
             >
               {lp.shortLabel}
             </Link>

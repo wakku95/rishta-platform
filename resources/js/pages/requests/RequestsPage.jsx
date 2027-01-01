@@ -359,11 +359,11 @@ export default function RequestsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="pb-4 border-b border-slate-800">
-        <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+      <div className="pb-4 border-b border-[#E7E0EE]">
+        <h1 className="text-[28px] sm:text-[34px] font-[750] text-[#29243A] tracking-tight">
           Rishta Requests
         </h1>
-        <p className="text-sm text-slate-400 font-medium mt-1">
+        <p className="text-[15px] text-[#514B5D] font-[450] mt-1">
           Manage received formal expressions of interest and track requests you sent to candidate profiles.
         </p>
       </div>
@@ -380,56 +380,60 @@ export default function RequestsPage() {
 
       {/* Navigation Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex rounded-xl bg-navy-850 p-1 border border-slate-750 max-w-full sm:max-w-2xl overflow-x-auto">
+        <div className="flex rounded-2xl bg-[#F7F3FA] p-1.5 border border-[#E7E0EE] max-w-full sm:max-w-2xl overflow-x-auto gap-1">
           <button
+            type="button"
             onClick={() => { setActiveTab('received'); setPage(1); }}
-            className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
               activeTab === 'received'
-                ? 'bg-gradient-to-r from-magenta-500 to-purple-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'lp-btn-yellow font-[650]'
+                : 'text-[#514B5D] hover:text-[#29243A] hover:bg-white/80'
             }`}
           >
             <Inbox className="w-4 h-4 shrink-0" />
             <span>Received</span>
             {counts.received > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-navy-900/80 font-bold border border-white/20">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-white text-[#29243A] font-bold border border-[#E2D9EC]">
                 {counts.received}
               </span>
             )}
           </button>
           <button
+            type="button"
             onClick={() => { setActiveTab('sent'); setPage(1); }}
-            className={`flex-1 min-w-[110px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex-1 min-w-[110px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
               activeTab === 'sent'
-                ? 'bg-gradient-to-r from-magenta-500 to-purple-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'lp-btn-yellow font-[650]'
+                : 'text-[#514B5D] hover:text-[#29243A] hover:bg-white/80'
             }`}
           >
             <Send className="w-4 h-4 shrink-0" />
             <span>Sent</span>
             {counts.sent > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-navy-900/80 font-bold border border-white/20">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-xs bg-white text-[#29243A] font-bold border border-[#E2D9EC]">
                 {counts.sent}
               </span>
             )}
           </button>
           <button
+            type="button"
             onClick={() => { setActiveTab('chats'); setPage(1); }}
-            className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
               activeTab === 'chats'
-                ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'lp-btn-yellow font-[650]'
+                : 'text-[#514B5D] hover:text-[#29243A] hover:bg-white/80'
             }`}
           >
-            <MessageSquare className="w-4 h-4 shrink-0 text-cyan-300" />
+            <MessageSquare className="w-4 h-4 shrink-0" />
             <span>Chats</span>
             {(counts.unread_messages > 0 || counts.active_chats > 0) && (
               <span
-                className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold border ${
+                className={`ml-1 px-2 py-0.5 rounded-full text-xs font-bold border ${
                   counts.unread_messages > 0
-                    ? 'bg-rose-500 text-white border-rose-300'
-                    : 'bg-navy-900/80 border-white/20'
+                    ? 'bg-rose-600 text-white border-rose-500'
+                    : 'bg-white text-[#29243A] border-[#E2D9EC]'
                 }`}
+                data-keep-white={counts.unread_messages > 0 ? 'true' : undefined}
               >
                 {counts.unread_messages > 0 ? `${counts.unread_messages} new` : counts.active_chats}
               </span>
@@ -440,11 +444,11 @@ export default function RequestsPage() {
         {/* Status Filter (Received & Sent tabs only) */}
         {activeTab !== 'assisted' && activeTab !== 'chats' && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-400">Filter status:</span>
+            <span className="text-[14px] font-[580] text-[#51475D]">Filter status:</span>
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="text-xs font-medium rounded-xl border border-slate-700 py-1.5 px-3 bg-navy-750 text-white focus:border-magenta-500 cursor-pointer"
+              className="text-[14px] font-medium rounded-xl border border-[#D6CEE2] py-2 px-3 bg-white text-[#29243A] cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -652,7 +656,7 @@ export default function RequestsPage() {
               );
             })
           ) : activeTab === 'chats' ? (
-            <div className="rounded-2xl bg-navy-800 border border-slate-750 overflow-hidden divide-y divide-slate-800/90 shadow-md">
+            <div className="space-y-3">
               {requests.map((req) => {
                 const candidate = req.candidate_profile;
                 const summary = req.chat_summary || {};
@@ -687,10 +691,10 @@ export default function RequestsPage() {
                         setChatModalOpen(true);
                       }
                     }}
-                    className={`w-full px-4 py-3.5 flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
+                    className={`w-full px-4 py-4 rounded-2xl bg-white border-[1.5px] transition-all cursor-pointer flex items-center gap-3.5 text-left shadow-[0_6px_18px_-6px_rgba(41,36,58,0.08)] ${
                       unread > 0
-                        ? 'bg-cyan-500/[0.06] hover:bg-cyan-500/[0.11]'
-                        : 'hover:bg-navy-750/70'
+                        ? 'border-[#B89CE0] border-l-4 border-l-[#6941A5] bg-[#FAF7FD] hover:bg-[#F4EEFA]'
+                        : 'border-[#DBD1E8] hover:border-[#B89CE0] hover:bg-[#FAF8FC]'
                     }`}
                   >
                     {/* Left Circular Avatar + Unread Dot */}
@@ -698,37 +702,37 @@ export default function RequestsPage() {
                       <div
                         className={`w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm border ${
                           candidate?.gender === 'female'
-                            ? 'bg-magenta-500/20 border-magenta-500/40 text-magenta-300'
-                            : 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300'
+                            ? 'bg-[#FCEFF3] border-[#F2CCD9] text-[#9D174D]'
+                            : 'bg-[#EFF9FA] border-[#A5E0EA] text-[#0B5F73]'
                         }`}
                       >
                         <MessageSquare className="w-5 h-5" />
                       </div>
                       {unread > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-navy-800" />
+                        <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-rose-600 border-2 border-white" />
                       )}
                     </div>
 
                     {/* Middle: Candidate + Last Message Preview */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-white truncate">
+                        <span className="font-bold text-[15.5px] text-[#29243A] truncate">
                           {candidate?.profile_code
                             ? `Candidate #${candidate.profile_code}`
                             : `Proposal #${req.request_code}`}
                         </span>
                         {candidate && (
-                          <span className="text-[11px] text-slate-400 truncate">
+                          <span className="text-[13px] text-[#625B6E] font-medium truncate">
                             {candidate.age} yrs • {candidate.city}
                           </span>
                         )}
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.2 rounded-full border uppercase ${
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border uppercase ${
                             req.status === 'accepted'
-                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : req.status === 'pending'
-                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                              : 'bg-slate-700/50 text-slate-400 border-slate-600'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-[#F3EFF8] text-[#514B5D] border-[#DFD8E8]'
                           }`}
                         >
                           {req.status}
@@ -736,8 +740,8 @@ export default function RequestsPage() {
                       </div>
 
                       <p
-                        className={`text-xs mt-1 truncate ${
-                          unread > 0 ? 'text-white font-semibold' : 'text-slate-400'
+                        className={`text-[14px] mt-1.5 truncate ${
+                          unread > 0 ? 'text-[#29243A] font-semibold' : 'text-[#514B5D] font-[450]'
                         }`}
                       >
                         {previewText}
@@ -747,7 +751,7 @@ export default function RequestsPage() {
                     {/* Right: Time + Unread / Quota + Profile Shortcut */}
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10.5px] text-slate-500 font-medium">
+                        <span className="text-xs text-[#625B6E] font-medium">
                           {formattedTime}
                         </span>
                         {candidate?.profile_code && (
@@ -755,20 +759,20 @@ export default function RequestsPage() {
                             to={`/profiles/${candidate.profile_code}`}
                             onClick={(e) => e.stopPropagation()}
                             title="View full profile"
-                            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-navy-900/80 transition"
+                            className="p-1.5 rounded-lg text-[#51475D] hover:text-[#29243A] hover:bg-[#E9DFF2] transition"
                           >
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-4 h-4" />
                           </Link>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1.5">
                         {unread > 0 && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white" data-keep-white="true">
                             {unread} new
                           </span>
                         )}
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy-950/80 text-cyan-300 border border-cyan-500/30 font-mono">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F7F3FA] text-[#30283D] border border-[#DFD5EB] font-mono">
                           {myRemaining}/{maxPerSide} left
                         </span>
                       </div>
@@ -784,14 +788,22 @@ export default function RequestsPage() {
             const toggleExpand = () =>
               setExpandedCode((prev) => (prev === req.request_code ? null : req.request_code));
             const unreadMsgs = Number(req.chat_summary?.unread_count || 0);
+            const accentBorder =
+              req.status === 'accepted'
+                ? 'border-l-emerald-500'
+                : req.status === 'pending'
+                ? 'border-l-[#F5C84C]'
+                : ['declined', 'cancelled'].includes(req.status)
+                ? 'border-l-rose-400'
+                : 'border-l-[#6941A5]';
 
             return (
               <Card
                 key={req.request_code}
-                className={`bg-navy-800 border shadow-md transition-all rounded-2xl overflow-hidden ${
+                className={`bg-white border-[1.5px] border-l-4 ${accentBorder} shadow-[0_8px_24px_-8px_rgba(41,36,58,0.10)] transition-all rounded-2xl overflow-hidden ${
                   isExpanded
-                    ? 'border-magenta-500/45 p-3.5 sm:p-5 flex flex-col gap-3 sm:gap-4'
-                    : 'border-slate-750 hover:border-magenta-500/35 p-3.5 sm:px-5 sm:py-3.5'
+                    ? 'border-[#B89CE0] ring-2 ring-[#E9DFF2]/70 p-4 sm:p-6 flex flex-col gap-4'
+                    : 'border-[#DBD1E8] hover:border-[#B89CE0] p-4 sm:px-5 sm:py-4'
                 }`}
               >
                 {/* Clickable Compact Accordion Header (Always Visible) */}
@@ -807,30 +819,30 @@ export default function RequestsPage() {
                   }}
                   className="flex items-center justify-between gap-3 cursor-pointer select-none"
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
+                  <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-serif text-base sm:text-lg font-bold text-white truncate">
+                      <span className="text-[17px] sm:text-[18px] font-bold text-[#29243A] truncate">
                         {candidate ? `Candidate #${candidate.profile_code}` : `Proposal #${req.request_code}`}
                       </span>
                       {getStatusBadge(req.status, req.admin_status, req.is_sender)}
                       {req.is_contact_unlocked && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                           ✓ Unlocked
                         </span>
                       )}
                       {req.receiver_profile_change_warning?.changed && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                           ⚠️ Profile Updated
                         </span>
                       )}
                       {unreadMsgs > 0 && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white" data-keep-white="true">
                           {unreadMsgs} new msg
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
+                    <div className="flex items-center gap-2 text-[13.5px] text-[#514B5D] font-medium flex-wrap">
                       {candidate && (
                         <span>
                           {candidate.age} yrs • {candidate.gender} • {candidate.city}
@@ -930,7 +942,7 @@ export default function RequestsPage() {
                                 setConfirmAcceptOpen(true);
                               }
                             }}
-                            className="font-bold shadow-md bg-amber-600 hover:bg-amber-500 text-white"
+                            className="font-bold shadow-xs"
                           >
                             Edit & Resubmit Response
                           </Button>
@@ -949,7 +961,7 @@ export default function RequestsPage() {
                             setSelectedRequest(req);
                             setReplyModalOpen(true);
                           }}
-                          className="font-bold shadow-md bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white"
+                          className="font-bold shadow-xs"
                         >
                           Answer Candidate's Questions
                         </Button>
@@ -962,7 +974,7 @@ export default function RequestsPage() {
                             setUnlockRequest(req);
                             setUnlockModalOpen(true);
                           }}
-                          className="font-bold shadow-md bg-gradient-to-r from-magenta-500 to-purple-600 text-white"
+                          className="font-bold shadow-xs"
                         >
                           Unlock Verified Contact
                         </Button>
@@ -1101,19 +1113,19 @@ export default function RequestsPage() {
                     )}
                     {req.status === 'accepted' && req.admin_status === 'approved' && (
                       req.is_contact_unlocked ? (
-                        <span className="text-[10.5px] text-emerald-300 font-semibold">
+                        <span className="text-[13px] text-emerald-800 font-semibold">
                           ✅ Contact unlocked — click Unlock Contact to view phone &amp; WhatsApp.
                         </span>
                       ) : req.is_contact_paid ? (
-                        <span className="text-[10.5px] text-cyan-300 font-semibold">
+                        <span className="text-[13px] text-cyan-800 font-semibold">
                           📱 Fee paid — complete SMS OTP to view contact numbers.
                         </span>
                       ) : req.is_payment_pending ? (
-                        <span className="text-[10.5px] text-amber-300 font-semibold">
+                        <span className="text-[13px] text-amber-800 font-semibold">
                           ⏳ Payment proof submitted — awaiting admin verification.
                         </span>
                       ) : !req.is_sender ? (
-                        <span className="text-[10.5px] text-amber-300/90">
+                        <span className="text-[13px] text-amber-800 font-medium">
                           ⏳ Waiting for sender&apos;s payment — or click Unlock Contact to pay yourself.
                         </span>
                       ) : null
@@ -1123,41 +1135,41 @@ export default function RequestsPage() {
 
                 {/* Proposal Q&A Section */}
                 {(req.sender_intro || req.sender_questions || req.receiver_intro || req.receiver_answers || req.receiver_questions || req.sender_answers || (req.is_sender && (req.receiver_response_pending_moderation || (req.status === 'accepted' && req.admin_status !== 'approved'))) || (!req.is_sender && (req.sender_answers_pending_moderation || (req.status === 'accepted' && req.admin_status !== 'approved' && req.has_sender_answers)))) && (
-                  <div className="w-full pt-3 border-t border-slate-750/70 space-y-2.5">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-magenta-400">
-                      <MessageSquare className="w-3.5 h-3.5" />
-                      <span>Proposal Communication & Questions / رشتہ انکوائری و سوالات</span>
+                  <div className="w-full pt-4 border-t border-[#E7E0EE] space-y-3">
+                    <div className="flex items-center gap-2 text-[13.5px] font-bold text-[#6941A5]">
+                      <MessageSquare className="w-4 h-4" />
+                      <span>Proposal Communication &amp; Questions / رشتہ انکوائری و سوالات</span>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[14.5px]">
                       {req.sender_intro && (
-                        <div className="bg-navy-900/80 p-2.5 rounded-xl border border-slate-750/80">
-                          <span className="font-bold text-slate-400 block text-[10px] uppercase">
+                        <div className="bg-[#FAF8FC] p-3.5 rounded-xl border border-[#DFD5EB]">
+                          <span className="font-bold text-[#51475D] block text-xs uppercase tracking-wider">
                             {req.is_sender ? 'Your Introduction' : 'Candidate Introduction'}:
                           </span>
-                          <p className="text-slate-200 mt-1 italic leading-relaxed">"{req.sender_intro}"</p>
+                          <p className="text-[#29243A] mt-1.5 leading-relaxed font-[450]">&ldquo;{req.sender_intro}&rdquo;</p>
                         </div>
                       )}
 
                       {req.sender_questions && (
-                        <div className="bg-navy-900/80 p-2.5 rounded-xl border border-cyan-500/20">
-                          <span className="font-bold text-cyan-400 block text-[10px] uppercase">
-                            {req.is_sender ? 'Your Questions for Candidate' : 'Candidate\'s Questions for You'}:
+                        <div className="bg-[#F3FAFC] p-3.5 rounded-xl border border-[#BDE5EE]">
+                          <span className="font-bold text-[#0B5F73] block text-xs uppercase tracking-wider">
+                            {req.is_sender ? 'Your Questions for Candidate' : "Candidate's Questions for You"}:
                           </span>
-                          <p className="text-slate-200 mt-1 italic leading-relaxed">"{req.sender_questions}"</p>
+                          <p className="text-[#29243A] mt-1.5 leading-relaxed font-[450]">&ldquo;{req.sender_questions}&rdquo;</p>
                         </div>
                       )}
 
                       {req.is_sender && (req.receiver_response_pending_moderation || (req.status === 'accepted' && req.admin_status !== 'approved')) ? (
-                        <div className="col-span-1 md:col-span-2 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
+                        <div className="col-span-1 md:col-span-2 bg-amber-50 p-3.5 rounded-xl border border-amber-200 text-amber-900 text-[13.5px] font-medium flex items-center gap-2">
                           {req.admin_status === 'needs_revision' ? (
                             <>
-                              <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+                              <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" />
                               <span>Candidate has been requested by administration to revise their response before delivery.</span>
                             </>
                           ) : (
                             <>
-                              <Clock className="w-4 h-4 shrink-0 text-amber-400" />
+                              <Clock className="w-4 h-4 shrink-0 text-amber-700" />
                               <span>Candidate has responded to your proposal! Their answers are currently under admin review and will appear here once approved.</span>
                             </>
                           )}
@@ -1165,52 +1177,52 @@ export default function RequestsPage() {
                       ) : (
                         <>
                           {req.receiver_intro && (
-                            <div className="bg-navy-900/80 p-2.5 rounded-xl border border-purple-500/20">
-                              <span className="font-bold text-purple-400 block text-[10px] uppercase">
+                            <div className="bg-[#F7F3FA] p-3.5 rounded-xl border border-[#DDD0EC]">
+                              <span className="font-bold text-[#6941A5] block text-xs uppercase tracking-wider">
                                 {req.is_sender ? "Candidate's Family & Background" : 'Your Family & Background'}:
                               </span>
-                              <p className="text-slate-200 mt-1 italic leading-relaxed">"{req.receiver_intro}"</p>
+                              <p className="text-[#29243A] mt-1.5 leading-relaxed font-[450]">&ldquo;{req.receiver_intro}&rdquo;</p>
                             </div>
                           )}
 
                           {req.receiver_answers && (
-                            <div className="bg-navy-900/80 p-2.5 rounded-xl border border-emerald-500/20">
-                              <span className="font-bold text-emerald-400 block text-[10px] uppercase">
+                            <div className="bg-[#F0FAF5] p-3.5 rounded-xl border border-[#BFE5D1]">
+                              <span className="font-bold text-[#166545] block text-xs uppercase tracking-wider">
                                 {req.is_sender ? "Candidate's Answers" : 'Your Answers'}:
                               </span>
-                              <p className="text-slate-200 mt-1 italic leading-relaxed">"{req.receiver_answers}"</p>
+                              <p className="text-[#29243A] mt-1.5 leading-relaxed font-[450]">&ldquo;{req.receiver_answers}&rdquo;</p>
                             </div>
                           )}
 
                           {req.receiver_questions && (
-                            <div className="bg-navy-900/80 p-2.5 rounded-xl border border-amber-500/20">
-                              <span className="font-bold text-amber-400 block text-[10px] uppercase">
+                            <div className="bg-[#FEF9E7] p-3.5 rounded-xl border border-[#F0D170]">
+                              <span className="font-bold text-[#785100] block text-xs uppercase tracking-wider">
                                 {req.is_sender ? "Candidate's Questions" : 'Your Questions'}:
                               </span>
-                              <p className="text-slate-200 mt-1 italic leading-relaxed">"{req.receiver_questions}"</p>
+                              <p className="text-[#29243A] mt-1.5 leading-relaxed font-[450]">&ldquo;{req.receiver_questions}&rdquo;</p>
                             </div>
                           )}
 
                           {!req.is_sender && (req.sender_answers_pending_moderation || (req.status === 'accepted' && req.admin_status !== 'approved' && req.has_sender_answers)) ? (
-                            <div className="col-span-1 md:col-span-2 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
+                            <div className="col-span-1 md:col-span-2 bg-amber-50 p-3.5 rounded-xl border border-amber-200 text-amber-900 text-[13.5px] font-medium flex items-center gap-2">
                               {req.admin_status === 'needs_revision' ? (
                                 <>
-                                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+                                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" />
                                   <span>Sender has been requested by administration to revise their answers before delivery.</span>
                                 </>
                               ) : (
                                 <>
-                                  <Clock className="w-4 h-4 shrink-0 text-amber-400" />
+                                  <Clock className="w-4 h-4 shrink-0 text-amber-700" />
                                   <span>Sender has submitted answers to your questions! They are currently under moderation review and will appear here shortly.</span>
                                 </>
                               )}
                             </div>
                           ) : req.sender_answers ? (
-                            <div className="bg-navy-900/80 p-2.5 rounded-xl border border-teal-500/20">
-                              <span className="font-bold text-teal-400 block text-[10px] uppercase">
+                            <div className="bg-[#F0FAF5] p-3.5 rounded-xl border border-[#BFE5D1]">
+                              <span className="font-bold text-[#166545] block text-xs uppercase tracking-wider">
                                 {req.is_sender ? 'Your Answers to Questions' : "Candidate's Answers"}:
                               </span>
-                              <p className="text-slate-200 mt-1 italic leading-relaxed">"{req.sender_answers}"</p>
+                              <p className="text-[#29243A] mt-1.5 leading-relaxed font-[450]">&ldquo;{req.sender_answers}&rdquo;</p>
                             </div>
                           ) : null}
                         </>
@@ -1222,18 +1234,18 @@ export default function RequestsPage() {
                 {/* Mutual Trust & Photo Exchange Gate (Unlocked on Pending after Receiver's 1st Reply, OR on Accepted) */}
                 {((req.status === 'accepted' && req.admin_status === 'approved' && (!req.receiver_questions || req.sender_answers)) ||
                   (req.status === 'pending' && req.can_exchange_photos)) && (
-                  <div className="w-full mt-2 p-3.5 bg-gradient-to-r from-navy-900 via-navy-850 to-navy-900 border border-magenta-500/30 rounded-xl space-y-2.5 shadow-sm">
+                  <div className="w-full mt-2 p-4 bg-[#F7F3FA] border border-[#DFD5EB] rounded-2xl space-y-3">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                       <div>
-                        <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                          <Sparkles className="w-4 h-4 text-magenta-400" />
+                        <span className="text-[14.5px] font-bold text-[#29243A] flex items-center gap-1.5">
+                          <Sparkles className="w-4 h-4 text-[#6941A5]" />
                           <span>
                             {req.status === 'accepted'
                               ? 'Stage: Mutual Q&A Completed / سوال و جواب کا مرحلہ مکمل'
                               : 'Optional Private Photo Exchange Unlocked / تصویر کا محفوظ تبادلہ (اختیاری)'}
                           </span>
                         </span>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-[13.5px] text-[#514B5D] mt-1 leading-relaxed">
                           {req.status === 'accepted'
                             ? 'Carefully evaluate candidate answers. You may exchange photos with candidate before deciding to unlock contact details.'
                             : 'Q&A conversation has started! You may optionally request or exchange watermarked photos before accepting (or politely skip photo sharing).'}
@@ -1248,7 +1260,7 @@ export default function RequestsPage() {
                             variant="primary"
                             icon={Camera}
                             onClick={() => { setSelectedRequest(req); setPhotoModalOpen(true); }}
-                            className="text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm"
+                            className="text-xs font-bold shadow-xs"
                           >
                             📷 View Candidate Photo
                           </Button>
@@ -1269,7 +1281,7 @@ export default function RequestsPage() {
                             variant="primary"
                             icon={Camera}
                             onClick={() => { setSelectedRequest(req); setPhotoModalOpen(true); }}
-                            className="text-xs font-bold bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-sm"
+                            className="text-xs font-bold shadow-xs"
                           >
                             {req.my_photo_shared
                               ? '📷 Mutual Photo: Awaiting Candidate'
@@ -1284,7 +1296,7 @@ export default function RequestsPage() {
                               variant="primary"
                               icon={Camera}
                               onClick={() => { setSelectedRequest(req); setPhotoModalOpen(true); }}
-                              className="text-xs font-bold bg-gradient-to-r from-magenta-600 to-pink-600 text-white shadow-sm"
+                              className="text-xs font-bold shadow-xs"
                             >
                               {req.my_photo_shared
                                 ? '📷 Photo Exchanged'
@@ -1353,7 +1365,7 @@ export default function RequestsPage() {
                               setUnlockRequest(req);
                               setUnlockModalOpen(true);
                             }}
-                            className="font-bold text-xs bg-gradient-to-r from-magenta-500 to-purple-600 shadow-md text-white"
+                            className="font-bold text-xs shadow-xs"
                           >
                             {req.is_contact_unlocked ? 'View Unlocked Contact' : 'Satisfied? Unlock Contact'}
                           </Button>

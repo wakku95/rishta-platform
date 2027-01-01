@@ -3,50 +3,50 @@
  * Matching the exact luxury Navy, Magenta, and Gold palette of the web platform.
  */
 export const Colors = {
-  // Brand Backgrounds
+  // Brand Backgrounds (Synced with Web Midnight-Navy Dark Palette)
   navy: {
-    950: '#0B0F19',
-    900: '#111827',
-    850: '#161F33',
-    800: '#1F293D',
-    750: '#2A3650',
-    700: '#374151',
+    950: '#0E131D',
+    900: '#131926',
+    850: '#192132',
+    800: '#1F283B',
+    750: '#27324A',
+    700: '#33415C',
   },
 
-  // Primary Brand Accent (Magenta)
+  // Primary Brand Accent (Royal Burgundy-Rose)
   magenta: {
-    900: '#831843',
-    800: '#9D174D',
-    700: '#BE185D',
-    600: '#BE185D',
-    500: '#E11D74',
-    400: '#F43F8E',
-    300: '#F472B6',
+    900: '#701235',
+    800: '#88133E',
+    700: '#A6174B',
+    600: '#A6174B',
+    500: '#C81E5A',
+    400: '#E84A7A',
+    300: '#F0759B',
     200: '#FBCFE8',
     100: '#FCE7F3',
     50: '#FDF2F8',
   },
 
-  // Purple / Violet Accent (Coordinator / Admin thread)
+  // Refined Plum / Violet Accent
   purple: {
-    900: '#581C87',
-    800: '#6B21A8',
-    700: '#7E22CE',
-    600: '#9333EA',
-    500: '#A855F7',
-    400: '#C084FC',
-    300: '#D8B4FE',
+    900: '#433485',
+    800: '#5441A3',
+    700: '#6652BD',
+    600: '#7E6BD6',
+    500: '#8E7CE0',
+    400: '#A594E8',
+    300: '#C7BDF2',
     200: '#E9D5FF',
     100: '#F3E8FF',
     50: '#FAF5FF',
   },
 
-  // Trust / Gold Accent (Halal & Assisted)
+  // Luxury Champagne Gold Accent
   gold: {
-    600: '#D97706',
-    500: '#F59E0B',
-    400: '#FBBF24',
-    300: '#FCD34D',
+    600: '#A87E2E',
+    500: '#C99E48',
+    400: '#E0BC6D',
+    300: '#EDD191',
   },
 
   // Amber Accent

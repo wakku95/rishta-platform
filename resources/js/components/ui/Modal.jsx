@@ -1,8 +1,11 @@
 ﻿import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 /**
- * Accessible dialog / Modal component.
+ * Mobile-optimized accessible Modal dialog portaled directly to document.body.
+ * Escapes all parent stacking contexts (isolate, overflow-hidden, backdrop-blur, transform)
+ * so it stays pinned to the viewport above Navbar, sections, and floating widgets.
  */
 export default function Modal({
   isOpen,
@@ -10,10 +13,10 @@ export default function Modal({
   title,
   subtitle,
   children,
-  maxWidth = 'max-w-lg', // 'max-w-md' | 'max-w-lg' | 'max-w-xl'
+  maxWidth,
+  size, // 'sm' | 'md' | 'lg' | 'xl'
   footer,
 }) {
-  // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -24,27 +27,34 @@ export default function Modal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Lock background scroll
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = '';
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
-    >
-      {/* Backdrop */}
+  const sizeToMaxWidth = {
+    sm: 'max-w-sm',
+    md: 'max-w-lg',
+    lg: 'max-w-xl',
+    xl: 'max-w-2xl',
+  };
+
+  const resolvedMaxWidth = maxWidth || sizeToMaxWidth[size] || 'max-w-lg';
+
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto overscroll-contain">
+      {/* Soft Plum-Charcoal Backdrop */}
       <div
-        className="fixed inset-0 bg-black/60 dark:bg-black/75 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-[#29243A]/50 backdrop-blur-[3px] transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -54,38 +64,47 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? 'modal-title' : undefined}
-        className={`relative w-full ${maxWidth} max-h-[90vh] flex flex-col bg-navy-800 rounded-2xl shadow-2xl shadow-black/60 border border-slate-700/80 z-10 overflow-hidden mx-auto animate-in fade-in zoom-in-95 duration-150`}
+        className={`relative my-auto w-full ${resolvedMaxWidth} max-h-[88dvh] sm:max-h-[90dvh] flex flex-col bg-white rounded-2xl sm:rounded-3xl shadow-[0_24px_54px_-12px_rgba(41,36,58,0.26)] border border-[#EEE9F1] z-10 overflow-hidden mx-auto animate-in fade-in zoom-in-95 duration-150`}
       >
         {/* Header */}
-        <div className="shrink-0 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-750/70 bg-navy-850/50 flex items-center justify-between">
-          <div>
-            {title && <h3 id="modal-title" className="text-base sm:text-lg font-bold text-white tracking-tight">{title}</h3>}
-            {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
+        <div className="shrink-0 px-4 sm:px-6 py-4 border-b border-[#E5DEED] bg-[#F7F3FA] flex items-start sm:items-center justify-between gap-3">
+          <div className="flex-1 min-w-0 pr-1">
+            {title && (
+              <h3 id="modal-title" className="text-[17px] sm:text-[19px] font-bold text-[#29243A] tracking-tight leading-snug">
+                {title}
+              </h3>
+            )}
+            {subtitle && (
+              <p className="text-[13.5px] font-medium text-[#514B5D] mt-0.5 leading-relaxed">
+                {subtitle}
+              </p>
+            )}
           </div>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-750 transition-colors cursor-pointer"
+              className="shrink-0 w-9 h-9 rounded-xl bg-white hover:bg-[#E9DFF2] border border-[#DBD1E8] text-[#51475D] hover:text-[#29243A] flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Close modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           )}
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 text-[#29243A]">
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-3.5 bg-navy-850/50 border-t border-slate-750/70 flex items-center justify-end gap-3">
+          <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-3.5 bg-[#FAF8FC] border-t border-[#EEE9F1] flex flex-wrap items-center justify-end gap-2.5">
             {footer}
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

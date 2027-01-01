@@ -239,15 +239,15 @@ export default function EditPreferencesPage() {
       <div className="pb-2 border-b border-slate-750">
         <Link
           to="/profile"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-magenta-400 hover:text-magenta-300 mb-1 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#6941A5] hover:text-[#29243A] mb-1 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Profile
         </Link>
-        <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        <h1 className="text-[28px] sm:text-[34px] font-[750] text-[#29243A] tracking-tight">
           Partner Preferences
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400 font-normal mt-1">
+        <p className="text-[15px] text-[#514B5D] font-[450] mt-1">
           Specify what you look for in a compatible matrimonial match. These criteria use standardized options.
         </p>
       </div>
@@ -260,9 +260,9 @@ export default function EditPreferencesPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Card 1: Age and Gender */}
-        <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-md space-y-5">
-          <h2 className="text-base font-serif font-extrabold text-white pb-2 border-b border-slate-750">
-            1. Gender & Age Range
+        <Card className="p-6 sm:p-8 lp-card space-y-5">
+          <h2 className="text-[19px] font-bold text-[#30283D] pb-2.5 border-b border-[#E7E0EE]">
+            1. Gender &amp; Age Range
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
@@ -306,11 +306,11 @@ export default function EditPreferencesPage() {
         </Card>
 
         {/* Card 2: Preferred Cities */}
-        <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-md space-y-4">
-          <h2 className="text-base font-serif font-extrabold text-white pb-2 border-b border-slate-750">
+        <Card className="p-6 sm:p-8 lp-card space-y-4">
+          <h2 className="text-[19px] font-bold text-[#30283D] pb-2.5 border-b border-[#E7E0EE]">
             2. Preferred Cities
           </h2>
-          <p className="text-xs text-slate-400 font-normal">Select one or more cities you would consider:</p>
+          <p className="text-[14px] text-[#625B6E]">Select one or more cities you would consider:</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
             {options.cities.map((cityOpt) => {
@@ -321,10 +321,10 @@ export default function EditPreferencesPage() {
                   key={cityVal}
                   type="button"
                   onClick={() => handleCityToggle(cityVal)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer text-left ${
+                  className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-[13.5px] font-semibold border transition-all cursor-pointer text-left ${
                     selected
-                      ? 'bg-magenta-950/40 border-magenta-500 text-white shadow-xs'
-                      : 'bg-navy-750 border-slate-700 text-slate-300 hover:border-slate-600'
+                      ? 'bg-[#E9DFF2] border-[#B69CE0] text-[#29243A] shadow-2xs'
+                      : 'bg-white border-[#DFD8E8] text-[#514B5D] hover:bg-[#F7F3FA] hover:border-[#C9BBD9]'
                   }`}
                 >
                   {selected ? (

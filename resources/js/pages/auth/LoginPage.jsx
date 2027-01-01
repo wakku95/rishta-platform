@@ -7,6 +7,7 @@ import Card from '../../components/ui/Card';
 import Alert from '../../components/ui/Alert';
 import { HeartHandshake, LogIn } from 'lucide-react';
 import SEOHead from '../../components/seo/SEOHead';
+import SectionDecorations from '../../components/ui/SectionDecorations';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -63,25 +64,26 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="relative isolate min-h-[75vh] flex items-center justify-center px-4 py-10 sm:py-12 sm:px-6 lg:px-8 overflow-hidden rounded-3xl">
+      <SectionDecorations variant="faq" />
       <SEOHead
         title="Sign In | RaabtaNow"
         isIndexable={false}
       />
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-tr from-magenta-500 to-purple-600 flex items-center justify-center text-white shadow-xl shadow-magenta-500/20 border border-white/20">
+          <div className="mx-auto w-14 h-14 rounded-2xl brand-logo-gradient flex items-center justify-center text-white shadow-xl shadow-[#E11D74]/20 border border-white/20">
             <HeartHandshake className="w-8 h-8 text-white" />
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h1 className="text-[30px] sm:text-[34px] font-[750] tracking-tight text-[#29243A]">
             Account Sign In
           </h1>
-          <p className="text-sm font-normal text-slate-400">
+          <p className="text-[15px] font-[450] text-[#514B5D]">
             Enter your credentials to access your matrimonial dashboard.
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-2xl">
+        <Card className="p-6 sm:p-8 bg-white border border-[#E7E0EE] shadow-[0_12px_36px_rgba(41,36,58,0.07)]">
           {generalError && (
             <div className="mb-6">
               <Alert variant="danger" onClose={() => setGeneralError('')}>
@@ -109,13 +111,13 @@ export default function LoginPage() {
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="password"
-                  className="block text-sm font-semibold text-slate-200"
+                  className="block text-[14.5px] font-[580] text-[#51475D]"
                 >
-                  Password <span className="text-magenta-400">*</span>
+                  Password <span className="text-rose-600">*</span>
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-semibold text-magenta-400 hover:text-magenta-300 transition-colors"
+                  className="text-[13.5px] font-semibold text-[#6941A5] hover:text-[#29243A] transition-colors"
                 >
                   Forgot password?
                 </Link>
@@ -134,13 +136,13 @@ export default function LoginPage() {
             </div>
 
             <div className="flex items-center justify-between py-1">
-              <label className="flex items-center gap-2.5 cursor-pointer select-none text-sm font-medium text-slate-300">
+              <label className="flex items-center gap-2.5 cursor-pointer select-none text-[14.5px] font-medium text-[#51475D]">
                 <input
                   type="checkbox"
                   name="remember"
                   checked={formData.remember}
                   onChange={handleChange}
-                  className="w-4 h-4 rounded border border-slate-700 bg-navy-750 text-magenta-500 focus:ring-magenta-500 cursor-pointer"
+                  className="w-4 h-4 rounded border border-[#C7BDD8] bg-white text-[#6941A5] focus:ring-[#F5C84C] cursor-pointer"
                 />
                 <span>Remember me on this browser</span>
               </label>
@@ -152,17 +154,17 @@ export default function LoginPage() {
               size="lg"
               isLoading={isLoading}
               icon={LogIn}
-              className="w-full justify-center text-base font-bold shadow-lg"
+              className="w-full justify-center"
             >
               Sign In to Account
             </Button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-750/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-slate-400">
-            <span>Don't have an account yet?</span>
+          <div className="mt-6 pt-5 border-t border-[#E7E0EE] flex flex-col sm:flex-row items-center justify-between gap-2 text-[14.5px] text-[#625B6E]">
+            <span>Don&apos;t have an account yet?</span>
             <Link
               to="/register"
-              className="font-semibold text-magenta-400 hover:text-magenta-300 transition-colors"
+              className="font-semibold text-[#6941A5] hover:text-[#29243A] transition-colors"
             >
               Register Free Profile →
             </Link>

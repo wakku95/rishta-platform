@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   X,
@@ -622,25 +623,27 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
     });
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="RaabtaNow Smart Match and Guidance Assistant"
-      className="fixed inset-2 sm:inset-auto sm:right-6 sm:bottom-6 z-50 sm:w-[400px] sm:max-w-[calc(100vw-3rem)] sm:h-[min(620px,calc(100dvh-3rem))] flex flex-col bg-navy-900 border border-slate-750 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden print:hidden"
+      className="fixed inset-x-2.5 bottom-2.5 top-[4.5rem] sm:inset-auto sm:right-6 sm:bottom-6 z-[9990] sm:w-[400px] sm:max-w-[calc(100vw-3rem)] sm:h-[min(620px,calc(100dvh-3rem))] flex flex-col bg-white border border-[#EEE9F1] rounded-2xl sm:rounded-3xl shadow-[0_24px_54px_-12px_rgba(41,36,58,0.25)] overflow-hidden print:hidden"
     >
-      {/* Top Gradient Header */}
-      <div className="shrink-0 bg-gradient-to-r from-magenta-600 via-pink-600 to-purple-600 px-4 py-3.5 flex items-center justify-between gap-3 shadow-md">
+      {/* Top Deep Charcoal/Plum Header */}
+      <div className="shrink-0 bg-[#29243A] px-4 py-3.5 flex items-center justify-between gap-3 shadow-sm" data-keep-white="true">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0">
-            <Sparkles className="w-5 h-5 text-white" data-keep-white="true" />
+          <div className="w-9 h-9 rounded-xl bg-white/12 border border-white/20 flex items-center justify-center shrink-0">
+            <Sparkles className="w-5 h-5 text-[#F5C84C]" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-white leading-tight truncate" data-keep-white="true">
+            <h2 className="text-sm font-bold text-white leading-tight truncate">
               RaabtaNow Assistant
             </h2>
-            <p className="text-[11px] text-white/90 truncate flex items-center gap-1" data-keep-white="true">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block shrink-0" />
+            <p className="text-[11px] text-white/85 truncate flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
               <span>Free Instant Match &amp; Guidance</span>
             </p>
           </div>
@@ -653,7 +656,6 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
             title="Start New Search / Reset Chat"
             aria-label="Reset chat"
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-            data-keep-white="true"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -665,11 +667,10 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
             }}
             title="Switch to Live Human Support (Tawk.to)"
             aria-label="Open human live support chat"
-            className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-            data-keep-white="true"
+            className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
           >
             <Headset className="w-3.5 h-3.5" />
-            <span className="hidden xs:inline">Agent</span>
+            <span>Agent</span>
           </button>
           <button
             type="button"
@@ -677,7 +678,6 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
             title="Close Assistant"
             aria-label="Close assistant"
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/25 text-white transition-colors cursor-pointer"
-            data-keep-white="true"
           >
             <X className="w-4 h-4" />
           </button>
@@ -685,7 +685,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
       </div>
 
       {/* Scrollable Chat Messages Area */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-4 space-y-4 overscroll-contain bg-navy-950/60">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-4 space-y-4 overscroll-contain bg-[#FFFDF9]">
         {messages.map((msg) => {
           const isUser = msg.sender === 'user';
 
@@ -696,10 +696,10 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
             >
               {/* Message Bubble */}
               <div
-                className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed whitespace-pre-line shadow-sm ${
+                className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed whitespace-pre-line shadow-2xs ${
                   isUser
-                    ? 'bg-magenta-600 text-white rounded-br-sm font-medium'
-                    : 'bg-navy-800 border border-slate-750 text-slate-200 rounded-bl-sm'
+                    ? 'bg-[#29243A] text-white rounded-br-sm font-medium'
+                    : 'bg-white border border-[#EEE9F1] text-[#29243A] rounded-bl-sm'
                 }`}
                 data-keep-white={isUser ? 'true' : undefined}
               >
@@ -714,56 +714,56 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
                       key={`${prof._type}-${prof._code}`}
                       to={prof._link}
                       onClick={onClose}
-                      className="block bg-navy-800 hover:bg-navy-850 border border-slate-750 hover:border-magenta-500/60 rounded-xl p-3 transition-all shadow-sm group"
+                      className="block bg-white hover:bg-[#F7F3FA] border border-[#EEE9F1] hover:border-[#D4C5E5] rounded-xl p-3 transition-all shadow-2xs group"
                     >
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-mono text-xs font-extrabold text-white">
+                            <span className="font-mono text-xs font-extrabold text-[#29243A]">
                               #{prof._code}
                             </span>
                             {prof._type === 'assisted' ? (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#FEF7E0] text-[#7A5400] border border-[#F3D77D] text-[10px] font-bold">
                                 Assisted
                               </span>
                             ) : prof.verifications?.identity_verified ? (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                                 <ShieldCheck className="w-3 h-3" />
-                                <span>ID Verified</span>
+                                <span>ID Submitted</span>
                               </span>
                             ) : null}
                           </div>
-                          <p className="text-xs font-semibold text-magenta-400 mt-0.5 capitalize">
+                          <p className="text-xs font-semibold text-[#6B4E96] mt-0.5 capitalize">
                             {prof.gender === 'male' ? 'Groom (Male)' : 'Bride (Female)'}
                             {prof.age ? ` • ${prof.age} yrs` : ''}
                             {prof.height_formatted ? ` • ${prof.height_formatted}` : ''}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-magenta-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                        <ArrowRight className="w-4 h-4 text-[#77717E] group-hover:text-[#29243A] group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
                       </div>
 
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-300">
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-[#77717E]">
                         {prof.city && (
                           <span className="inline-flex items-center gap-1 truncate">
-                            <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                            <MapPin className="w-3 h-3 text-[#77717E] shrink-0" />
                             <span className="truncate">{prof.city}</span>
                           </span>
                         )}
                         {prof.education && (
                           <span className="inline-flex items-center gap-1 truncate">
-                            <GraduationCap className="w-3 h-3 text-slate-400 shrink-0" />
+                            <GraduationCap className="w-3 h-3 text-[#77717E] shrink-0" />
                             <span className="truncate">{prof.education}</span>
                           </span>
                         )}
                         {prof.profession && (
                           <span className="inline-flex items-center gap-1 truncate">
-                            <Briefcase className="w-3 h-3 text-slate-400 shrink-0" />
+                            <Briefcase className="w-3 h-3 text-[#77717E] shrink-0" />
                             <span className="truncate">{prof.profession}</span>
                           </span>
                         )}
                         {prof.religion && (
                           <span className="inline-flex items-center gap-1 truncate">
-                            <CheckCircle2 className="w-3 h-3 text-slate-400 shrink-0" />
+                            <CheckCircle2 className="w-3 h-3 text-[#77717E] shrink-0" />
                             <span className="truncate">
                               {prof.religion}{prof.sect ? ` (${prof.sect})` : ''}
                             </span>
@@ -777,8 +777,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
                     <Link
                       to={msg.searchUrl}
                       onClick={onClose}
-                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-gradient-to-r from-magenta-600 to-purple-600 text-white text-xs font-bold shadow-md hover:opacity-95 transition-opacity"
-                      data-keep-white="true"
+                      className="lp-btn-yellow w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold"
                     >
                       <Search className="w-3.5 h-3.5" />
                       <span>
@@ -789,7 +788,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
                 </div>
               )}
 
-              {/* Direct Page Links (Guides, Pricing, Register) */}
+              {/* Direct Page Links */}
               {msg.links && msg.links.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {msg.links.map((lnk) => (
@@ -797,7 +796,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
                       key={lnk.to}
                       to={lnk.to}
                       onClick={onClose}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/35 text-purple-300 text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E9DFF2] hover:bg-[#DDD0EB] text-[#29243A] text-xs font-semibold transition-colors"
                     >
                       <span>{lnk.label}</span>
                       <ArrowRight className="w-3 h-3" />
@@ -815,7 +814,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
                       type="button"
                       disabled={isSearching}
                       onClick={() => handleChipClick(chip)}
-                      className="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-magenta-600/15 border border-slate-750 hover:border-magenta-500/50 text-slate-200 hover:text-magenta-300 text-[11px] sm:text-xs font-medium transition-all cursor-pointer disabled:opacity-50 text-left"
+                      className="px-2.5 py-1.5 rounded-xl bg-[#F7F3FA] hover:bg-[#E9DFF2] border border-[#E5DFEC] text-[#29243A] text-[11px] sm:text-xs font-medium transition-all cursor-pointer disabled:opacity-50 text-left"
                     >
                       {chip.label}
                     </button>
@@ -826,16 +825,15 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
           );
         })}
 
-        {/* Typing / Searching Indicator */}
         {isSearching && (
           <div className="flex items-start">
-            <div className="bg-navy-800 border border-slate-750 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs text-slate-300 inline-flex items-center gap-2">
+            <div className="bg-white border border-[#EEE9F1] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs text-[#77717E] inline-flex items-center gap-2">
               <span className="flex gap-1">
-                <span className="w-1.5 h-1.5 bg-magenta-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-1.5 h-1.5 bg-magenta-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-1.5 h-1.5 bg-magenta-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#6B4E96] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#6B4E96] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#6B4E96] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </span>
-              <span>Finding matching verified profiles...</span>
+              <span>Finding matching profiles...</span>
             </div>
           </div>
         )}
@@ -846,7 +844,7 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
       {/* Bottom Input Bar */}
       <form
         onSubmit={handleSendText}
-        className="shrink-0 p-2.5 sm:p-3 bg-navy-900 border-t border-slate-750 flex items-center gap-2"
+        className="shrink-0 p-2.5 sm:p-3 bg-[#FAF8FC] border-t border-[#EEE9F1] flex items-center gap-2"
       >
         <input
           ref={inputRef}
@@ -854,18 +852,18 @@ export default function SmartMatchAssistantModal({ isOpen, onClose, onOpenHumanC
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Type e.g. 'Lahore 25 female' or 'fees'..."
-          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-navy-800 border border-slate-750 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-magenta-500 transition-colors"
+          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#E3DCEB] text-[#29243A] placeholder-[#8E8798] text-xs sm:text-sm focus:outline-none"
         />
         <button
           type="submit"
           disabled={!inputText.trim() || isSearching}
           aria-label="Send message"
-          className="p-2.5 rounded-xl bg-gradient-to-r from-magenta-600 to-purple-600 text-white shadow-md disabled:opacity-40 hover:opacity-95 active:scale-95 transition-all shrink-0 cursor-pointer"
-          data-keep-white="true"
+          className="lp-btn-yellow p-2.5 rounded-xl disabled:opacity-40 active:scale-95 transition-all shrink-0 cursor-pointer"
         >
           <Send className="w-4 h-4" />
         </button>
       </form>
-    </div>
+    </div>,
+    document.body
   );
 }

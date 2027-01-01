@@ -53,29 +53,23 @@
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         <link rel="alternate icon" href="/favicon.ico">
-        <meta name="theme-color" content="#161B26">
+        <meta name="theme-color" content="#FFFDF9">
 
-        <!-- Preconnect Google Fonts (Slimmed primary fonts + non-blocking Urdu font) -->
+        <!-- Preconnect Google Fonts (Variable Inter 400..800 for crisp UI/headings + non-blocking Urdu font) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
         <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 
-        <!-- Early Theme Initialization Script (Default Dark, Prevent Flash) -->
+        <!-- Early Theme Initialization Script (Unified Light Theme, Prevent Flash) -->
         <script>
             (function() {
                 try {
-                    var theme = localStorage.getItem('raabtanow_theme');
-                    if (theme === 'light') {
-                        document.documentElement.classList.add('light');
-                        document.documentElement.classList.remove('dark');
-                        document.documentElement.setAttribute('data-theme', 'light');
-                    } else {
-                        document.documentElement.classList.remove('light');
-                        document.documentElement.classList.add('dark');
-                        document.documentElement.setAttribute('data-theme', 'dark');
-                    }
+                    document.documentElement.classList.add('light');
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    localStorage.setItem('raabtanow_theme', 'light');
                 } catch (e) {}
             })();
         </script>
@@ -102,7 +96,7 @@
         /></noscript>
         <!-- End Meta Pixel Code -->
     </head>
-    <body class="bg-navy-900 text-slate-100 min-h-screen antialiased">
+    <body class="bg-[#FFFDF9] text-[#514B5D] min-h-screen antialiased">
         <!-- Google Tag Manager (noscript) -->
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5SW4B2Q7"
         height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>

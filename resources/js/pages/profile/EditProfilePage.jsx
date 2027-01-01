@@ -282,15 +282,15 @@ export default function EditProfilePage() {
         <div>
           <Link
             to="/profile"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-magenta-400 hover:text-magenta-300 mb-1 transition-colors"
+            className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#6941A5] hover:text-[#29243A] mb-1 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Profile
           </Link>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-[28px] sm:text-[34px] font-[750] text-[#29243A] tracking-tight">
             Edit Matrimonial Profile
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 font-normal mt-1">
+          <p className="text-[15px] text-[#514B5D] font-[450] mt-1">
             Information is structured using standardized options to maintain privacy and searchability.
           </p>
         </div>
@@ -305,21 +305,21 @@ export default function EditProfilePage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Privacy Notice Banner */}
-        <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-magenta-950/30 border border-magenta-500/30 text-xs text-slate-300">
-          <ShieldCheck className="w-5 h-5 text-magenta-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#F7F3FA] border border-[#E2D6EE] text-[14px] text-[#514B5D]">
+          <ShieldCheck className="w-5 h-5 text-[#6941A5] shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <strong className="text-white block font-semibold">Strict Matrimonial Privacy Rules Apply:</strong>
-            <p className="leading-relaxed text-slate-400">
+            <strong className="text-[#30283D] block font-semibold">Strict Matrimonial Privacy Rules Apply:</strong>
+            <p className="leading-relaxed text-[#514B5D]">
               RaabtaNow does not publish photos, exact house addresses, phone numbers, or email addresses publicly.
               Structured fields (age, height, city, education, profession) are visible to prospective matches.
-              "About Candidate" and "Family Background" are reviewed and approved by Admin before public display. Never include phone numbers, exact house addresses, or private names.
+              &ldquo;About Candidate&rdquo; and &ldquo;Family Background&rdquo; are reviewed and approved by Admin before public display. Never include phone numbers, exact house addresses, or private names.
             </p>
           </div>
         </div>
 
         {/* Card 1: Core Demographics */}
-        <Card className="p-6 sm:p-8 bg-navy-800 border border-slate-750 shadow-md space-y-5">
-          <h2 className="text-base font-serif font-extrabold text-white pb-2 border-b border-slate-750">
+        <Card className="p-6 sm:p-8 lp-card space-y-5">
+          <h2 className="text-[19px] font-bold text-[#30283D] pb-2.5 border-b border-[#E7E0EE]">
             1. Basic Demographics
           </h2>
 

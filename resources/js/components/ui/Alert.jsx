@@ -2,13 +2,14 @@ import React from 'react';
 import { AlertCircle, CheckCircle, Info, TriangleAlert, X } from 'lucide-react';
 
 /**
- * Alert banner component for warnings, errors, and announcements.
+ * Alert banner component styled for the RaabtaNow Light Theme.
  */
 export default function Alert({
   children,
   title,
   variant = 'info', // 'info' | 'success' | 'warning' | 'danger' | 'burgundy'
   onClose,
+  dismissible,
   className = '',
 }) {
   const icons = {
@@ -22,29 +23,37 @@ export default function Alert({
   const Icon = icons[variant] || Info;
 
   const variantStyles = {
-    info: 'bg-blue-950/40 border-blue-800/60 text-blue-200',
-    success: 'bg-emerald-950/40 border-emerald-800/60 text-emerald-200',
-    warning: 'bg-amber-950/40 border-amber-800/60 text-amber-200',
-    danger: 'bg-rose-950/40 border-rose-800/60 text-rose-200',
-    burgundy: 'bg-magenta-950/40 border-magenta-800/60 text-magenta-200',
+    info: 'bg-blue-50 border-blue-200 text-blue-900',
+    success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+    warning: 'bg-amber-50 border-amber-200 text-amber-900',
+    danger: 'bg-rose-50 border-rose-200 text-rose-900',
+    burgundy: 'bg-[#F7F3FA] border-[#E2D4EE] text-[#29243A]',
   };
+
+  const iconColor = {
+    info: 'text-blue-600',
+    success: 'text-emerald-600',
+    warning: 'text-amber-600',
+    danger: 'text-rose-600',
+    burgundy: 'text-[#6B4E96]',
+  }[variant] || 'text-blue-600';
 
   return (
     <div
       role="alert"
-      className={`flex items-start gap-3 p-4 border rounded-2xl ${variantStyles[variant] || variantStyles.info} ${className}`}
+      className={`flex items-start gap-3 p-4 border rounded-2xl shadow-[0_2px_8px_-2px_rgba(41,36,58,0.04)] ${variantStyles[variant] || variantStyles.info} ${className}`}
     >
-      <Icon className="w-5 h-5 shrink-0 mt-0.5" />
-      <div className="flex-1 text-sm">
-        {title && <h5 className="font-semibold mb-0.5">{title}</h5>}
-        <div className="leading-relaxed opacity-95">{children}</div>
+      <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${iconColor}`} />
+      <div className="flex-1 min-w-0 text-sm">
+        {title && <h5 className="font-bold mb-0.5">{title}</h5>}
+        <div className="leading-relaxed">{children}</div>
       </div>
-      {onClose && (
+      {(onClose || dismissible) && onClose && (
         <button
           type="button"
           onClick={onClose}
           aria-label="Dismiss alert"
-          className="shrink-0 p-1 rounded-lg hover:bg-black/5 transition-colors focus:outline-none focus:ring-2 focus:ring-current"
+          className="shrink-0 p-1.5 rounded-lg hover:bg-black/5 transition-colors focus:outline-none focus:ring-2 focus:ring-current cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
