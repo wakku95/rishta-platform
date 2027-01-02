@@ -162,7 +162,7 @@ export default function SettingsScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       {/* Top Navigation Header */}
       <View style={styles.header}>
@@ -171,7 +171,7 @@ export default function SettingsScreen({ navigation }) {
           onPress={() => navigation.goBack()}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={20} color={Colors.white} />
+          <Ionicons name="arrow-back" size={20} color={Colors.text.primary} />
         </TouchableOpacity>
         <View style={styles.headerTextWrap}>
           <Text style={styles.headerTitle}>Settings / سیٹنگز</Text>
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   headerSubtitle: {
     fontSize: 11.5,
@@ -576,9 +576,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   accountName: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   accountEmail: {
     fontSize: 12,
@@ -684,14 +684,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   dangerActionTitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '800',
-    color: Colors.rose[300],
+    color: Colors.rose[700],
   },
   dangerActionSub: {
-    fontSize: 10.5,
-    color: Colors.rose[200],
-    opacity: 0.85,
+    fontSize: 11,
+    color: Colors.rose[600],
     marginTop: 2,
   },
   versionFooter: {
@@ -736,15 +735,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   deleteWarningTitle: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.rose[700],
     marginBottom: 4,
   },
   deleteWarningText: {
-    fontSize: 11,
-    color: Colors.rose[200],
-    lineHeight: 16,
+    fontSize: 11.5,
+    color: Colors.text.body,
+    lineHeight: 17,
   },
   deleteErrorBox: {
     backgroundColor: 'rgba(244, 63, 94, 0.15)',
@@ -767,14 +766,14 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   deleteInput: {
-    backgroundColor: Colors.navy[850],
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 13,
-    color: Colors.white,
+    fontSize: 14,
+    color: Colors.text.primary,
     marginBottom: 10,
   },
   deleteModalActions: {

@@ -69,7 +69,7 @@ export default function NotificationsScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       <View style={styles.header}>
         <View style={{ flex: 1, marginRight: 8 }}>
@@ -166,30 +166,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 14,
+    backgroundColor: Colors.surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
+    borderBottomColor: Colors.surface.border,
   },
   title: {
     fontSize: 22,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 11,
-    color: Colors.slate[400],
+    fontSize: 12,
+    color: Colors.text.secondary,
     marginTop: 2,
   },
   markAllButton: {
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: Colors.navy[800],
+    backgroundColor: Colors.surface.header,
+    borderWidth: 1,
+    borderColor: Colors.surface.iconBorder,
   },
   markAllText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
-    color: Colors.magenta[400],
+    color: Colors.brand.purple,
   },
   listContent: {
     padding: 16,
@@ -225,7 +228,7 @@ const styles = StyleSheet.create({
     color: Colors.slate[200],
   },
   unreadTitle: {
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
     fontWeight: '800',
   },
   notifDate: {
@@ -257,9 +260,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   emptyTitle: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '700',
+    color: Colors.text.primary,
+    fontSize: 16.5,
+    fontWeight: '800',
   },
   emptySubtitle: {
     color: Colors.slate[400],

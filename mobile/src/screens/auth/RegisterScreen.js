@@ -14,6 +14,7 @@ import {
 import { Colors } from '../../constants/colors';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
+import BackgroundShapes from '../../components/common/BackgroundShapes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -273,7 +274,8 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.canvas} />
+      <BackgroundShapes variant="auth" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
@@ -284,7 +286,7 @@ export default function RegisterScreen({ navigation }) {
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
-            <Ionicons name="arrow-back" size={20} color={Colors.slate[300]} />
+            <Ionicons name="arrow-back" size={20} color={Colors.text.primary} />
             <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>
 
@@ -377,7 +379,7 @@ export default function RegisterScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.canvas,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0,
   },
   scrollContent: {
@@ -393,67 +395,73 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   backText: {
-    color: Colors.slate[300],
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 14,
     fontWeight: '600',
   },
   header: {
-    marginBottom: 24,
+    marginBottom: 22,
   },
   brandHero: {
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 14,
   },
   brandEmblem: {
     width: 52,
     height: 52,
+    borderRadius: 12,
     marginBottom: 6,
   },
   brandTitle: {
     fontSize: 26,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     letterSpacing: -0.5,
   },
   brandTitleAccent: {
-    color: Colors.magenta[500],
+    color: Colors.brand.accent,
   },
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 13,
-    color: Colors.slate[400],
+    fontSize: 14,
+    color: Colors.text.secondary,
     marginTop: 4,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(244, 63, 94, 0.22)',
+    backgroundColor: Colors.rose[100],
     borderWidth: 1,
-    borderColor: Colors.rose[400],
+    borderColor: Colors.rose[200],
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
   },
   errorText: {
-    color: '#FFE4E6',
+    color: Colors.rose[700],
     fontSize: 13,
     fontWeight: '600',
     flex: 1,
     lineHeight: 18,
   },
   form: {
-    backgroundColor: Colors.navy[850],
+    backgroundColor: Colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.border,
     borderRadius: 18,
     padding: 20,
     marginBottom: 24,
+    shadowColor: '#6B2F8F',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 3,
   },
   footer: {
     flexDirection: 'row',
@@ -462,12 +470,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   footerText: {
-    color: Colors.slate[400],
-    fontSize: 13,
+    color: Colors.text.secondary,
+    fontSize: 13.5,
   },
   loginLink: {
-    color: Colors.magenta[400],
-    fontSize: 13,
+    color: Colors.brand.link,
+    fontSize: 13.5,
     fontWeight: '700',
   },
 });

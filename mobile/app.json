@@ -5,12 +5,12 @@
     "version": "1.0.13",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#111827",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFDF9",
     "splash": {
       "image": "./assets/splash-emblem.png",
       "resizeMode": "contain",
-      "backgroundColor": "#111827"
+      "backgroundColor": "#FFFDF9"
     },
     "platforms": [
       "ios",
@@ -30,13 +30,13 @@
       "googleServicesFile": "./google-services.json",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
-        "backgroundColor": "#111827",
+        "backgroundColor": "#FFFDF9",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "splash": {
         "image": "./assets/splash-emblem.png",
         "resizeMode": "contain",
-        "backgroundColor": "#111827"
+        "backgroundColor": "#FFFDF9"
       },
       "permissions": [
         "CAMERA",
@@ -57,11 +57,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111827",
+          "backgroundColor": "#FFFDF9",
           "image": "./assets/splash-emblem.png",
           "dark": {
             "image": "./assets/splash-emblem.png",
-            "backgroundColor": "#111827"
+            "backgroundColor": "#FFFDF9"
           },
           "imageWidth": 180
         }

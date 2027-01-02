@@ -108,7 +108,7 @@ export default function RootNavigator() {
             </Text>
             <ActivityIndicator
               size="small"
-              color={Colors.magenta[400]}
+              color={Colors.brand.purple}
               style={styles.inlineLoader}
             />
           </Animated.View>
@@ -153,39 +153,38 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   wordmarkTitle: {
-    fontSize: 38,
+    fontSize: 36,
     fontWeight: '800',
-    fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif',
-    letterSpacing: 0.4,
+    letterSpacing: -0.5,
     textAlign: 'center',
   },
   wordmarkWhite: {
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   wordmarkAccent: {
-    color: Colors.magenta[400],
+    color: Colors.brand.accent,
   },
   wordmarkSubtitle: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: Colors.slate[400],
-    letterSpacing: 3,
+    color: Colors.text.secondary,
+    letterSpacing: 2.6,
     textAlign: 'center',
     marginTop: 4,
   },
   accentDivider: {
-    width: 48,
-    height: 2,
-    borderRadius: 2,
-    backgroundColor: Colors.magenta[500],
-    opacity: 0.75,
+    width: 52,
+    height: 3,
+    borderRadius: 3,
+    backgroundColor: Colors.brand.gold,
     marginBottom: 14,
   },
   urduTagline: {
-    fontSize: 13.5,
-    color: Colors.slate[300],
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: Colors.text.body,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 24,
   },
   inlineLoader: {
     marginTop: 28,

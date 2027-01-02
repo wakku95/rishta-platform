@@ -213,12 +213,12 @@ export default function FilterModal({
       onRequestClose={onClose}
     >
       <SafeAreaView style={[styles.container, { paddingTop: modalTopPadding }]}>
-        <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
         {/* Modal Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <Ionicons name="close" size={24} color={Colors.white} />
+            <Ionicons name="close" size={24} color={Colors.text.primary} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Filter Profiles / فلٹرز</Text>
           <TouchableOpacity onPress={handleReset}>
@@ -513,7 +513,7 @@ export default function FilterModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.canvas,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0,
   },
   header: {
@@ -522,21 +522,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 16,
+    backgroundColor: Colors.surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
+    borderBottomColor: Colors.surface.border,
   },
   closeBtn: {
     padding: 4,
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '700',
-    color: Colors.white,
+    fontWeight: '800',
+    color: Colors.text.primary,
   },
   resetText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: Colors.rose[400],
+    fontWeight: '700',
+    color: Colors.rose[600],
   },
   scrollBody: {
     padding: 20,
@@ -546,26 +547,27 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   sectionLabel: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: Colors.slate[200],
+    color: Colors.text.heading,
     marginBottom: 10,
     letterSpacing: 0.2,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 48,
   },
   input: {
     flex: 1,
-    color: Colors.white,
-    fontSize: 14,
+    color: Colors.text.primary,
+    fontSize: 14.5,
+    fontWeight: '500',
   },
   pillRow: {
     flexDirection: 'row',
@@ -575,19 +577,19 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.card,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.borderStrong,
     alignItems: 'center',
   },
   chipActive: {
-    backgroundColor: Colors.magenta[600],
-    borderColor: Colors.magenta[400],
+    backgroundColor: Colors.brand.purple,
+    borderColor: Colors.brand.purple,
   },
   chipText: {
-    fontSize: 12,
-    color: Colors.slate[300],
+    fontSize: 12.5,
+    color: Colors.text.body,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -602,27 +604,27 @@ const styles = StyleSheet.create({
   },
   ageInputBox: {
     flex: 1,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.card,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   ageLabel: {
-    fontSize: 10,
-    color: Colors.slate[400],
+    fontSize: 10.5,
+    color: Colors.text.secondary,
     marginBottom: 4,
     fontWeight: '600',
   },
   ageInput: {
-    color: Colors.white,
+    color: Colors.text.primary,
     fontSize: 16,
     fontWeight: '700',
     padding: 0,
   },
   ageDivider: {
-    color: Colors.slate[400],
+    color: Colors.text.secondary,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -634,19 +636,19 @@ const styles = StyleSheet.create({
   smallChip: {
     paddingVertical: 7,
     paddingHorizontal: 13,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.card,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.borderStrong,
   },
   smallChipActive: {
-    backgroundColor: Colors.magenta[600],
-    borderColor: Colors.magenta[400],
+    backgroundColor: Colors.brand.purple,
+    borderColor: Colors.brand.purple,
   },
   smallChipText: {
-    fontSize: 12,
-    color: Colors.slate[300],
-    fontWeight: '500',
+    fontSize: 12.5,
+    color: Colors.text.body,
+    fontWeight: '600',
   },
   smallChipTextActive: {
     color: Colors.white,
@@ -654,8 +656,8 @@ const styles = StyleSheet.create({
   },
   bottomBar: {
     padding: 16,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.card,
     borderTopWidth: 1,
-    borderTopColor: Colors.navy[800],
+    borderTopColor: Colors.surface.border,
   },
 });

@@ -23,7 +23,7 @@ export default function Input({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={Colors.slate[500]}
+        placeholderTextColor={Colors.text.placeholder}
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
@@ -46,27 +46,29 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   label: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '600',
-    color: Colors.slate[300],
+    color: Colors.text.label,
     marginBottom: 6,
   },
   input: {
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.slate[700],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: Colors.white,
-    fontSize: 14,
+    color: Colors.text.primary,
+    fontSize: 15,
+    fontWeight: '500',
   },
   inputError: {
-    borderColor: Colors.rose[400],
+    borderColor: Colors.rose[600],
+    backgroundColor: Colors.rose[100],
   },
   errorText: {
-    color: '#FDA4AF',
-    fontSize: 12,
+    color: Colors.rose[600],
+    fontSize: 12.5,
     fontWeight: '600',
     marginTop: 4,
   },

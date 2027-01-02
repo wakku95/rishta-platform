@@ -104,11 +104,11 @@ export default function OnboardingBanner() {
       descEng: 'Please check your email inbox for the verification link.',
       descUrdu: 'براہ کرم تصدیقی لنک کے لیے اپنا ان باکس چیک کریں۔',
       icon: 'mail-outline',
-      iconColor: '#F59E0B',
-      bgColor: 'rgba(245, 158, 11, 0.12)',
-      borderColor: 'rgba(245, 158, 11, 0.35)',
-      badgeBg: 'rgba(245, 158, 11, 0.2)',
-      badgeColor: '#FBBF24',
+      iconColor: '#92400E',
+      bgColor: '#FFF7DF',
+      borderColor: '#F3DC94',
+      badgeBg: '#FDE68A',
+      badgeColor: '#7A5600',
     };
   } else if (!hasProfile) {
     config = {
@@ -118,13 +118,13 @@ export default function OnboardingBanner() {
       descEng: 'Add your basic details to start finding suitable proposals.',
       descUrdu: 'مناسب رشتے تلاش کرنے کے لیے اپنی بنیادی معلومات مکمل کریں۔',
       icon: 'person-add-outline',
-      iconColor: Colors.magenta[400],
+      iconColor: '#9D1450',
       buttonText: 'Create Profile',
       onPress: () => navigation.navigate('EditProfile'),
-      bgColor: 'rgba(225, 29, 116, 0.12)',
-      borderColor: 'rgba(225, 29, 116, 0.35)',
-      badgeBg: 'rgba(225, 29, 116, 0.2)',
-      badgeColor: Colors.magenta[300],
+      bgColor: '#FDF2F8',
+      borderColor: '#F7C6DA',
+      badgeBg: '#FCE7F0',
+      badgeColor: '#9D1450',
     };
   } else if (!hasPreferences) {
     config = {
@@ -134,13 +134,13 @@ export default function OnboardingBanner() {
       descEng: 'Tell us your preferred partner age, city, and education.',
       descUrdu: 'ہمیں بتائیں کہ آپ شریک حیات میں کیا خصوصیات تلاش کر رہے ہیں۔',
       icon: 'options-outline',
-      iconColor: Colors.emerald[400],
+      iconColor: '#166545',
       buttonText: 'Set Preferences',
       onPress: () => navigation.navigate('EditPreferences'),
-      bgColor: 'rgba(16, 185, 129, 0.12)',
-      borderColor: 'rgba(16, 185, 129, 0.35)',
-      badgeBg: 'rgba(16, 185, 129, 0.2)',
-      badgeColor: Colors.emerald[300],
+      bgColor: '#ECFDF5',
+      borderColor: '#C6EBD8',
+      badgeBg: '#D1FAE5',
+      badgeColor: '#166545',
     };
   } else if (profileStatus !== 'active') {
     config = {
@@ -150,7 +150,7 @@ export default function OnboardingBanner() {
       descEng: 'Activate your profile to become discoverable to matching families.',
       descUrdu: 'اپنا پروفائل ایکٹیویٹ کریں تاکہ دوسرے آپ کو دیکھ سکیں۔',
       icon: 'shield-checkmark-outline',
-      iconColor: Colors.cyan[400],
+      iconColor: '#0B5F73',
       buttonText: 'Activate Now',
       onPress: async () => {
         try {
@@ -161,10 +161,10 @@ export default function OnboardingBanner() {
           Alert.alert('Activation Notice', e?.response?.data?.message || 'Could not activate profile.');
         }
       },
-      bgColor: 'rgba(6, 182, 212, 0.12)',
-      borderColor: 'rgba(6, 182, 212, 0.35)',
-      badgeBg: 'rgba(6, 182, 212, 0.2)',
-      badgeColor: Colors.cyan[300],
+      bgColor: '#EFF9FA',
+      borderColor: '#CBEAF0',
+      badgeBg: '#D9F2F6',
+      badgeColor: '#0B5F73',
     };
   }
 
@@ -198,10 +198,10 @@ export default function OnboardingBanner() {
             disabled={isCheckingStatus || isResending}
           >
             {isCheckingStatus ? (
-              <ActivityIndicator size="small" color={Colors.white} />
+              <ActivityIndicator size="small" color={Colors.text.primary} />
             ) : (
               <>
-                <Ionicons name="refresh-outline" size={14} color={Colors.white} />
+                <Ionicons name="refresh-outline" size={14} color={Colors.text.primary} />
                 <Text style={styles.actionBtnText}>Check Status</Text>
               </>
             )}
@@ -214,11 +214,11 @@ export default function OnboardingBanner() {
             disabled={isCheckingStatus || isResending}
           >
             {isResending ? (
-              <ActivityIndicator size="small" color="#FBBF24" />
+              <ActivityIndicator size="small" color={Colors.brand.goldText} />
             ) : (
               <>
-                <Ionicons name="mail-unread-outline" size={14} color="#FBBF24" />
-                <Text style={[styles.actionBtnText, { color: '#FBBF24' }]}>Resend Email</Text>
+                <Ionicons name="mail-unread-outline" size={14} color={Colors.brand.goldText} />
+                <Text style={[styles.actionBtnText, { color: Colors.brand.goldText }]}>Resend Email</Text>
               </>
             )}
           </TouchableOpacity>
@@ -226,11 +226,11 @@ export default function OnboardingBanner() {
       ) : (
         <TouchableOpacity
           activeOpacity={0.8}
-          style={[styles.actionBtn, { borderColor: config.borderColor }]}
+          style={[styles.actionBtn, { borderColor: Colors.brand.goldBorder }]}
           onPress={config.onPress}
         >
-          <Text style={styles.actionBtnText}>{config.buttonText}</Text>
-          <Ionicons name="arrow-forward" size={14} color={Colors.white} />
+          <Text style={[styles.actionBtnText, { color: Colors.brand.goldText }]}>{config.buttonText}</Text>
+          <Ionicons name="arrow-forward" size={14} color={Colors.brand.goldText} />
         </TouchableOpacity>
       )}
     </View>
@@ -269,26 +269,26 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   titleEng: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   titleUrdu: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: Colors.slate[200],
+    color: Colors.text.heading,
     textAlign: 'right',
   },
   descEng: {
-    fontSize: 11,
-    color: Colors.slate[300],
-    lineHeight: 16,
+    fontSize: 12.5,
+    color: Colors.text.body,
+    lineHeight: 18,
   },
   descUrdu: {
-    fontSize: 11,
-    color: Colors.slate[400],
+    fontSize: 12,
+    color: Colors.text.secondary,
     textAlign: 'right',
-    lineHeight: 16,
+    lineHeight: 18,
   },
   btnRow: {
     flexDirection: 'row',
@@ -302,30 +302,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: Colors.surface.card,
     borderWidth: 1,
     borderRadius: 10,
     paddingVertical: 9,
     paddingHorizontal: 6,
   },
   resendBtn: {
-    backgroundColor: 'rgba(245, 158, 11, 0.18)',
-    borderColor: 'rgba(245, 158, 11, 0.45)',
+    backgroundColor: Colors.brand.gold,
+    borderColor: Colors.brand.goldBorder,
   },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: Colors.brand.gold,
     borderWidth: 1,
     borderRadius: 10,
-    paddingVertical: 9,
+    paddingVertical: 10,
     marginTop: 4,
   },
   actionBtnText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
 });

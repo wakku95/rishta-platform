@@ -381,12 +381,12 @@ export default function CandidateDetailScreen({ route, navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       {/* Top Bar */}
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <Ionicons name="arrow-back" size={22} color={Colors.white} />
+          <Ionicons name="arrow-back" size={22} color={Colors.text.primary} />
         </TouchableOpacity>
         <View style={styles.topBarTitleRow}>
           <Text style={styles.topBarTitle}>Biodata #{candidate.profile_code}</Text>
@@ -549,7 +549,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
             onPress={handleOpenProposalModal}
             variant="primary"
             size="lg"
-            icon={() => <Ionicons name="heart" size={18} color={Colors.white} />}
+            icon={() => <Ionicons name="heart" size={18} color={Colors.brand.goldText} />}
             style={styles.proposalButton}
           />
         ) : activeRequest.is_sender ? (
@@ -611,7 +611,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
         onRequestClose={() => setProposalModalOpen(false)}
       >
         <SafeAreaView style={[styles.proposalModalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
           {/* Modal Header */}
           <View style={styles.proposalModalHeader}>
@@ -619,7 +619,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
               onPress={() => setProposalModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.proposalModalTitle}>Send Formal Proposal</Text>
@@ -778,7 +778,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
               variant="primary"
               onPress={handleSendProposal}
               loading={sendingProposal}
-              icon={() => <Ionicons name="send" size={15} color={Colors.white} />}
+              icon={() => <Ionicons name="send" size={15} color={Colors.brand.goldText} />}
               style={{ flex: 1.5 }}
             />
           </View>
@@ -838,9 +838,9 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   topBarTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 16.5,
+    fontWeight: '800',
+    color: Colors.text.primary,
   },
   topBarTitleRow: {
     flexDirection: 'row',
@@ -878,24 +878,26 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   profileTitle: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
   },
   profileSubtitle: {
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 13,
+    color: Colors.text.secondary,
     marginTop: 2,
     marginBottom: 10,
   },
   badgesRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 8,
   },
   sectionTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.slate[300],
+    fontWeight: '800',
+    color: Colors.brand.purpleDark,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: 8,
@@ -910,27 +912,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
+    borderBottomColor: Colors.surface.border,
   },
   detailLeft: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   detailLabel: {
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.text.secondary,
   },
   detailValue: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   aboutText: {
-    fontSize: 13,
-    color: Colors.slate[300],
-    lineHeight: 20,
+    fontSize: 14,
+    color: Colors.text.body,
+    lineHeight: 22,
     paddingVertical: 4,
   },
   bottomBar: {
@@ -938,25 +941,25 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.card,
     borderTopWidth: 1,
-    borderTopColor: Colors.navy[800],
+    borderTopColor: Colors.surface.border,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
   proposalButton: {
-    shadowColor: Colors.magenta[500],
+    shadowColor: '#D9A720',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 4,
   },
   activeRequestBox: {
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.header,
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.iconBorder,
   },
   activeRequestHeader: {
     flexDirection: 'row',
@@ -965,18 +968,18 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   activeRequestTitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
   },
   activeRequestSubtitle: {
-    fontSize: 11,
-    color: Colors.slate[400],
-    lineHeight: 16,
+    fontSize: 12,
+    color: Colors.text.body,
+    lineHeight: 17,
   },
   proposalModalContainer: {
     flex: 1,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.canvas,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0,
   },
   proposalModalHeader: {
@@ -985,21 +988,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
-    backgroundColor: Colors.navy[950],
+    borderBottomColor: Colors.surface.border,
+    backgroundColor: Colors.surface.card,
   },
   modalCloseBtn: {
     padding: 4,
   },
   proposalModalTitle: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   proposalModalUrduTitle: {
-    fontSize: 11,
-    color: Colors.magenta[400],
-    fontWeight: '600',
+    fontSize: 11.5,
+    color: Colors.brand.purple,
+    fontWeight: '700',
     marginTop: 1,
   },
   proposalModalScroll: {
@@ -1012,53 +1015,53 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 14,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.header,
     borderWidth: 1,
-    borderColor: 'rgba(236, 72, 153, 0.3)',
+    borderColor: Colors.surface.iconBorder,
     marginBottom: 16,
   },
   targetIconWrap: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(236, 72, 153, 0.15)',
+    backgroundColor: Colors.surface.pinkBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   targetName: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: Colors.brand.purpleDark,
   },
   targetSubtitle: {
-    fontSize: 11,
-    color: Colors.slate[400],
+    fontSize: 12,
+    color: Colors.text.secondary,
     marginTop: 2,
   },
   moderationNotice: {
     padding: 14,
     borderRadius: 12,
-    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+    backgroundColor: Colors.surface.aboutBg,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.25)',
+    borderColor: Colors.surface.aboutBorder,
     marginBottom: 16,
     gap: 6,
   },
   moderationTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.gold[400],
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: Colors.surface.aboutLabel,
   },
   moderationText: {
-    fontSize: 11,
-    color: Colors.slate[300],
-    lineHeight: 16,
+    fontSize: 12,
+    color: Colors.text.body,
+    lineHeight: 17,
   },
   moderationUrduText: {
-    fontSize: 11,
-    color: Colors.gold[300],
+    fontSize: 12,
+    color: Colors.surface.aboutLabel,
     textAlign: 'right',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   unverifiedBanner: {
     flexDirection: 'row',
@@ -1066,17 +1069,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
     borderRadius: 12,
-    backgroundColor: 'rgba(244, 63, 94, 0.1)',
+    backgroundColor: Colors.rose[100],
     borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.3)',
+    borderColor: Colors.rose[200],
     marginBottom: 16,
     gap: 10,
   },
   unverifiedText: {
-    fontSize: 11,
-    color: Colors.rose[300],
+    fontSize: 12,
+    color: Colors.rose[700],
     fontWeight: '600',
-    lineHeight: 16,
+    lineHeight: 17,
     flex: 1,
   },
   verifyNowBtn: {
@@ -1086,7 +1089,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   verifyNowBtnText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
     color: Colors.white,
   },
@@ -1101,24 +1104,24 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   fieldLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   fieldUrduLabel: {
-    fontSize: 11,
-    color: Colors.slate[400],
+    fontSize: 11.5,
+    color: Colors.text.secondary,
   },
   textArea: {
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.card,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     padding: 12,
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 14,
     minHeight: 90,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   counterRow: {
     flexDirection: 'row',
@@ -1128,29 +1131,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   counterHint: {
-    fontSize: 10,
-    color: Colors.slate[500],
+    fontSize: 11,
+    color: Colors.text.muted,
     flex: 1,
   },
   counterText: {
-    fontSize: 10,
-    color: Colors.slate[500],
+    fontSize: 11,
+    color: Colors.text.muted,
   },
   proposalModalActions: {
     flexDirection: 'row',
     gap: 12,
     padding: 16,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.card,
     borderTopWidth: 1,
-    borderTopColor: Colors.navy[800],
+    borderTopColor: Colors.surface.border,
   },
   safetyCard: {
     marginTop: 14,
     marginBottom: 8,
     padding: 12,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+    backgroundColor: Colors.surface.header,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.surface.border,
   },
   safetyCardContent: {
     flexDirection: 'row',
@@ -1158,21 +1161,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   safetyCardIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: 'rgba(6, 182, 212, 0.12)',
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: '#EFF9FA',
+    borderWidth: 1,
+    borderColor: '#CBEAF0',
     alignItems: 'center',
     justifyContent: 'center',
   },
   safetyCardTitle: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   safetyCardDesc: {
-    fontSize: 10,
-    color: Colors.slate[400],
+    fontSize: 11,
+    color: Colors.text.secondary,
     marginTop: 1,
   },
   safetyReportButton: {
@@ -1181,7 +1186,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 10,
-    backgroundColor: 'rgba(225, 29, 72, 0.12)',
+    backgroundColor: Colors.rose[100],
     borderWidth: 1,
     borderColor: 'rgba(225, 29, 72, 0.3)',
   },

@@ -223,7 +223,7 @@ export default function LiveChatModal({ visible, onClose, onUnreadMessage }) {
       }
     >
       {visible && (
-        <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
       )}
 
       {/* Header */}
@@ -233,7 +233,7 @@ export default function LiveChatModal({ visible, onClose, onUnreadMessage }) {
           style={styles.closeBtn}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Ionicons name="close" size={22} color={Colors.white} />
+          <Ionicons name="close" size={22} color={Colors.text.primary} />
         </TouchableOpacity>
 
         <View style={styles.titleContainer}>
@@ -340,9 +340,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.emerald[400],
   },
   headerTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   headerSubtitle: {
     fontSize: 11,
@@ -376,9 +376,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   loaderText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
     marginTop: 6,
   },
   loaderUrduText: {

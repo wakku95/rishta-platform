@@ -54,15 +54,20 @@ export default function AppTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: Colors.navy[950],
-          borderTopColor: Colors.navy[800],
+          backgroundColor: Colors.surface.card,
+          borderTopColor: Colors.surface.border,
           borderTopWidth: 1,
           height: tabHeight,
           paddingBottom: bottomInset,
           paddingTop: 8,
+          shadowColor: '#6B2F8F',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.06,
+          shadowRadius: 10,
+          elevation: 8,
         },
-        tabBarActiveTintColor: Colors.magenta[400],
-        tabBarInactiveTintColor: Colors.slate[500],
+        tabBarActiveTintColor: Colors.brand.purple,
+        tabBarInactiveTintColor: Colors.text.muted,
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '700',
@@ -95,10 +100,10 @@ export default function AppTabs() {
           tabBarLabel: 'Proposals',
           tabBarBadge: pendingProposalsCount > 0 ? (pendingProposalsCount > 99 ? '99+' : pendingProposalsCount) : undefined,
           tabBarBadgeStyle: {
-            backgroundColor: Colors.magenta[500],
+            backgroundColor: Colors.brand.rose,
             color: '#FFFFFF',
             fontSize: 10,
-            fontWeight: 'bold',
+            fontWeight: '700',
           },
         }}
       />
@@ -109,10 +114,10 @@ export default function AppTabs() {
           tabBarLabel: 'Alerts',
           tabBarBadge: unreadAlertsCount > 0 ? (unreadAlertsCount > 99 ? '99+' : unreadAlertsCount) : undefined,
           tabBarBadgeStyle: {
-            backgroundColor: Colors.magenta[500],
+            backgroundColor: Colors.brand.rose,
             color: '#FFFFFF',
             fontSize: 10,
-            fontWeight: 'bold',
+            fontWeight: '700',
           },
         }}
       />

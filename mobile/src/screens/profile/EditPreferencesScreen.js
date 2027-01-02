@@ -166,12 +166,12 @@ export default function EditPreferencesScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color={Colors.white} />
+          <Ionicons name="arrow-back" size={22} color={Colors.text.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={styles.headerTitle}>Partner Preferences / ترجیحات</Text>
@@ -379,9 +379,9 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   headerSubtitle: {
     fontSize: 11,
@@ -415,9 +415,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   sectionHeader: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
     letterSpacing: 0.3,
     marginBottom: 8,
     marginTop: 12,
@@ -445,14 +445,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   input: {
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.slate[700],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: Colors.white,
-    fontSize: 14,
+    color: Colors.text.primary,
+    fontSize: 14.5,
     fontWeight: '700',
     textAlign: 'center',
   },

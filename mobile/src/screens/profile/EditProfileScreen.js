@@ -347,12 +347,12 @@ export default function EditProfileScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color={Colors.white} />
+          <Ionicons name="arrow-back" size={22} color={Colors.text.primary} />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={styles.headerTitle}>
@@ -854,7 +854,7 @@ export default function EditProfileScreen({ navigation }) {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{pickerModal.title}</Text>
               <TouchableOpacity onPress={() => setPickerModal((p) => ({ ...p, visible: false }))}>
-                <Ionicons name="close" size={22} color={Colors.white} />
+                <Ionicons name="close" size={22} color={Colors.text.primary} />
               </TouchableOpacity>
             </View>
             <ScrollView style={{ maxHeight: 380 }}>
@@ -904,9 +904,9 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   headerSubtitle: {
     fontSize: 11,
@@ -940,9 +940,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   sectionHeader: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
     letterSpacing: 0.3,
     marginBottom: 8,
     marginTop: 12,
@@ -969,11 +969,13 @@ const styles = StyleSheet.create({
     color: Colors.slate[200],
   },
   lockedBadge: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: '#fbbf24',
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    paddingHorizontal: 6,
+    color: '#7A5600',
+    backgroundColor: '#FFF7DF',
+    borderWidth: 1,
+    borderColor: '#F3DC94',
+    paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
   },
@@ -1022,34 +1024,34 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   input: {
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.slate[700],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 14,
   },
   disabledInput: {
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
-    borderColor: Colors.slate[800],
-    color: Colors.slate[400],
+    backgroundColor: '#F2EDF7',
+    borderColor: '#DFD8E8',
+    color: '#696276',
   },
   pickerTrigger: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.slate[700],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 11,
   },
   pickerTriggerText: {
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 14,
     fontWeight: '600',
   },
   dobRow: {
@@ -1061,9 +1063,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.slate[700],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 11,
@@ -1073,8 +1075,8 @@ const styles = StyleSheet.create({
     flex: 1.15,
   },
   dobTriggerText: {
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 13.5,
     fontWeight: '600',
     flexShrink: 1,
   },
@@ -1149,39 +1151,39 @@ const styles = StyleSheet.create({
   warningBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: 'rgba(225, 29, 72, 0.12)',
-    borderColor: 'rgba(225, 29, 72, 0.35)',
+    backgroundColor: Colors.rose[100],
+    borderColor: Colors.rose[200],
     borderWidth: 1,
     borderRadius: 10,
     padding: 10,
     gap: 8,
   },
   warningBoxTitle: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '800',
-    color: '#fda4af',
+    color: Colors.rose[700],
   },
   warningBoxText: {
-    fontSize: 10,
-    color: Colors.slate[300],
-    lineHeight: 15,
+    fontSize: 11,
+    color: Colors.text.body,
+    lineHeight: 16,
     marginTop: 2,
   },
   warningBoxUrdu: {
-    fontSize: 11,
-    color: '#fecdd3',
-    lineHeight: 16,
+    fontSize: 11.5,
+    color: Colors.rose[700],
+    lineHeight: 18,
     textAlign: 'right',
     marginTop: 4,
   },
   textArea: {
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.slate[700],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 10,
     padding: 12,
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 14,
   },
   charCount: {
     fontSize: 10,
@@ -1221,9 +1223,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   modalTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   modalOption: {
     flexDirection: 'row',
@@ -1232,7 +1234,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
+    borderBottomColor: Colors.surface.border,
   },
   modalOptionSelected: {
     backgroundColor: 'rgba(225, 29, 116, 0.1)',

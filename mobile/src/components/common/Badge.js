@@ -13,39 +13,39 @@ export default function Badge({
     switch (variant) {
       case 'success':
         return {
-          bg: 'rgba(16, 185, 129, 0.15)',
-          border: 'rgba(16, 185, 129, 0.4)',
-          text: Colors.emerald[400],
+          bg: '#ECFDF5',
+          border: '#C6EBD8',
+          text: '#166545',
         };
       case 'info':
         return {
-          bg: 'rgba(6, 182, 212, 0.15)',
-          border: 'rgba(6, 182, 212, 0.4)',
-          text: Colors.cyan ? Colors.cyan[300] || Colors.cyan[400] : '#67E8F9',
+          bg: '#EFF9FA',
+          border: '#CBEAF0',
+          text: '#0B5F73',
         };
       case 'gold':
         return {
-          bg: 'rgba(245, 158, 11, 0.15)',
-          border: 'rgba(245, 158, 11, 0.4)',
-          text: Colors.gold[400],
+          bg: '#FFF7DF',
+          border: '#F3DC94',
+          text: '#7A5600',
         };
       case 'magenta':
         return {
-          bg: 'rgba(225, 29, 116, 0.15)',
-          border: 'rgba(225, 29, 116, 0.4)',
-          text: Colors.magenta[400],
+          bg: '#FCE7F0',
+          border: '#F7C6DA',
+          text: '#9D1450',
         };
       case 'danger':
         return {
-          bg: 'rgba(244, 63, 94, 0.15)',
-          border: 'rgba(244, 63, 94, 0.4)',
-          text: Colors.rose[400],
+          bg: '#FFF1F2',
+          border: '#FECDD3',
+          text: '#BE123C',
         };
       default:
         return {
-          bg: Colors.navy[800],
-          border: Colors.slate[700],
-          text: Colors.slate[300],
+          bg: '#F5EFFA',
+          border: '#E0D2EC',
+          text: '#3D1756',
         };
     }
   };

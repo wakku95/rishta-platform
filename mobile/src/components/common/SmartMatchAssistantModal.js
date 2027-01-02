@@ -189,7 +189,7 @@ function renderFormattedText(text, isUser) {
   return tokens.map((token, idx) => {
     if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
       return (
-        <Text key={idx} style={{ fontWeight: '800', color: Colors.white }}>
+        <Text key={idx} style={{ fontWeight: '800', color: Colors.text.primary }}>
           {token.slice(2, -2)}
         </Text>
       );
@@ -706,11 +706,11 @@ export default function SmartMatchAssistantModal({
           : { bottom: 0 },
       ]}
     >
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+      <StatusBar barStyle="light-content" backgroundColor="#6B2F8F" />
 
       {/* Header */}
       <LinearGradient
-        colors={['#BE185D', '#DB2777', '#7C3AED']}
+        colors={['#6B2F8F', '#B4175A']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.header}
@@ -1128,8 +1128,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   profileCodeText: {
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.brand.purpleDark,
+    fontSize: 13.5,
     fontWeight: '800',
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
@@ -1193,15 +1193,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(147,51,234,0.18)',
+    backgroundColor: Colors.surface.header,
     borderWidth: 1,
-    borderColor: 'rgba(168,85,247,0.4)',
+    borderColor: Colors.surface.iconBorder,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 12,
   },
   actionPillText: {
-    color: Colors.purple[200],
+    color: Colors.brand.purple,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1236,14 +1236,14 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    backgroundColor: Colors.navy[800],
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    backgroundColor: Colors.surface.canvas,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: Platform.OS === 'ios' ? 10 : 8,
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 13.5,
   },
   sendBtnWrap: {
     borderRadius: 12,

@@ -10,6 +10,7 @@ export default function GenderAvatar({
   gender = 'female',
   size = 48,
   photoUrl = null,
+  circular = true,
   style,
 }) {
   const isMale = String(gender).toLowerCase() === 'male';
@@ -18,7 +19,7 @@ export default function GenderAvatar({
     ? require('../../../assets/male_avatar.png')
     : require('../../../assets/female_avatar.png');
 
-  const borderRadius = Math.round(size * 0.28);
+  const borderRadius = circular ? Math.round(size / 2) : Math.round(size * 0.28);
 
   return (
     <View
@@ -28,8 +29,8 @@ export default function GenderAvatar({
           width: size,
           height: size,
           borderRadius,
-          borderColor: isMale ? 'rgba(16, 185, 129, 0.4)' : 'rgba(244, 63, 94, 0.4)',
-          backgroundColor: isMale ? 'rgba(6, 78, 59, 0.25)' : 'rgba(136, 19, 55, 0.25)',
+          borderColor: Colors.surface.borderStrong,
+          backgroundColor: Colors.white,
         },
         style,
       ]}
@@ -39,7 +40,7 @@ export default function GenderAvatar({
         style={{
           width: size - 4,
           height: size - 4,
-          borderRadius: borderRadius - 2,
+          borderRadius: Math.max(0, borderRadius - 2),
         }}
         resizeMode="cover"
       />
@@ -49,7 +50,7 @@ export default function GenderAvatar({
 
 const styles = StyleSheet.create({
   avatarContainer: {
-    borderWidth: 1.5,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

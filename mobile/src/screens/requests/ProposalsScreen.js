@@ -915,7 +915,7 @@ export default function ProposalsScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       <View style={styles.header}>
         <Text style={styles.title}>Rishta Proposals</Text>
@@ -1400,16 +1400,16 @@ export default function ProposalsScreen({ navigation, route }) {
                       gap: 8,
                     }}
                   >
-                    <Ionicons name="alert-circle" size={18} color={Colors.amber?.[400] || '#fbbf24'} style={{ marginTop: 1 }} />
+                    <Ionicons name="alert-circle" size={18} color="#92400E" style={{ marginTop: 1 }} />
                     <View style={{ flex: 1, gap: 4 }}>
-                      <Text style={{ color: Colors.amber?.[200] || '#fde68a', fontSize: 12, fontWeight: '700' }}>
+                      <Text style={{ color: '#7A5600', fontSize: 12.5, fontWeight: '800' }}>
                         Profile Updated After Proposal / اہم اطلاع
                       </Text>
-                      <Text style={{ color: '#fef3c7', fontSize: 11.5, lineHeight: 16 }}>
+                      <Text style={{ color: '#29243A', fontSize: 12.5, fontWeight: '500', lineHeight: 18 }}>
                         {item.receiver_profile_change_warning.summary}
                       </Text>
                       {item.receiver_profile_change_warning.summary_ur ? (
-                        <Text style={{ color: '#fde68a', fontSize: 11.5, lineHeight: 18, textAlign: 'right' }}>
+                        <Text style={{ color: '#514B5D', fontSize: 12.5, fontWeight: '600', lineHeight: 20, textAlign: 'right' }}>
                           {item.receiver_profile_change_warning.summary_ur}
                         </Text>
                       ) : null}
@@ -1703,8 +1703,8 @@ export default function ProposalsScreen({ navigation, route }) {
                     activeOpacity={0.75}
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1 }}>
-                      <Ionicons name="chatbubbles-outline" size={16} color={Colors.cyan[400]} />
-                      <Text style={{ fontSize: 12, fontWeight: '800', color: Colors.cyan[200] }}>
+                      <Ionicons name="chatbubbles-outline" size={16} color={Colors.brand.purple} />
+                      <Text style={{ fontSize: 13, fontWeight: '800', color: Colors.brand.purpleDark }}>
                         {item.chat_summary?.unread_count > 0
                           ? `${item.chat_summary.unread_count} New Reply • Open Q&A Chat`
                           : !isSender && item.status === 'pending'
@@ -1714,12 +1714,10 @@ export default function ProposalsScreen({ navigation, route }) {
                     </View>
                     <View
                       style={{
-                        backgroundColor: 'rgba(15, 23, 42, 0.7)',
+                        backgroundColor: Colors.brand.purple,
                         borderRadius: 8,
                         paddingHorizontal: 8,
                         paddingVertical: 3,
-                        borderWidth: 1,
-                        borderColor: 'rgba(6, 182, 212, 0.3)',
                       }}
                     >
                       <Text style={{ fontSize: 10.5, fontWeight: '800', color: Colors.white }}>
@@ -2115,14 +2113,14 @@ export default function ProposalsScreen({ navigation, route }) {
         onRequestClose={() => setAcceptModalOpen(false)}
       >
         <SafeAreaView style={[styles.modalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setAcceptModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.modalTitle}>Accept Proposal & Respond</Text>
@@ -2268,14 +2266,14 @@ export default function ProposalsScreen({ navigation, route }) {
         onRequestClose={() => setReplyModalOpen(false)}
       >
         <SafeAreaView style={[styles.modalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setReplyModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.modalTitle}>Answer Candidate's Questions</Text>
@@ -2344,14 +2342,14 @@ export default function ProposalsScreen({ navigation, route }) {
         onRequestClose={() => setEditModalOpen(false)}
       >
         <SafeAreaView style={[styles.modalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setEditModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.modalTitle}>Edit Proposal / تجویز میں ترمیم</Text>
@@ -2430,14 +2428,14 @@ export default function ProposalsScreen({ navigation, route }) {
         onRequestClose={() => setContactModalOpen(false)}
       >
         <SafeAreaView style={[styles.modalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setContactModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.modalTitle}>Mutual Contact Unlock</Text>
@@ -2464,16 +2462,16 @@ export default function ProposalsScreen({ navigation, route }) {
                   gap: 8,
                 }}
               >
-                <Ionicons name="alert-circle" size={18} color={Colors.amber?.[400] || '#fbbf24'} style={{ marginTop: 1 }} />
+                <Ionicons name="alert-circle" size={18} color="#92400E" style={{ marginTop: 1 }} />
                 <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={{ color: Colors.amber?.[200] || '#fde68a', fontSize: 12, fontWeight: '700' }}>
+                  <Text style={{ color: '#7A5600', fontSize: 12.5, fontWeight: '800' }}>
                     Profile Details Updated / پروفائل تفصیلات میں تبدیلی
                   </Text>
-                  <Text style={{ color: '#fef3c7', fontSize: 11.5, lineHeight: 16 }}>
+                  <Text style={{ color: '#29243A', fontSize: 12.5, fontWeight: '500', lineHeight: 18 }}>
                     {unlockStatus.profile_change_warning.summary}
                   </Text>
                   {unlockStatus.profile_change_warning.summary_ur ? (
-                    <Text style={{ color: '#fde68a', fontSize: 11.5, lineHeight: 18, textAlign: 'right' }}>
+                    <Text style={{ color: '#514B5D', fontSize: 12.5, fontWeight: '600', lineHeight: 20, textAlign: 'right' }}>
                       {unlockStatus.profile_change_warning.summary_ur}
                     </Text>
                   ) : null}
@@ -2501,7 +2499,7 @@ export default function ProposalsScreen({ navigation, route }) {
 
                 <View style={styles.contactItemRow}>
                   <Text style={styles.contactItemLabel}>Candidate / Family Name:</Text>
-                  <Text style={[styles.contactItemVal, { color: Colors.white }]}>
+                  <Text style={[styles.contactItemVal, { color: Colors.text.primary }]}>
                     {contactData.name || contactData.guardian_name || 'Candidate Family'}
                   </Text>
                 </View>
@@ -2514,7 +2512,7 @@ export default function ProposalsScreen({ navigation, route }) {
                 {(contactData.guardian_name || contactData.contact?.guardian_name) ? (
                   <View style={styles.contactItemRow}>
                     <Text style={styles.contactItemLabel}>Guardian / سرپرست:</Text>
-                    <Text style={[styles.contactItemVal, { color: Colors.white }]}>
+                    <Text style={[styles.contactItemVal, { color: Colors.text.primary }]}>
                       {contactData.guardian_name || contactData.contact?.guardian_name}
                     </Text>
                   </View>
@@ -2608,7 +2606,7 @@ export default function ProposalsScreen({ navigation, route }) {
             ) : unlockStatus?.is_paid && !unlockStatus?.my_verified ? (
               <View style={styles.contactLockedCard}>
                 <Ionicons name="phone-portrait-outline" size={36} color={Colors.magenta[400]} style={{ alignSelf: 'center', marginBottom: 10 }} />
-                <Text style={[styles.contactLockedTitle, { color: Colors.white }]}>
+                <Text style={[styles.contactLockedTitle, { color: Colors.text.primary }]}>
                   Verify Mobile / WhatsApp • رابطہ نمبر کی تصدیق
                 </Text>
                 <Text style={styles.contactLockedDesc}>
@@ -2697,7 +2695,7 @@ export default function ProposalsScreen({ navigation, route }) {
             ) : (!contactTarget?.is_sender && unlockStatus?.my_role !== 'sender' && !receiverWantsToPay) ? (
               <View style={styles.contactLockedCard}>
                 <Ionicons name="hourglass-outline" size={36} color={Colors.cyan[400]} style={{ alignSelf: 'center', marginBottom: 10 }} />
-                <Text style={[styles.contactLockedTitle, { color: Colors.white }]}>
+                <Text style={[styles.contactLockedTitle, { color: Colors.text.primary }]}>
                   Waiting for Sender&apos;s Payment / ادائیگی کا انتظار
                 </Text>
                 <Text style={styles.contactLockedDesc}>
@@ -2938,13 +2936,13 @@ export default function ProposalsScreen({ navigation, route }) {
         onRequestClose={() => setViewerModalOpen(false)}
       >
         <SafeAreaView style={[styles.modalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setViewerModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.modalTitle}>Protected Photo Viewer</Text>
@@ -2975,7 +2973,7 @@ export default function ProposalsScreen({ navigation, route }) {
             ) : viewerError ? (
               <View style={[styles.photoViewerContainer, { padding: 24, gap: 10 }]}>
                 <Ionicons name="alert-circle" size={40} color={Colors.rose[400]} />
-                <Text style={{ color: Colors.white, fontSize: 14, fontWeight: '700', textAlign: 'center' }}>
+                <Text style={{ color: Colors.text.primary, fontSize: 14, fontWeight: '700', textAlign: 'center' }}>
                   Unable to View Photo
                 </Text>
                 <Text style={{ color: Colors.slate[300], fontSize: 12, textAlign: 'center', lineHeight: 18 }}>
@@ -3129,13 +3127,13 @@ export default function ProposalsScreen({ navigation, route }) {
         onRequestClose={() => setPhotoModalOpen(false)}
       >
         <SafeAreaView style={[styles.modalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setPhotoModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.modalTitle}>Upload Proposal Photo</Text>
@@ -3216,14 +3214,14 @@ export default function ProposalsScreen({ navigation, route }) {
         onRequestClose={() => setAssistedReplyModalOpen(false)}
       >
         <SafeAreaView style={[styles.modalContainer, { paddingTop: modalTopPadding }]}>
-          <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+          <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
           <View style={styles.modalHeader}>
             <TouchableOpacity
               onPress={() => setAssistedReplyModalOpen(false)}
               style={styles.modalCloseBtn}
             >
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.text.primary} />
             </TouchableOpacity>
             <View style={{ flex: 1, marginLeft: 10 }}>
               <Text style={styles.modalTitle}>Reply to Matchmaker</Text>
@@ -3253,11 +3251,11 @@ export default function ProposalsScreen({ navigation, route }) {
               )}
 
               {selectedAssistedInquiry?.admin_message && (
-                <View style={[styles.receivedQuestionsCard, { borderColor: 'rgba(168, 85, 247, 0.35)', backgroundColor: 'rgba(88, 28, 135, 0.2)' }]}>
-                  <Text style={[styles.receivedQuestionsHeader, { color: Colors.purple?.[300] || '#d8b4fe' }]}>
+                <View style={[styles.receivedQuestionsCard, { borderColor: Colors.surface.borderStrong, backgroundColor: Colors.surface.header }]}>
+                  <Text style={[styles.receivedQuestionsHeader, { color: Colors.brand.purple }]}>
                     Matchmaker Message / کوآرڈینیٹر کا پیغام:
                   </Text>
-                  <Text style={[styles.receivedItemText, { color: Colors.purple?.[100] || '#f3e8ff' }]}>
+                  <Text style={[styles.receivedItemText, { color: Colors.text.primary }]}>
                     "{selectedAssistedInquiry.admin_message}"
                   </Text>
                 </View>
@@ -3348,7 +3346,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     letterSpacing: -0.5,
   },
   subtitle: {
@@ -3389,17 +3387,17 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   tabCountBadge: {
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.header,
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: Colors.surface.iconBorder,
   },
   tabCountText: {
     fontSize: 10,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
   },
   filterChipScroll: {
     paddingTop: 8,
@@ -3479,7 +3477,7 @@ const styles = StyleSheet.create({
   metaTextClickable: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
   },
   copyPill: {
     backgroundColor: Colors.navy[900],
@@ -3491,7 +3489,7 @@ const styles = StyleSheet.create({
   metaText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   subMetaText: {
     fontSize: 11,
@@ -3536,24 +3534,24 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   threadItemBox: {
-    backgroundColor: Colors.navy[950],
-    borderRadius: 10,
-    padding: 9,
+    backgroundColor: Colors.surface.header,
+    borderRadius: 12,
+    padding: 11,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.iconBorder,
   },
   threadItemLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.slate[400],
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: Colors.brand.purple,
     textTransform: 'uppercase',
-    marginBottom: 3,
+    marginBottom: 4,
   },
   threadItemText: {
-    fontSize: 12,
-    color: Colors.slate[200],
-    lineHeight: 17,
-    fontStyle: 'italic',
+    fontSize: 13.5,
+    fontWeight: '500',
+    color: Colors.text.primary,
+    lineHeight: 20,
   },
   actionRow: {
     flexDirection: 'row',
@@ -3633,9 +3631,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   mutualStageTitle: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   mutualStageSubtitle: {
     fontSize: 11,
@@ -3750,24 +3748,24 @@ const styles = StyleSheet.create({
   },
   messageBox: {
     marginTop: 8,
-    padding: 10,
-    backgroundColor: Colors.navy[900],
-    borderRadius: 10,
+    padding: 11,
+    backgroundColor: Colors.surface.header,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.iconBorder,
   },
   messageLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.slate[400],
-    marginBottom: 2,
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: Colors.brand.purple,
+    marginBottom: 3,
     textTransform: 'uppercase',
   },
   messageText: {
-    fontSize: 12,
-    color: Colors.slate[200],
-    lineHeight: 17,
-    fontStyle: 'italic',
+    fontSize: 13.5,
+    fontWeight: '500',
+    color: Colors.text.primary,
+    lineHeight: 20,
   },
   coordinatorNoteBox: {
     flexDirection: 'row',
@@ -3803,9 +3801,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     textAlign: 'center',
   },
   emptySubtitle: {
@@ -3837,9 +3835,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalTitle: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   modalUrduTitle: {
     fontSize: 11,
@@ -3871,9 +3869,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   targetName: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: Colors.brand.purpleDark,
   },
   targetSubtitle: {
     fontSize: 11,
@@ -3923,9 +3921,9 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   fieldLabel: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   fieldUrduLabel: {
     fontSize: 11,
@@ -3933,13 +3931,13 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   textArea: {
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.card,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     padding: 12,
-    color: Colors.white,
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 14,
     minHeight: 70,
     lineHeight: 18,
   },
@@ -3985,9 +3983,9 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.navy[800],
   },
   contactTitle: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   contactItemRow: {
     gap: 2,
@@ -4062,9 +4060,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   bankDetailVal: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   copyBtn: {
     flexDirection: 'row',
@@ -4366,7 +4364,7 @@ const styles = StyleSheet.create({
   coverTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     textAlign: 'center',
   },
   coverSubtitle: {
@@ -4470,11 +4468,11 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   assistedThreadBox: {
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    backgroundColor: Colors.surface.header,
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: Colors.surface.border,
     gap: 8,
     marginTop: 8,
   },
@@ -4512,24 +4510,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   assistedAdminSender: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: Colors.purple?.[300] || '#d8b4fe',
+    color: Colors.brand.purple,
   },
   assistedUserSender: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: Colors.emerald?.[300] || '#6ee7b7',
+    color: Colors.emerald[700],
   },
   assistedMsgTime: {
-    fontSize: 9,
-    color: Colors.slate[400],
+    fontSize: 10,
+    color: Colors.text.secondary,
   },
   assistedMsgText: {
-    fontSize: 12,
-    color: Colors.slate[200],
-    lineHeight: 18,
-    fontStyle: 'italic',
+    fontSize: 13,
+    color: Colors.text.primary,
+    lineHeight: 19,
   },
   assistedAwaitingBadge: {
     flexDirection: 'row',
@@ -4543,11 +4540,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   assistedAwaitingText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
-    color: '#fbbf24',
+    color: '#7A5600',
     flex: 1,
-    lineHeight: 15,
+    lineHeight: 16,
   },
   creditUnlockCard: {
     backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -4573,9 +4570,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   creditUnlockTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   creditUnlockBadge: {
     fontSize: 11,
@@ -4633,9 +4630,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   chatInboxTitle: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     flexShrink: 1,
   },
   chatStatusChip: {
@@ -4674,11 +4671,12 @@ const styles = StyleSheet.create({
   },
   chatInboxPreview: {
     flex: 1,
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.text.body,
   },
   chatInboxPreviewUnread: {
-    color: Colors.white,
+    color: Colors.text.primary,
     fontWeight: '700',
   },
   chatUnreadBadge: {
@@ -4723,7 +4721,7 @@ const styles = StyleSheet.create({
   accordionCodeText: {
     fontSize: 15,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
     letterSpacing: 0.3,
   },
   accordionMetaRow: {

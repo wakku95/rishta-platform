@@ -133,12 +133,12 @@ export default function ProposalChatModal({
       onRequestClose={onClose}
     >
       <SafeAreaView style={[styles.container, { paddingTop: modalTopPadding }]}>
-        <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <Ionicons name="close" size={22} color={Colors.white} />
+            <Ionicons name="close" size={22} color={Colors.text.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Text style={styles.headerTitle} numberOfLines={1}>
@@ -150,7 +150,7 @@ export default function ProposalChatModal({
             </Text>
           </View>
           <TouchableOpacity onPress={loadMessages} style={styles.refreshBtn} disabled={loading}>
-            <Ionicons name="refresh" size={18} color={Colors.cyan[400]} />
+            <Ionicons name="refresh" size={18} color={Colors.brand.purple} />
           </TouchableOpacity>
         </View>
 
@@ -192,7 +192,7 @@ export default function ProposalChatModal({
               style={styles.photoShortcutPill}
               activeOpacity={0.78}
             >
-              <Ionicons name="camera-outline" size={14} color={Colors.cyan[200]} />
+              <Ionicons name="camera-outline" size={14} color="#0B5F73" />
               <Text style={styles.photoShortcutText}>Photo</Text>
             </TouchableOpacity>
           )}
@@ -399,21 +399,24 @@ export default function ProposalChatModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: '#FBF8FC',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
+    backgroundColor: Colors.surface.card,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
+    borderBottomColor: Colors.surface.border,
   },
   closeBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: Colors.navy[850],
+    backgroundColor: Colors.surface.header,
+    borderWidth: 1,
+    borderColor: Colors.surface.iconBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -421,18 +424,20 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: Colors.navy[850],
+    backgroundColor: Colors.surface.header,
+    borderWidth: 1,
+    borderColor: Colors.surface.iconBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   headerSub: {
-    fontSize: 11,
-    color: Colors.slate[400],
+    fontSize: 11.5,
+    color: Colors.text.secondary,
     marginTop: 1,
   },
   quotaBanner: {
@@ -443,25 +448,25 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   quotaBannerNormal: {
-    backgroundColor: 'rgba(6, 182, 212, 0.14)',
-    borderBottomColor: 'rgba(6, 182, 212, 0.35)',
+    backgroundColor: '#EFF9FA',
+    borderBottomColor: '#CBEAF0',
   },
   quotaBannerLow: {
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
-    borderBottomColor: 'rgba(245, 158, 11, 0.35)',
+    backgroundColor: '#FFF7DF',
+    borderBottomColor: '#F3DC94',
   },
   quotaBannerEmpty: {
-    backgroundColor: 'rgba(244, 63, 94, 0.14)',
-    borderBottomColor: 'rgba(244, 63, 94, 0.35)',
+    backgroundColor: '#FFF1F2',
+    borderBottomColor: '#FECDD3',
   },
   quotaTitle: {
     fontSize: 13.5,
     fontWeight: '900',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   quotaUrdu: {
-    fontSize: 11,
-    color: Colors.slate[300],
+    fontSize: 11.5,
+    color: Colors.text.body,
     marginTop: 2,
   },
   photoShortcutPill: {
@@ -472,44 +477,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 10,
-    backgroundColor: 'rgba(6, 182, 212, 0.2)',
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.45)',
+    borderColor: '#CBEAF0',
   },
   photoShortcutText: {
     fontSize: 11,
     fontWeight: '800',
-    color: Colors.cyan[200],
+    color: '#0B5F73',
   },
   scrollBody: {
     padding: 14,
     paddingBottom: 24,
   },
   initialQuestionCard: {
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
-    borderRadius: 12,
-    padding: 12,
+    borderColor: Colors.surface.borderStrong,
+    borderLeftWidth: 3.5,
+    borderLeftColor: Colors.brand.purple,
+    borderRadius: 14,
+    padding: 13,
     marginBottom: 14,
   },
   initialLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '800',
-    color: Colors.magenta[400],
-    marginBottom: 4,
+    color: Colors.brand.purple,
+    marginBottom: 5,
+    letterSpacing: 0.4,
   },
   initialIntro: {
-    fontSize: 12,
-    color: Colors.slate[300],
-    marginBottom: 4,
-    lineHeight: 17,
+    fontSize: 13,
+    color: Colors.text.body,
+    fontWeight: '500',
+    marginBottom: 5,
+    lineHeight: 19,
   },
   initialQuestion: {
-    fontSize: 12.5,
-    color: Colors.cyan[200],
-    fontStyle: 'italic',
-    lineHeight: 18,
+    fontSize: 14,
+    color: Colors.text.primary,
+    fontWeight: '700',
+    lineHeight: 21,
   },
   centerBox: {
     alignItems: 'center',
@@ -557,25 +566,26 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bubbleMine: {
-    backgroundColor: 'rgba(225, 29, 116, 0.22)',
-    borderColor: 'rgba(225, 29, 116, 0.45)',
+    backgroundColor: '#F5EFFA',
+    borderColor: '#D9C6E8',
   },
   bubbleOther: {
-    backgroundColor: Colors.navy[850],
-    borderColor: Colors.navy[750],
+    backgroundColor: Colors.white,
+    borderColor: Colors.surface.border,
   },
   bubblePending: {
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
-    borderColor: 'rgba(245, 158, 11, 0.4)',
+    backgroundColor: '#FFF7DF',
+    borderColor: '#F3DC94',
   },
   bubbleRejected: {
-    backgroundColor: 'rgba(244, 63, 94, 0.14)',
-    borderColor: 'rgba(244, 63, 94, 0.4)',
+    backgroundColor: '#FFF1F2',
+    borderColor: '#FECDD3',
   },
   bubbleText: {
-    fontSize: 13,
-    color: Colors.white,
-    lineHeight: 19,
+    fontSize: 14.5,
+    fontWeight: '500',
+    color: Colors.text.primary,
+    lineHeight: 21,
   },
   bubbleStatusRow: {
     flexDirection: 'row',
@@ -584,24 +594,26 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingTop: 5,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(245, 158, 11, 0.25)',
+    borderTopColor: Colors.surface.aboutBorder,
   },
   bubblePendingText: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: '700',
-    color: Colors.gold[400],
+    color: Colors.surface.aboutLabel,
   },
   bubbleRejectedText: {
-    fontSize: 10.5,
-    color: Colors.rose[300],
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.rose[700],
     marginTop: 6,
     paddingTop: 5,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(244, 63, 94, 0.25)',
+    borderTopColor: Colors.rose[200],
   },
   bubbleMeta: {
-    fontSize: 10,
-    color: Colors.slate[500],
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.text.secondary,
     marginTop: 3,
     marginHorizontal: 4,
   },
@@ -609,61 +621,63 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: 'rgba(245, 158, 11, 0.14)',
+    backgroundColor: '#FFF7DF',
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderColor: '#F3DC94',
     borderRadius: 10,
     padding: 10,
     marginTop: 8,
   },
   infoBoxText: {
     flex: 1,
-    fontSize: 11.5,
-    color: Colors.amber[200],
-    lineHeight: 16,
+    fontSize: 12,
+    color: '#7A5600',
+    fontWeight: '600',
+    lineHeight: 17,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: 'rgba(244, 63, 94, 0.14)',
+    backgroundColor: '#FFF1F2',
     borderWidth: 1,
-    borderColor: 'rgba(244, 63, 94, 0.35)',
+    borderColor: '#FECDD3',
     borderRadius: 10,
     padding: 10,
     marginTop: 8,
   },
   errorBoxText: {
     flex: 1,
-    fontSize: 11.5,
-    color: Colors.rose[300],
-    lineHeight: 16,
+    fontSize: 12,
+    color: '#BE123C',
+    fontWeight: '600',
+    lineHeight: 17,
   },
   composerWrap: {
     paddingHorizontal: 14,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: Colors.navy[800],
-    backgroundColor: Colors.navy[900],
+    borderTopColor: Colors.surface.border,
+    backgroundColor: Colors.surface.card,
   },
   privacyHint: {
-    fontSize: 10,
-    color: Colors.slate[400],
+    fontSize: 11,
+    color: Colors.text.secondary,
     marginBottom: 8,
-    lineHeight: 14,
+    lineHeight: 15,
   },
   quickReplyChip: {
-    backgroundColor: Colors.navy[850],
+    backgroundColor: Colors.surface.header,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.35)',
+    borderColor: Colors.surface.iconBorder,
     borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   quickReplyChipText: {
-    fontSize: 10.5,
-    color: Colors.cyan[200],
-    fontWeight: '600',
+    fontSize: 11,
+    color: Colors.brand.purple,
+    fontWeight: '700',
   },
   inputRow: {
     flexDirection: 'row',
@@ -674,25 +688,25 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 42,
     maxHeight: 100,
-    backgroundColor: Colors.navy[950],
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    backgroundColor: Colors.surface.canvas,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 13,
-    color: Colors.white,
+    fontSize: 14,
+    color: Colors.text.primary,
   },
   sendBtn: {
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: Colors.magenta[500],
+    backgroundColor: Colors.brand.purple,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sendBtnDisabled: {
-    backgroundColor: Colors.navy[750],
+    backgroundColor: '#DFD8E8',
   },
   composerFooter: {
     flexDirection: 'row',
@@ -710,18 +724,19 @@ const styles = StyleSheet.create({
     color: Colors.emerald[400],
   },
   blockedBox: {
-    backgroundColor: Colors.navy[850],
+    backgroundColor: Colors.surface.aboutBg,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.aboutBorder,
     borderRadius: 12,
     padding: 12,
     alignItems: 'center',
   },
   blockedText: {
-    fontSize: 12,
-    color: Colors.slate[300],
+    fontSize: 13,
+    fontWeight: '600',
+    color: Colors.text.primary,
     textAlign: 'center',
     marginTop: 6,
-    lineHeight: 17,
+    lineHeight: 19,
   },
 });

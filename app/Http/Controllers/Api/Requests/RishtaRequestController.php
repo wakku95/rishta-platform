@@ -1140,11 +1140,20 @@ class RishtaRequestController extends Controller
             );
         }
 
-        $rishtaRequest->update([
+        $cancelData = [
             'status' => RishtaRequest::STATUS_CANCELLED,
             'active_pair_hash' => null, // Free active pair slot
             'cancelled_at' => Carbon::now(),
-        ]);
+        ];
+
+        if (in_array($rishtaRequest->admin_status, [
+            RishtaRequest::ADMIN_STATUS_PENDING,
+            RishtaRequest::ADMIN_STATUS_NEEDS_REVISION,
+        ], true)) {
+            $cancelData['admin_status'] = RishtaRequest::ADMIN_STATUS_REJECTED;
+        }
+
+        $rishtaRequest->update($cancelData);
 
         $rishtaRequest->load(['sender.profile', 'receiver.profile']);
         event(new RishtaRequestCancelled($rishtaRequest));

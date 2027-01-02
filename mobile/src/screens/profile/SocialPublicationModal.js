@@ -98,7 +98,7 @@ export default function SocialPublicationModal({ visible, onClose }) {
               <Text style={styles.subtitle}>Facebook & Instagram Matrimonial Sharing</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={Colors.white} />
+              <Ionicons name="close" size={22} color={Colors.text.primary} />
             </TouchableOpacity>
           </View>
 
@@ -113,7 +113,7 @@ export default function SocialPublicationModal({ visible, onClose }) {
                 <View style={styles.statusBox}>
                   <Ionicons name="information-circle" size={16} color={Colors.cyan[400]} />
                   <Text style={styles.statusText}>
-                    Status: <Text style={{ fontWeight: '800', color: Colors.white }}>{String(latestRequest.status).toUpperCase()}</Text>
+                    Status: <Text style={{ fontWeight: '800', color: Colors.text.primary }}>{String(latestRequest.status).toUpperCase()}</Text>
                   </Text>
                 </View>
               )}
@@ -144,7 +144,7 @@ export default function SocialPublicationModal({ visible, onClose }) {
                     size={18}
                     color={platforms.includes('facebook') ? '#3B82F6' : Colors.slate[400]}
                   />
-                  <Text style={[styles.platformText, platforms.includes('facebook') && { color: Colors.white }]}>
+                  <Text style={[styles.platformText, platforms.includes('facebook') && { color: Colors.brand.purpleDark, fontWeight: '700' }]}>
                     Facebook Page
                   </Text>
                 </TouchableOpacity>
@@ -156,9 +156,9 @@ export default function SocialPublicationModal({ visible, onClose }) {
                   <Ionicons
                     name={platforms.includes('instagram') ? 'checkbox' : 'square-outline'}
                     size={18}
-                    color={platforms.includes('instagram') ? '#F43F8E' : Colors.slate[400]}
+                    color={platforms.includes('instagram') ? '#C81E5A' : Colors.text.secondary}
                   />
-                  <Text style={[styles.platformText, platforms.includes('instagram') && { color: Colors.white }]}>
+                  <Text style={[styles.platformText, platforms.includes('instagram') && { color: Colors.brand.purpleDark, fontWeight: '700' }]}>
                     Instagram Page
                   </Text>
                 </TouchableOpacity>
@@ -232,9 +232,9 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.navy[800],
   },
   title: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   subtitle: {
     fontSize: 11,
@@ -286,15 +286,15 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   infoPrivacy: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#a7f3d0',
+    color: '#166545',
     marginTop: 6,
   },
   label: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
     marginTop: 4,
   },
   platformRow: {

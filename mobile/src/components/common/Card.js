@@ -8,15 +8,15 @@ export default function Card({ children, style }) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Colors.navy[850],
-    borderRadius: 16,
+    backgroundColor: Colors.surface.card,
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
+    borderColor: Colors.surface.border,
+    shadowColor: '#6B2F8F',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
     elevation: 3,
   },
 });

@@ -145,7 +145,7 @@ export default function MyProfileScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.canvas} />
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom + 80, 100) }]}
@@ -572,7 +572,7 @@ export default function MyProfileScreen({ navigation }) {
                 <Text style={styles.previewModalSubtitle}>How other families see your profile card</Text>
               </View>
               <TouchableOpacity onPress={() => setPreviewModalOpen(false)} style={styles.previewCloseBtn}>
-                <Ionicons name="close" size={22} color={Colors.white} />
+                <Ionicons name="close" size={22} color={Colors.text.primary} />
               </TouchableOpacity>
             </View>
 
@@ -677,9 +677,9 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   userName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   userEmail: {
     fontSize: 12,
@@ -787,15 +787,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 158, 11, 0.15)',
   },
   visibilityTitle: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   visibilitySubtitle: {
-    fontSize: 11,
-    color: Colors.slate[400],
+    fontSize: 11.5,
+    color: Colors.text.secondary,
     marginTop: 2,
-    lineHeight: 15,
+    lineHeight: 16,
   },
   visibilityBtn: {
     paddingHorizontal: 12,
@@ -806,17 +806,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   visBtnHide: {
-    backgroundColor: 'rgba(244, 63, 94, 0.12)',
-    borderColor: 'rgba(244, 63, 94, 0.4)',
+    backgroundColor: Colors.rose[100],
+    borderColor: Colors.rose[200],
   },
   visBtnShow: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderColor: 'rgba(16, 185, 129, 0.4)',
+    backgroundColor: Colors.emerald[100],
+    borderColor: Colors.emerald[200],
   },
   visibilityBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: Colors.text.primary,
   },
   sectionTitle: {
     fontSize: 13,
@@ -851,9 +851,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   actionTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   actionSubtitle: {
     fontSize: 11,
@@ -922,9 +922,9 @@ const styles = StyleSheet.create({
     color: Colors.slate[300],
   },
   rowValue: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   settingsCard: {
     padding: 6,
@@ -944,8 +944,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   menuLabel: {
-    fontSize: 13,
-    color: Colors.white,
+    fontSize: 14,
+    color: Colors.text.primary,
     fontWeight: '600',
   },
   versionText: {
@@ -978,9 +978,9 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.navy[800],
   },
   previewModalTitle: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   previewModalSubtitle: {
     fontSize: 11,

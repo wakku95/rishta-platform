@@ -13,6 +13,7 @@ import {
 import { Colors } from '../../constants/colors';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
+import BackgroundShapes from '../../components/common/BackgroundShapes';
 import { authApi } from '../../api/auth';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -48,7 +49,8 @@ export default function ForgotPasswordScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.canvas} />
+      <BackgroundShapes variant="auth" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
@@ -61,13 +63,13 @@ export default function ForgotPasswordScreen({ navigation }) {
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
-            <Ionicons name="arrow-back" size={20} color={Colors.slate[300]} />
+            <Ionicons name="arrow-back" size={20} color={Colors.text.primary} />
             <Text style={styles.backText}>Back to Sign In</Text>
           </TouchableOpacity>
 
           <View style={styles.header}>
             <View style={styles.logoPill}>
-              <Ionicons name="key" size={20} color={Colors.magenta[400]} />
+              <Ionicons name="key" size={20} color={Colors.brand.purple} />
             </View>
             <Text style={styles.title}>Reset Password</Text>
             <Text style={styles.subtitle}>
@@ -116,7 +118,7 @@ export default function ForgotPasswordScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.canvas,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 6 : 4,
   },
   scrollContent: {
@@ -131,8 +133,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   backText: {
-    color: Colors.slate[300],
-    fontSize: 13,
+    color: Colors.text.primary,
+    fontSize: 14,
     fontWeight: '600',
   },
   header: {
@@ -142,9 +144,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(225, 29, 116, 0.15)',
+    backgroundColor: Colors.surface.header,
     borderWidth: 1,
-    borderColor: 'rgba(225, 29, 116, 0.3)',
+    borderColor: Colors.surface.iconBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -152,54 +154,60 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 13,
-    color: Colors.slate[400],
+    fontSize: 14,
+    color: Colors.text.secondary,
     marginTop: 4,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   successBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: Colors.emerald[100],
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: Colors.emerald[200],
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
   },
   successText: {
-    color: Colors.emerald[300],
-    fontSize: 12,
+    color: Colors.emerald[700],
+    fontSize: 13,
+    fontWeight: '600',
     flex: 1,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(244, 63, 94, 0.22)',
+    backgroundColor: Colors.rose[100],
     borderWidth: 1,
-    borderColor: Colors.rose[400],
+    borderColor: Colors.rose[200],
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,
   },
   errorText: {
-    color: '#FFE4E6',
+    color: Colors.rose[700],
     fontSize: 13,
     fontWeight: '600',
     flex: 1,
     lineHeight: 18,
   },
   form: {
-    backgroundColor: Colors.navy[850],
+    backgroundColor: Colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.border,
     borderRadius: 18,
     padding: 20,
+    shadowColor: '#6B2F8F',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 3,
   },
 });

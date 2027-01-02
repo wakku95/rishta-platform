@@ -175,7 +175,7 @@ export default function ShortlistScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.canvas} />
 
       <View style={styles.header}>
         <Text style={styles.title}>Shortlisted Rishtay</Text>
@@ -249,22 +249,26 @@ export default function ShortlistScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: '#FBF8FC',
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 6 : 4,
   },
   header: {
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 12,
+    backgroundColor: Colors.surface.card,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.surface.border,
   },
   title: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   subtitle: {
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: Colors.text.secondary,
     marginTop: 2,
   },
   centerContainer: {
@@ -286,21 +290,23 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: Colors.navy[800],
+    backgroundColor: Colors.surface.header,
+    borderWidth: 1,
+    borderColor: Colors.surface.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 17,
+    fontWeight: '800',
+    color: Colors.text.primary,
     marginBottom: 6,
   },
   emptySubtitle: {
-    fontSize: 13,
-    color: Colors.slate[400],
+    fontSize: 13.5,
+    color: Colors.text.secondary,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
   },
 });

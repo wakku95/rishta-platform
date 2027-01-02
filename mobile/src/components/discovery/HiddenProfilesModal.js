@@ -34,12 +34,12 @@ export default function HiddenProfilesModal({
       onRequestClose={onClose}
     >
       <SafeAreaView style={[styles.container, { paddingTop: modalTopPadding }]}>
-        <StatusBar barStyle="light-content" backgroundColor={Colors.navy[950]} />
+        <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
         {/* Modal Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <Ionicons name="close" size={24} color={Colors.white} />
+            <Ionicons name="close" size={24} color={Colors.text.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={styles.headerTitle}>Hidden Profiles / چھپائے گئے رشتے</Text>
@@ -115,7 +115,7 @@ export default function HiddenProfilesModal({
                       onPress={() => onUnhide(item)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name="arrow-undo-outline" size={14} color={Colors.magenta[300]} />
+                      <Ionicons name="arrow-undo-outline" size={14} color={Colors.brand.purple} />
                       <Text style={styles.unhideBtnText}>Show Back</Text>
                     </TouchableOpacity>
                   </View>
@@ -132,7 +132,7 @@ export default function HiddenProfilesModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: '#FBF8FC',
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0,
   },
   header: {
@@ -141,20 +141,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
-    backgroundColor: Colors.navy[950],
+    borderBottomColor: Colors.surface.border,
+    backgroundColor: Colors.surface.card,
   },
   closeBtn: {
     padding: 4,
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 16.5,
+    fontWeight: '800',
+    color: Colors.text.primary,
   },
   headerSubtitle: {
-    fontSize: 11,
-    color: Colors.slate[400],
+    fontSize: 12,
+    color: Colors.text.secondary,
     marginTop: 2,
   },
   listContent: {
@@ -162,10 +162,10 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   card: {
-    backgroundColor: Colors.navy[850] || '#172033',
-    borderRadius: 14,
+    backgroundColor: Colors.surface.card,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.border,
     padding: 12,
     marginBottom: 10,
   },
@@ -174,9 +174,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   codeText: {
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
   },
   typeBadge: {
     paddingHorizontal: 6,
@@ -184,29 +184,29 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   typeBadgeRegular: {
-    backgroundColor: 'rgba(236, 72, 153, 0.15)',
+    backgroundColor: Colors.surface.pinkBg,
     borderWidth: 1,
-    borderColor: 'rgba(236, 72, 153, 0.3)',
+    borderColor: '#F7C6DA',
   },
   typeBadgeAssisted: {
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+    backgroundColor: Colors.surface.aboutBg,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.3)',
+    borderColor: Colors.surface.aboutBorder,
   },
   typeBadgeText: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: '700',
     textTransform: 'uppercase',
   },
   typeBadgeTextRegular: {
-    color: Colors.magenta[300],
+    color: Colors.surface.pinkText,
   },
   typeBadgeTextAssisted: {
-    color: Colors.gold[400],
+    color: Colors.surface.aboutLabel,
   },
   demographicsText: {
-    fontSize: 11,
-    color: Colors.slate[300],
+    fontSize: 12,
+    color: Colors.text.body,
     marginTop: 3,
   },
   unhideBtn: {
@@ -216,14 +216,14 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: Colors.surface.header,
     borderWidth: 1,
-    borderColor: Colors.magenta[500],
+    borderColor: Colors.surface.iconBorder,
   },
   unhideBtnText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
-    color: Colors.magenta[300],
+    color: Colors.brand.purple,
   },
   centerContainer: {
     flex: 1,
@@ -232,8 +232,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    color: Colors.slate[400],
-    fontSize: 13,
+    color: Colors.text.secondary,
+    fontSize: 13.5,
   },
   emptyContainer: {
     flex: 1,
@@ -244,13 +244,13 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 17,
-    fontWeight: '700',
-    color: Colors.white,
+    fontWeight: '800',
+    color: Colors.text.primary,
   },
   emptySubtitle: {
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 13,
+    color: Colors.text.secondary,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
   },
 });

@@ -579,7 +579,7 @@ export default function MatchesScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       {/* Top Header */}
       <View style={styles.header}>
@@ -591,7 +591,7 @@ export default function MatchesScreen({ navigation }) {
                 style={styles.backButton}
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               >
-                <Ionicons name="arrow-back" size={22} color={Colors.white} />
+                <Ionicons name="arrow-back" size={22} color={Colors.text.primary} />
               </TouchableOpacity>
             )}
             <Image
@@ -601,7 +601,7 @@ export default function MatchesScreen({ navigation }) {
             />
             <View style={styles.brandTitleContainer}>
               <Text style={styles.brandTitle}>
-                Raabta<Text style={{ color: Colors.magenta[400] }}>Now</Text>
+                Raabta<Text style={{ color: Colors.brand.accent }}>Now</Text>
               </Text>
               <Text style={styles.headerSubtitle} numberOfLines={1}>
                 {!authenticated ? 'Guest Discovery' : 'Privacy Protected'}
@@ -620,7 +620,7 @@ export default function MatchesScreen({ navigation }) {
                 <Ionicons
                   name="eye-off-outline"
                   size={16}
-                  color={hiddenList.length > 0 ? Colors.white : Colors.slate[400]}
+                  color={hiddenList.length > 0 ? Colors.rose[600] : Colors.brand.purple}
                 />
                 <Text style={[styles.hiddenButtonText, hiddenList.length > 0 && styles.hiddenButtonTextActive]}>
                   Hidden {hiddenList.length > 0 ? `(${hiddenList.length})` : ''}
@@ -636,7 +636,7 @@ export default function MatchesScreen({ navigation }) {
               <Ionicons
                 name={activeFilterCount > 0 ? 'options' : 'options-outline'}
                 size={16}
-                color={activeFilterCount > 0 ? Colors.white : Colors.slate[300]}
+                color={activeFilterCount > 0 ? Colors.white : Colors.brand.purple}
               />
               <Text style={[styles.filterButtonText, activeFilterCount > 0 && styles.filterButtonTextActive]}>
                 Filters {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
@@ -665,7 +665,7 @@ export default function MatchesScreen({ navigation }) {
                     onPress={() => removeFilterKey(key)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Ionicons name="close-circle" size={14} color={Colors.white} />
+                    <Ionicons name="close-circle" size={14} color={Colors.surface.pinkText} />
                   </TouchableOpacity>
                 </View>
               );
@@ -684,7 +684,7 @@ export default function MatchesScreen({ navigation }) {
           {!authenticated ? (
             <View style={styles.guestBanner}>
               <View style={styles.guestBannerTextWrap}>
-                <Ionicons name="sparkles" size={15} color={Colors.cyan[400]} />
+                <Ionicons name="sparkles" size={15} color={Colors.brand.purple} />
                 <Text style={styles.guestBannerText} numberOfLines={1}>
                   Browsing verified profiles as Guest.
                 </Text>
@@ -695,7 +695,7 @@ export default function MatchesScreen({ navigation }) {
                   onPress={() => navigation.navigate('Login')}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="log-in-outline" size={13} color={Colors.white} />
+                  <Ionicons name="log-in-outline" size={13} color={Colors.text.primary} />
                   <Text style={styles.guestBannerSignInText}>Sign In</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -812,7 +812,7 @@ export default function MatchesScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.card,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0,
   },
   header: {
@@ -820,18 +820,18 @@ const styles = StyleSheet.create({
     paddingTop: Platform.OS === 'ios' ? 4 : 8,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
-    backgroundColor: Colors.navy[900],
+    borderBottomColor: Colors.surface.border,
+    backgroundColor: Colors.surface.card,
   },
   mainFeedArea: {
     flex: 1,
-    backgroundColor: Colors.navy[950],
+    backgroundColor: '#FBF8FC',
   },
   headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 4,
   },
   headerBrandContainer: {
     flexDirection: 'row',
@@ -846,7 +846,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     width: 36,
     height: 36,
-    borderRadius: 8,
+    borderRadius: 10,
   },
   brandTitleContainer: {
     justifyContent: 'center',
@@ -857,14 +857,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   brandTitle: {
-    fontSize: 22,
+    fontSize: 21,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
     letterSpacing: -0.5,
   },
   headerSubtitle: {
     fontSize: 11,
-    color: Colors.slate[400],
+    fontWeight: '600',
+    color: Colors.text.secondary,
     marginTop: 1,
   },
   hiddenButton: {
@@ -874,21 +875,21 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 10,
     borderRadius: 10,
-    backgroundColor: Colors.navy[800],
+    backgroundColor: Colors.surface.alt,
     borderWidth: 1,
-    borderColor: Colors.navy[700],
+    borderColor: Colors.surface.iconBorder,
   },
   hiddenButtonActive: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    borderColor: 'rgba(239, 68, 68, 0.4)',
+    backgroundColor: Colors.rose[100],
+    borderColor: Colors.rose[200],
   },
   hiddenButtonText: {
-    color: Colors.slate[400],
+    color: Colors.brand.purple,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   hiddenButtonTextActive: {
-    color: Colors.white,
+    color: Colors.rose[600],
     fontWeight: '700',
   },
   filterButton: {
@@ -898,16 +899,16 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: Colors.navy[800],
+    backgroundColor: Colors.surface.alt,
     borderWidth: 1,
-    borderColor: Colors.navy[700],
+    borderColor: Colors.surface.iconBorder,
   },
   filterButtonActive: {
-    backgroundColor: Colors.magenta[600],
-    borderColor: Colors.magenta[500],
+    backgroundColor: Colors.brand.purple,
+    borderColor: Colors.brand.purple,
   },
   filterButtonText: {
-    color: Colors.slate[300],
+    color: Colors.brand.purple,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -916,12 +917,12 @@ const styles = StyleSheet.create({
   },
   tabPillContainer: {
     flexDirection: 'row',
-    backgroundColor: Colors.navy[800],
+    backgroundColor: Colors.surface.alt,
     padding: 3,
     borderRadius: 10,
     marginBottom: 2,
     borderWidth: 1,
-    borderColor: Colors.navy[700],
+    borderColor: Colors.surface.border,
   },
   tabPill: {
     flex: 1,
@@ -933,12 +934,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tabPillActive: {
-    backgroundColor: Colors.magenta[600],
+    backgroundColor: Colors.brand.purple,
   },
   tabPillText: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.slate[400],
+    color: Colors.text.secondary,
   },
   tabPillTextActive: {
     color: Colors.white,
@@ -956,30 +957,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(225, 29, 116, 0.2)',
+    backgroundColor: Colors.surface.pinkBg,
     borderWidth: 1,
-    borderColor: 'rgba(225, 29, 116, 0.4)',
-    paddingVertical: 3,
-    paddingHorizontal: 8,
+    borderColor: '#F7C6DA',
+    paddingVertical: 4,
+    paddingHorizontal: 9,
     borderRadius: 12,
   },
   filterChipText: {
-    fontSize: 11,
-    color: Colors.magenta[200],
-    fontWeight: '600',
+    fontSize: 11.5,
+    color: Colors.surface.pinkText,
+    fontWeight: '700',
   },
   clearAllChip: {
-    paddingVertical: 3,
+    paddingVertical: 4,
     paddingHorizontal: 8,
   },
   clearAllText: {
-    fontSize: 11,
-    color: Colors.magenta[400],
+    fontSize: 11.5,
+    color: Colors.brand.purple,
     fontWeight: '700',
   },
   listContent: {
     padding: 16,
-    paddingTop: 8,
+    paddingTop: 10,
   },
   centerContainer: {
     flex: 1,
@@ -989,8 +990,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    color: Colors.slate[400],
-    fontSize: 13,
+    color: Colors.text.secondary,
+    fontSize: 13.5,
+    fontWeight: '500',
     marginTop: 6,
   },
   emptyContainer: {
@@ -1004,35 +1006,37 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: Colors.navy[800],
+    backgroundColor: Colors.surface.header,
+    borderWidth: 1,
+    borderColor: Colors.surface.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
   },
   emptyTitle: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '700',
+    color: Colors.text.primary,
+    fontSize: 17,
+    fontWeight: '800',
   },
   emptySubtitle: {
-    color: Colors.slate[400],
-    fontSize: 12,
+    color: Colors.text.secondary,
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
   },
   resetFiltersBtn: {
     marginTop: 8,
-    backgroundColor: Colors.navy[800],
-    borderColor: Colors.magenta[500],
+    backgroundColor: Colors.brand.gold,
+    borderColor: Colors.brand.goldBorder,
     borderWidth: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: 9,
+    paddingHorizontal: 18,
     borderRadius: 10,
   },
   resetFiltersBtnText: {
-    color: Colors.magenta[400],
+    color: Colors.brand.goldText,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   footerLoader: {
     paddingVertical: 16,
@@ -1042,17 +1046,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   footerLoaderText: {
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 12.5,
+    color: Colors.text.secondary,
   },
   guestBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+    backgroundColor: Colors.surface.header,
     borderWidth: 1,
-    borderColor: 'rgba(6, 182, 212, 0.3)',
+    borderColor: Colors.surface.iconBorder,
     borderRadius: 12,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -1065,9 +1069,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   guestBannerText: {
-    fontSize: 11,
-    color: Colors.cyan[200],
-    fontWeight: '600',
+    fontSize: 11.5,
+    color: Colors.brand.purpleDark,
+    fontWeight: '700',
   },
   guestBannerButtons: {
     flexDirection: 'row',
@@ -1078,26 +1082,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderColor: Colors.surface.borderStrong,
     paddingVertical: 5,
     paddingHorizontal: 8,
     borderRadius: 8,
   },
   guestBannerSignInText: {
-    color: Colors.white,
+    color: Colors.text.primary,
     fontSize: 11,
     fontWeight: '700',
   },
   guestBannerAction: {
-    backgroundColor: Colors.cyan[500],
+    backgroundColor: Colors.brand.gold,
+    borderWidth: 1,
+    borderColor: Colors.brand.goldBorder,
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 8,
   },
   guestBannerActionText: {
-    color: Colors.navy[950],
+    color: Colors.brand.goldText,
     fontSize: 11,
     fontWeight: '800',
   },

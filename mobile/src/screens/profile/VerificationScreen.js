@@ -346,11 +346,11 @@ export default function VerificationScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={22} color={Colors.white} />
+          <Ionicons name="arrow-back" size={22} color={Colors.text.primary} />
         </TouchableOpacity>
         <Text style={styles.topBarTitle}>Trust & Verification / تصدیق</Text>
         <View style={{ width: 22 }} />
@@ -820,9 +820,9 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   topBarTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 16.5,
+    fontWeight: '800',
+    color: Colors.text.primary,
   },
   tabBar: {
     flexDirection: 'row',
@@ -854,8 +854,8 @@ const styles = StyleSheet.create({
     color: Colors.slate[400],
   },
   tabTextActive: {
-    color: Colors.white,
-    fontWeight: '700',
+    color: Colors.brand.purpleDark,
+    fontWeight: '800',
   },
   verifiedDot: {
     width: 6,
@@ -909,9 +909,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statusTitle: {
-    fontSize: 15,
+    fontSize: 15.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   statusSubtitle: {
     fontSize: 12,
@@ -953,14 +953,14 @@ const styles = StyleSheet.create({
     lineHeight: 15,
   },
   textInput: {
-    backgroundColor: Colors.navy[900],
-    borderWidth: 1,
-    borderColor: Colors.navy[750],
+    backgroundColor: Colors.surface.card,
+    borderWidth: 1.2,
+    borderColor: Colors.surface.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 13,
-    color: Colors.white,
+    fontSize: 14,
+    color: Colors.text.primary,
     marginTop: 4,
   },
   liveCameraBadge: {
@@ -1096,28 +1096,28 @@ const styles = StyleSheet.create({
     marginTop: 12,
     padding: 10,
     borderRadius: 10,
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    backgroundColor: Colors.surface.aboutBg,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.32)',
+    borderColor: Colors.surface.aboutBorder,
   },
   creditPromoText: {
     flex: 1,
-    fontSize: 11.5,
-    color: Colors.amber[200],
-    fontWeight: '600',
-    lineHeight: 16,
+    fontSize: 12,
+    color: Colors.surface.aboutLabel,
+    fontWeight: '700',
+    lineHeight: 17,
   },
   holderSelectorCard: {
     padding: 14,
     marginBottom: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.slate[700],
+    borderColor: Colors.surface.border,
   },
   holderSelectorTitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
     marginBottom: 10,
   },
   holderToggleRow: {
@@ -1130,28 +1130,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.slate[700],
-    backgroundColor: Colors.navy[900],
+    borderColor: Colors.surface.borderStrong,
+    backgroundColor: Colors.surface.card,
     alignItems: 'center',
   },
   holderOptionBtnActive: {
-    borderColor: Colors.magenta[500],
-    backgroundColor: 'rgba(225, 29, 116, 0.16)',
+    borderColor: Colors.brand.purple,
+    backgroundColor: Colors.surface.header,
   },
   holderOptionBtnGuardianActive: {
-    borderColor: '#06B6D4',
-    backgroundColor: 'rgba(6, 182, 212, 0.16)',
+    borderColor: '#0B5F73',
+    backgroundColor: '#EFF9FA',
   },
   holderOptionTitle: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '700',
-    color: Colors.slate[300],
+    color: Colors.text.body,
   },
   holderOptionTitleActive: {
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
   },
   holderOptionTitleGuardianActive: {
-    color: '#67E8F9',
+    color: '#0B5F73',
   },
   holderOptionSub: {
     fontSize: 10.5,
@@ -1165,16 +1165,17 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.slate[800],
   },
   guardianInfoBanner: {
-    backgroundColor: 'rgba(6, 182, 212, 0.10)',
-    borderColor: 'rgba(6, 182, 212, 0.35)',
+    backgroundColor: '#EFF9FA',
+    borderColor: '#CBEAF0',
     borderWidth: 1,
     borderRadius: 10,
     padding: 10,
     marginBottom: 12,
   },
   guardianInfoText: {
-    fontSize: 11.5,
-    color: '#A5F3FC',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#0B5F73',
     lineHeight: 19,
   },
   guardianFieldLabel: {
@@ -1199,16 +1200,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.navy[900],
   },
   relationChipActive: {
-    borderColor: '#06B6D4',
-    backgroundColor: 'rgba(6, 182, 212, 0.2)',
+    borderColor: '#0B5F73',
+    backgroundColor: '#EFF9FA',
   },
   relationChipText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '600',
-    color: Colors.slate[300],
+    color: Colors.text.body,
   },
   relationChipTextActive: {
-    color: '#67E8F9',
-    fontWeight: '700',
+    color: '#0B5F73',
+    fontWeight: '800',
   },
 });

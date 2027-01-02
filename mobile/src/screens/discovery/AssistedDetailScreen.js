@@ -238,12 +238,12 @@ export default function AssistedDetailScreen({ route, navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: screenTopPadding }]}>
-      <StatusBar barStyle="light-content" backgroundColor={Colors.navy[900]} />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface.card} />
 
       {/* Top Bar */}
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <Ionicons name="arrow-back" size={22} color={Colors.white} />
+          <Ionicons name="arrow-back" size={22} color={Colors.text.primary} />
         </TouchableOpacity>
         <View style={styles.topBarTitleRow}>
           <Text style={styles.topBarTitle}>Assisted Listing #{listing.listing_code || listingCode}</Text>
@@ -456,9 +456,9 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   topBarTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.white,
+    fontSize: 16.5,
+    fontWeight: '800',
+    color: Colors.text.primary,
   },
   topBarTitleRow: {
     flexDirection: 'row',
@@ -483,16 +483,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Colors.gold[400],
-    paddingVertical: 8,
+    backgroundColor: Colors.brand.gold,
+    borderWidth: 1,
+    borderColor: Colors.brand.goldBorder,
+    paddingVertical: 9,
     paddingHorizontal: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 16,
   },
   assistedBannerText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '800',
-    color: Colors.navy[950],
+    color: Colors.brand.goldText,
   },
   profileHeaderCard: {
     alignItems: 'center',
@@ -502,33 +504,35 @@ const styles = StyleSheet.create({
   avatarCircle: {
     width: 68,
     height: 68,
-    borderRadius: 22,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderRadius: 34,
+    backgroundColor: Colors.surface.aboutBg,
+    borderWidth: 2,
+    borderColor: Colors.surface.aboutBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
   },
   profileTitle: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.brand.purpleDark,
   },
   profileSubtitle: {
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 12.5,
+    color: Colors.text.secondary,
     marginTop: 2,
     marginBottom: 10,
   },
   badgesRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 8,
   },
   sectionTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.slate[300],
+    fontWeight: '800',
+    color: Colors.brand.purpleDark,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginTop: 8,
@@ -543,27 +547,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.navy[800],
+    borderBottomColor: Colors.surface.border,
   },
   detailLeft: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   detailLabel: {
-    fontSize: 12,
-    color: Colors.slate[400],
+    fontSize: 13,
+    color: Colors.text.secondary,
   },
   detailValue: {
-    fontSize: 12,
+    fontSize: 13.5,
     fontWeight: '700',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   aboutText: {
-    fontSize: 13,
-    color: Colors.slate[300],
-    lineHeight: 20,
+    fontSize: 14,
+    color: Colors.text.body,
+    lineHeight: 22,
     paddingVertical: 4,
   },
   bottomBar: {
@@ -571,16 +575,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: Colors.navy[900],
+    backgroundColor: Colors.surface.card,
     borderTopWidth: 1,
-    borderTopColor: Colors.navy[800],
+    borderTopColor: Colors.surface.border,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
   inquireButton: {
-    shadowColor: Colors.gold[500],
+    shadowColor: '#D9A720',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 4,
   },
@@ -590,16 +594,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.7)',
+    backgroundColor: 'rgba(41,36,58,0.45)',
     justifyContent: 'center',
     padding: 20,
   },
   modalContent: {
-    backgroundColor: Colors.navy[850],
+    backgroundColor: Colors.surface.card,
     borderRadius: 20,
     padding: 20,
     borderWidth: 1,
-    borderColor: Colors.navy[750],
+    borderColor: Colors.surface.border,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -608,14 +612,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   modalTitle: {
-    fontSize: 16,
+    fontSize: 16.5,
     fontWeight: '800',
-    color: Colors.white,
+    color: Colors.text.primary,
   },
   modalSubtitle: {
-    fontSize: 12,
-    color: Colors.slate[400],
-    lineHeight: 18,
+    fontSize: 12.5,
+    color: Colors.text.body,
+    lineHeight: 19,
     marginBottom: 16,
   },
   modalActions: {

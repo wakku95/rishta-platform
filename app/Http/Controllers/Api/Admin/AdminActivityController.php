@@ -59,23 +59,38 @@ class AdminActivityController extends Controller
             });
         }
 
-        // Quick Pending Filter tabs
+        // Quick Pending Filter tabs (always exclude cancelled/declined/expired requests)
         if ($quickFilter = $request->input('quick_filter')) {
+            $inactiveStatuses = [
+                RishtaRequest::STATUS_CANCELLED,
+                RishtaRequest::STATUS_DECLINED,
+                RishtaRequest::STATUS_EXPIRED,
+            ];
             switch ($quickFilter) {
                 case 'pending_proposals':
-                    $query->where('admin_status', RishtaRequest::ADMIN_STATUS_PENDING);
+                    $query->whereNotIn('status', $inactiveStatuses)
+                        ->where('admin_status', RishtaRequest::ADMIN_STATUS_PENDING);
                     break;
                 case 'pending_photos':
-                    $query->where('photo_moderation_status', 'pending_review');
+                    $query->whereNotIn('status', $inactiveStatuses)
+                        ->where(function ($q) {
+                            $q->where('photo_moderation_status', 'pending_review')
+                              ->orWhere('sender_photo_moderation_status', 'pending_review')
+                              ->orWhere('receiver_photo_moderation_status', 'pending_review');
+                        });
                     break;
                 case 'needs_revision':
-                    $query->where('admin_status', RishtaRequest::ADMIN_STATUS_NEEDS_REVISION);
+                    $query->whereNotIn('status', $inactiveStatuses)
+                        ->where('admin_status', RishtaRequest::ADMIN_STATUS_NEEDS_REVISION);
                     break;
                 case 'all_pending':
-                    $query->where(function ($q) {
-                        $q->where('admin_status', RishtaRequest::ADMIN_STATUS_PENDING)
-                          ->orWhere('photo_moderation_status', 'pending_review');
-                    });
+                    $query->whereNotIn('status', $inactiveStatuses)
+                        ->where(function ($q) {
+                            $q->where('admin_status', RishtaRequest::ADMIN_STATUS_PENDING)
+                              ->orWhere('photo_moderation_status', 'pending_review')
+                              ->orWhere('sender_photo_moderation_status', 'pending_review')
+                              ->orWhere('receiver_photo_moderation_status', 'pending_review');
+                        });
                     break;
             }
         }
@@ -309,7 +324,7 @@ class AdminActivityController extends Controller
     /**
      * Administrative intervention to cancel a request.
      */
-    public function cancelRequest(int $id): JsonResponse
+    public function cancelRequest(Request $request, int $id): JsonResponse
     {
         $rishtaRequest = RishtaRequest::find($id);
 
@@ -317,16 +332,28 @@ class AdminActivityController extends Controller
             return $this->errorResponse('Request not found.', [], Response::HTTP_NOT_FOUND, 'REQUEST_NOT_FOUND');
         }
 
-        $rishtaRequest->update([
+        $updateData = [
             'status' => RishtaRequest::STATUS_CANCELLED,
             'cancelled_at' => now(),
             'active_pair_hash' => null,
-        ]);
+        ];
+
+        if (in_array($rishtaRequest->admin_status, [
+            RishtaRequest::ADMIN_STATUS_PENDING,
+            RishtaRequest::ADMIN_STATUS_NEEDS_REVISION,
+        ], true)) {
+            $updateData['admin_status'] = RishtaRequest::ADMIN_STATUS_REJECTED;
+            $updateData['reviewed_by'] = $request->user()?->id;
+            $updateData['reviewed_at'] = now();
+        }
+
+        $rishtaRequest->update($updateData);
 
         return $this->successResponse([
             'id' => $rishtaRequest->id,
             'request_code' => $rishtaRequest->request_code,
             'status' => $rishtaRequest->status,
+            'admin_status' => $rishtaRequest->admin_status,
         ], "Request [{$rishtaRequest->request_code}] cancelled by administrator.");
     }
 

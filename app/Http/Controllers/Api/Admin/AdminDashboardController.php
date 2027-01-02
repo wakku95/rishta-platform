@@ -117,18 +117,28 @@ class AdminDashboardController extends Controller
         $pendingMagicLinkVerifications = CandidateVerificationRequest::where('status', 'submitted')->count();
         $totalPendingVerifications = $pendingProfileVerifications + $pendingMagicLinkVerifications;
 
-        $pendingProposals = RishtaRequest::whereIn('admin_status', [RishtaRequest::ADMIN_STATUS_PENDING, RishtaRequest::ADMIN_STATUS_NEEDS_REVISION])->count();
-        $pendingPhotos = RishtaRequest::where(function ($q) {
-            $q->where('photo_moderation_status', 'pending_review')
-              ->orWhere('sender_photo_moderation_status', 'pending_review')
-              ->orWhere('receiver_photo_moderation_status', 'pending_review');
-        })->count();
-        $totalPendingRequests = RishtaRequest::where(function ($q) {
-            $q->whereIn('admin_status', [RishtaRequest::ADMIN_STATUS_PENDING, RishtaRequest::ADMIN_STATUS_NEEDS_REVISION])
-              ->orWhere('photo_moderation_status', 'pending_review')
-              ->orWhere('sender_photo_moderation_status', 'pending_review')
-              ->orWhere('receiver_photo_moderation_status', 'pending_review');
-        })->count();
+        $inactiveRequestStatuses = [
+            RishtaRequest::STATUS_CANCELLED,
+            RishtaRequest::STATUS_DECLINED,
+            RishtaRequest::STATUS_EXPIRED,
+        ];
+
+        $pendingProposals = RishtaRequest::whereNotIn('status', $inactiveRequestStatuses)
+            ->where('admin_status', RishtaRequest::ADMIN_STATUS_PENDING)
+            ->count();
+        $pendingPhotos = RishtaRequest::whereNotIn('status', $inactiveRequestStatuses)
+            ->where(function ($q) {
+                $q->where('photo_moderation_status', 'pending_review')
+                  ->orWhere('sender_photo_moderation_status', 'pending_review')
+                  ->orWhere('receiver_photo_moderation_status', 'pending_review');
+            })->count();
+        $totalPendingRequests = RishtaRequest::whereNotIn('status', $inactiveRequestStatuses)
+            ->where(function ($q) {
+                $q->where('admin_status', RishtaRequest::ADMIN_STATUS_PENDING)
+                  ->orWhere('photo_moderation_status', 'pending_review')
+                  ->orWhere('sender_photo_moderation_status', 'pending_review')
+                  ->orWhere('receiver_photo_moderation_status', 'pending_review');
+            })->count();
 
         $pendingFinancialUnlocks = Payment::where('status', Payment::STATUS_PENDING)->count();
         $pendingAssistedSubmissions = AssistedProfileSubmission::where('status', 'pending')->count();
