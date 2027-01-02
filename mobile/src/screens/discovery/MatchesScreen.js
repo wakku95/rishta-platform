@@ -24,6 +24,7 @@ import HiddenProfilesModal from '../../components/discovery/HiddenProfilesModal'
 import { profilesApi } from '../../api/profiles';
 import { Ionicons } from '@expo/vector-icons';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
+import { ShimmerCardSkeleton, FloatingEmptyIcon } from '../../components/common/MicroAnimations';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -713,12 +714,9 @@ export default function MatchesScreen({ navigation }) {
         </View>
 
         {loading ? (
-          <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color={Colors.magenta[500]} />
-            <Text style={styles.loadingText}>
-              {activeTab === 'assisted' ? 'Loading assisted profiles...' : 'Loading verified profiles...'}
-            </Text>
-          </View>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+            <ShimmerCardSkeleton count={3} />
+          </ScrollView>
         ) : (
           <FlatList
             key={activeTab}
@@ -764,9 +762,9 @@ export default function MatchesScreen({ navigation }) {
             }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <View style={styles.emptyIconCircle}>
-                  <Ionicons name="search-outline" size={40} color={Colors.slate[500]} />
-                </View>
+                <FloatingEmptyIcon style={styles.emptyIconCircle}>
+                  <Ionicons name="search-outline" size={40} color={Colors.brand.purple} />
+                </FloatingEmptyIcon>
                 <Text style={styles.emptyTitle}>
                   {currentTabState.errorMsg ? 'Filter Notice' : 'No Matching Profiles'}
                 </Text>

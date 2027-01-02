@@ -21,6 +21,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { SuccessPopModal } from '../../components/common/MicroAnimations';
 
 export default function VerificationScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -50,6 +51,7 @@ export default function VerificationScreen({ navigation }) {
   // Education state
   const [eduDoc, setEduDoc] = useState(null);
   const [eduLabel, setEduLabel] = useState('');
+  const [successPopup, setSuccessPopup] = useState({ visible: false, title: '', subtitle: '', urduSubtitle: '' });
 
   const fetchStatus = async () => {
     try {
@@ -221,16 +223,19 @@ export default function VerificationScreen({ navigation }) {
 
       await verificationApi.submitIdentity(formData);
       await refreshUser();
-      Alert.alert(
-        'Submission Received / دستاویزات موصول ہوگئیں',
-        holderType === 'guardian'
-          ? 'Your Parent/Guardian CNIC and live selfie have been submitted for admin review. Once approved, the Parent / Guardian ID Submitted badge will appear on your profile.'
-          : 'Your CNIC documents have been submitted and are in the admin audit queue. Once approved, the ID Submitted badge will be active on your account.'
-      );
       setFrontImage(null);
       setBackImage(null);
       setSelfieImage(null);
       fetchStatus();
+      setSuccessPopup({
+        visible: true,
+        title: 'Documents Submitted!',
+        subtitle:
+          holderType === 'guardian'
+            ? 'Your Parent/Guardian CNIC and live selfie have been submitted for admin review. Once approved, the Parent / Guardian ID Submitted badge will appear on your profile.'
+            : 'Your CNIC documents have been submitted and are in the admin audit queue. Once approved, the ID Submitted badge will be active on your account.',
+        urduSubtitle: 'آپ کی شناختی دستاویزات موصول ہوگئی ہیں اور جلد ایڈمن ریویو مکمل ہو جائے گا۔',
+      });
     } catch (err) {
       handleApiError(err);
     } finally {
@@ -269,13 +274,16 @@ export default function VerificationScreen({ navigation }) {
 
       await verificationApi.submitEducation(formData);
       await refreshUser();
-      Alert.alert(
-        'Degree Submitted / تعلیمی ڈگری موصول ہوگئی',
-        'Your educational credential has been submitted for admin verification. Once verified, the Education badge will be visible on your profile.'
-      );
       setEduDoc(null);
       setEduLabel('');
       fetchStatus();
+      setSuccessPopup({
+        visible: true,
+        title: 'Degree Submitted!',
+        subtitle:
+          'Your educational credential has been submitted for admin verification. Once verified, the Education badge will be visible on your profile.',
+        urduSubtitle: 'آپ کی تعلیمی ڈگری موصول ہوگئی ہے اور تصدیق کے بعد بیج شو ہو جائے گا۔',
+      });
     } catch (err) {
       handleApiError(err);
     } finally {
@@ -728,6 +736,15 @@ export default function VerificationScreen({ navigation }) {
           </Text>
         </View>
       </ScrollView>
+
+      <SuccessPopModal
+        visible={successPopup.visible}
+        title={successPopup.title}
+        subtitle={successPopup.subtitle}
+        urduSubtitle={successPopup.urduSubtitle}
+        buttonText="Done"
+        onClose={() => setSuccessPopup((prev) => ({ ...prev, visible: false }))}
+      />
     </SafeAreaView>
   );
 }

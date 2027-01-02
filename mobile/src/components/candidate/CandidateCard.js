@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Share } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import GenderAvatar from '../common/GenderAvatar';
@@ -58,7 +57,27 @@ export default function CandidateCard({
   isShortlisted = false,
 }) {
   const { user, authenticated } = useAuth();
-  const [copied, setCopied] = useState(false);
+  const bookmarkScale = useRef(new Animated.Value(1)).current;
+
+  const handleShortlistPress = () => {
+    Animated.sequence([
+      Animated.spring(bookmarkScale, {
+        toValue: 1.28,
+        friction: 4,
+        tension: 180,
+        useNativeDriver: true,
+      }),
+      Animated.spring(bookmarkScale, {
+        toValue: 1,
+        friction: 5,
+        tension: 140,
+        useNativeDriver: true,
+      }),
+    ]).start();
+    if (onToggleShortlist) {
+      onToggleShortlist(targetCode, isAssisted);
+    }
+  };
 
   if (!candidate) return null;
 
@@ -139,13 +158,28 @@ export default function CandidateCard({
     candidate.is_overseas ||
     isNewProfile;
 
-  const handleCopyCode = async () => {
+  const handleShareProfile = async () => {
     try {
-      await Clipboard.setStringAsync(String(displayCode));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      const profileUrl = isAssisted
+        ? `https://raabtanow.com/search?code=${encodeURIComponent(String(displayCode))}`
+        : `https://raabtanow.com/profiles/${encodeURIComponent(String(displayCode))}`;
+
+      const summaryParts = [
+        genderLabel || null,
+        candidate.age ? `${candidate.age} yrs` : null,
+        locationDisplay || null,
+        candidate.education || null,
+        candidate.profession || null,
+      ].filter(Boolean);
+
+      const message = `RaabtaNow Matrimonial Profile #${displayCode}\n${summaryParts.join(' · ')}\n\nView full biodata: ${profileUrl}`;
+
+      await Share.share({
+        title: `RaabtaNow Profile #${displayCode}`,
+        message,
+      });
     } catch (e) {
-      console.warn('Clipboard copy error:', e);
+      console.warn('Share profile error:', e);
     }
   };
 
@@ -170,33 +204,35 @@ export default function CandidateCard({
 
           <View style={styles.iconActions}>
             <TouchableOpacity
-              onPress={handleCopyCode}
+              onPress={handleShareProfile}
               style={styles.iconBtn}
               hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
               activeOpacity={0.75}
-              accessibilityLabel={`Copy profile code ${displayCode}`}
+              accessibilityLabel={`Share profile ${displayCode}`}
             >
               <Ionicons
-                name={copied ? 'checkmark' : 'copy-outline'}
+                name="share-social-outline"
                 size={14}
-                color={copied ? '#166545' : Colors.brand.purple}
+                color={Colors.brand.purple}
               />
             </TouchableOpacity>
 
             {onToggleShortlist && (
-              <TouchableOpacity
-                onPress={() => onToggleShortlist(targetCode, isAssisted)}
-                style={[styles.iconBtn, isShortlisted && styles.iconBtnShortlisted]}
-                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-                activeOpacity={0.75}
-                accessibilityLabel={isShortlisted ? 'Remove from shortlist' : 'Save to shortlist'}
-              >
-                <Ionicons
-                  name={isShortlisted ? 'bookmark' : 'bookmark-outline'}
-                  size={14}
-                  color={isShortlisted ? Colors.brand.goldText : Colors.brand.purple}
-                />
-              </TouchableOpacity>
+              <Animated.View style={{ transform: [{ scale: bookmarkScale }] }}>
+                <TouchableOpacity
+                  onPress={handleShortlistPress}
+                  style={[styles.iconBtn, isShortlisted && styles.iconBtnShortlisted]}
+                  hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                  activeOpacity={0.75}
+                  accessibilityLabel={isShortlisted ? 'Remove from shortlist' : 'Save to shortlist'}
+                >
+                  <Ionicons
+                    name={isShortlisted ? 'bookmark' : 'bookmark-outline'}
+                    size={14}
+                    color={isShortlisted ? Colors.brand.goldText : Colors.brand.purple}
+                  />
+                </TouchableOpacity>
+              </Animated.View>
             )}
 
             {onIgnore && (

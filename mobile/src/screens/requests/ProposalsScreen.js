@@ -33,6 +33,7 @@ import { Config } from '../../constants/config';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
 import GenderAvatar from '../../components/common/GenderAvatar';
 import ProposalChatModal from '../../components/requests/ProposalChatModal';
+import { FloatingEmptyIcon } from '../../components/common/MicroAnimations';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 export default function ProposalsScreen({ navigation, route }) {
@@ -2081,11 +2082,13 @@ export default function ProposalsScreen({ navigation, route }) {
           }}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Ionicons
-                name={typeTab === 'assisted' ? 'sparkles-outline' : 'mail-open-outline'}
-                size={44}
-                color={Colors.slate[500]}
-              />
+              <FloatingEmptyIcon>
+                <Ionicons
+                  name={typeTab === 'assisted' ? 'sparkles-outline' : 'mail-open-outline'}
+                  size={44}
+                  color={Colors.brand.purple}
+                />
+              </FloatingEmptyIcon>
               <Text style={styles.emptyTitle}>
                 {typeTab === 'assisted'
                   ? 'No Assisted Inquiries Yet'

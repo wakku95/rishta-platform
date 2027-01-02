@@ -29,6 +29,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import SafetyReportModal from '../../components/common/SafetyReportModal';
+import { SuccessPopModal } from '../../components/common/MicroAnimations';
 
 export default function CandidateDetailScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
@@ -44,6 +45,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
   const [sendingProposal, setSendingProposal] = useState(false);
   const [isShortlisted, setIsShortlisted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [proposalSuccessVisible, setProposalSuccessVisible] = useState(false);
 
   const handleCopyCode = async () => {
     try {
@@ -342,10 +344,7 @@ export default function CandidateDetailScreen({ route, navigation }) {
       setProposalModalOpen(false);
       setSenderIntro('');
       setSenderQuestions('');
-      Alert.alert(
-        'Proposal Submitted / رشتہ تجویز موصول ہوگئی',
-        'Your proposal and questions have been submitted for admin review and will be delivered respectfully to the candidate family once approved.'
-      );
+      setProposalSuccessVisible(true);
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to send proposal. Please try again.';
       if (msg.toLowerCase().includes('identity') || msg.toLowerCase().includes('cnic')) {
@@ -790,6 +789,19 @@ export default function CandidateDetailScreen({ route, navigation }) {
         visible={reportModalOpen}
         onClose={() => setReportModalOpen(false)}
         reportedProfileCode={candidate?.profile_code}
+      />
+
+      {/* Spring Checkmark Success Popup */}
+      <SuccessPopModal
+        visible={proposalSuccessVisible}
+        title="Proposal Submitted!"
+        subtitle="Your proposal and questions have been submitted for admin review and will be delivered respectfully to the candidate family once approved."
+        urduSubtitle="آپ کی رشتہ تجویز موصول ہوگئی ہے اور ایڈمن ریویو کے بعد خاندان کو بھیج دی جائے گی۔"
+        buttonText="View Proposals"
+        onClose={() => {
+          setProposalSuccessVisible(false);
+          handleGoToProposals();
+        }}
       />
     </SafeAreaView>
   );

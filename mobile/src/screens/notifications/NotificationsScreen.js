@@ -18,6 +18,7 @@ import Card from '../../components/common/Card';
 import Badge from '../../components/common/Badge';
 import { notificationsApi } from '../../api/notifications';
 import { Ionicons } from '@expo/vector-icons';
+import { FloatingEmptyIcon } from '../../components/common/MicroAnimations';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -140,7 +141,9 @@ export default function NotificationsScreen({ navigation }) {
           }}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Ionicons name="notifications-off-outline" size={44} color={Colors.slate[500]} />
+              <FloatingEmptyIcon>
+                <Ionicons name="notifications-off-outline" size={44} color={Colors.brand.purple} />
+              </FloatingEmptyIcon>
               <Text style={styles.emptyTitle}>No Notifications</Text>
               <Text style={styles.emptySubtitle}>
                 You're all caught up! Updates about your proposals and account will appear here.

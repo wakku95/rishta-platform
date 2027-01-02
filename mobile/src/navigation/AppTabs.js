@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Colors } from '../constants/colors';
 import MatchesScreen from '../screens/discovery/MatchesScreen';
@@ -7,12 +7,41 @@ import ProposalsScreen from '../screens/requests/ProposalsScreen';
 import NotificationsScreen from '../screens/notifications/NotificationsScreen';
 import MyProfileScreen from '../screens/profile/MyProfileScreen';
 import { Ionicons } from '@expo/vector-icons';
-import { Platform } from 'react-native';
+import { Platform, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { requestsApi } from '../api/requests';
 import { notificationsApi } from '../api/notifications';
 
 const Tab = createBottomTabNavigator();
+
+function AnimatedTabIcon({ name, color, focused }) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (focused) {
+      Animated.sequence([
+        Animated.spring(scale, {
+          toValue: 1.16,
+          friction: 5,
+          tension: 180,
+          useNativeDriver: true,
+        }),
+        Animated.spring(scale, {
+          toValue: 1,
+          friction: 6,
+          tension: 140,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [focused, scale]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Ionicons name={name} size={22} color={color} />
+    </Animated.View>
+  );
+}
 
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
@@ -87,7 +116,7 @@ export default function AppTabs() {
             iconName = focused ? 'person' : 'person-outline';
           }
 
-          return <Ionicons name={iconName} size={22} color={color} />;
+          return <AnimatedTabIcon name={iconName} color={color} focused={focused} />;
         },
       })}
     >

@@ -26,11 +26,12 @@ export default function SocialPublicationModal({ visible, onClose }) {
   const fetchStatus = async () => {
     setLoading(true);
     try {
-      const data = await socialApi.getLatestRequest();
-      setLatestRequest(data);
-      if (data?.requested_platforms) {
-        setPlatforms(data.requested_platforms);
-        setConsentGiven(Boolean(data.consent_given));
+      const res = await socialApi.getLatestRequest();
+      const latest = res && typeof res === 'object' && 'data' in res ? res.data : res;
+      setLatestRequest(latest || null);
+      if (latest?.requested_platforms) {
+        setPlatforms(latest.requested_platforms);
+        setConsentGiven(Boolean(latest.consent_given));
       }
     } catch (err) {
       // quiet ignore
@@ -109,14 +110,14 @@ export default function SocialPublicationModal({ visible, onClose }) {
           ) : (
             <ScrollView contentContainerStyle={styles.content}>
               {/* Existing Status Badge */}
-              {latestRequest && (
+              {latestRequest?.status ? (
                 <View style={styles.statusBox}>
                   <Ionicons name="information-circle" size={16} color={Colors.cyan[400]} />
                   <Text style={styles.statusText}>
                     Status: <Text style={{ fontWeight: '800', color: Colors.text.primary }}>{String(latestRequest.status).toUpperCase()}</Text>
                   </Text>
                 </View>
-              )}
+              ) : null}
 
               {/* Explanatory Box */}
               <View style={styles.infoBox}>

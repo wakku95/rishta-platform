@@ -8,7 +8,6 @@ import {
   UsersRound,
   GraduationCap,
 } from 'lucide-react';
-import CopyButton from '../ui/CopyButton';
 import ShareProfileButton from '../ui/ShareProfileButton';
 import GenderAvatar from '../ui/GenderAvatar';
 import { addToShortlist, removeFromShortlist } from '../../api/shortlist';
@@ -167,13 +166,6 @@ export default function ProfileCard({
           </p>
 
           <div className="flex items-center gap-1 shrink-0">
-            <CopyButton
-              text={profile.profile_code}
-              label="profile number"
-              iconSize="w-3.5 h-3.5"
-              className="!w-7 !h-7 !p-0 justify-center !rounded-lg border border-[#E0D2EC] bg-white hover:!bg-[#EDE4F6] hover:border-[#CBB6DF] !text-[#6B2F8F]"
-            />
-
             <ShareProfileButton
               profile={profile}
               mode="icon"

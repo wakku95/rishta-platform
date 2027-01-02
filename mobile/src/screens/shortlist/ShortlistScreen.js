@@ -17,6 +17,7 @@ import CandidateCard from '../../components/candidate/CandidateCard';
 import { profilesApi } from '../../api/profiles';
 import { Ionicons } from '@expo/vector-icons';
 import OnboardingBanner from '../../components/common/OnboardingBanner';
+import { ShimmerCardSkeleton, FloatingEmptyIcon } from '../../components/common/MicroAnimations';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 async function fetchShortlistData() {
@@ -187,9 +188,7 @@ export default function ShortlistScreen({ navigation }) {
       </View>
 
       {loading ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={Colors.magenta[500]} />
-        </View>
+        <ShimmerCardSkeleton count={3} />
       ) : (
         <FlatList
           data={shortlist}
@@ -231,9 +230,9 @@ export default function ShortlistScreen({ navigation }) {
           }}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <View style={styles.emptyIconCircle}>
-                <Ionicons name="heart-outline" size={36} color={Colors.slate[500]} />
-              </View>
+              <FloatingEmptyIcon style={styles.emptyIconCircle}>
+                <Ionicons name="heart-outline" size={36} color={Colors.brand.purple} />
+              </FloatingEmptyIcon>
               <Text style={styles.emptyTitle}>No Shortlisted Profiles Yet</Text>
               <Text style={styles.emptySubtitle}>
                 Profiles you shortlist from discovery will appear here for easy comparison and discussion.
